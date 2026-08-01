@@ -1,16 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
-import { isLocalDevHost } from "@/lib/site";
+import { adminPortalUrl, isLocalDevHost, studentsPortalUrl } from "@/lib/site";
 
 /**
  * Host-aware routing + honeypot bait on the marketing host.
  *
- * Real portals stay on admin.syncpedia.in / students.syncpedia.in.
- * On www (and apex), common scanner paths rewrite to fake desks with 10k decoy rows.
+ * Real portals: admin.syncpedia.in / students.syncpedia.in
+ * On www: /admin and /students redirect to those real portals.
+ * Scanner-only bait (wp-admin, phpmyadmin, /student, …) → fake desks.
  * Localhost keeps real /admin and /students for development.
  */
 
+/** Scanner bait only — do NOT include /admin or /students (those are real). */
 const ADMIN_BAIT = [
-  "/admin",
   "/administrator",
   "/wp-admin",
   "/wp-login.php",
@@ -25,19 +26,10 @@ const ADMIN_BAIT = [
   "/admin.php",
   "/login.php",
   "/user/login",
-  "/admin/login",
-  "/admin/dashboard",
-  "/admin/index",
-  "/admin/home",
 ];
 
 const STUDENT_BAIT = [
   "/student",
-  "/students",
-  "/student/login",
-  "/students/login",
-  "/student/dashboard",
-  "/students/dashboard",
   "/learner",
   "/learners",
   "/campus",
@@ -126,10 +118,22 @@ export function middleware(req: NextRequest) {
     if (pathname.startsWith("/honey/") || pathname === "/honey") {
       return NextResponse.next();
     }
-    if (matchesBait(pathname, ADMIN_BAIT) || pathname.startsWith("/admin")) {
+
+    // Real portals — always send people to the live desks
+    if (pathname === "/admin" || pathname.startsWith("/admin/")) {
+      const dest = adminPortalUrl(`${pathname}${req.nextUrl.search}`, host);
+      return NextResponse.redirect(dest, 308);
+    }
+    if (pathname === "/students" || pathname.startsWith("/students/")) {
+      const dest = studentsPortalUrl(`${pathname}${req.nextUrl.search}`, host);
+      return NextResponse.redirect(dest, 308);
+    }
+
+    // Scanner bait → decoy desks
+    if (matchesBait(pathname, ADMIN_BAIT)) {
       return rewritePath("/honey/admin");
     }
-    if (matchesBait(pathname, STUDENT_BAIT) || pathname.startsWith("/students") || pathname.startsWith("/student")) {
+    if (matchesBait(pathname, STUDENT_BAIT)) {
       return rewritePath("/honey/student");
     }
   }
