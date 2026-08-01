@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" rx="36" fill="#f8f6f1"/>
+  <path d="M0 0h760L625 630H0z" fill="#58a5ef" opacity=".16"/>
+  <circle cx="252" cy="55" r="81" fill="#b9dcff" opacity=".32"/><circle cx="95" cy="261" r="66" fill="#b9dcff" opacity=".32"/><circle cx="114" cy="306" r="46" fill="#b9dcff" opacity=".32"/><circle cx="216" cy="232" r="63" fill="#b9dcff" opacity=".32"/><circle cx="208" cy="100" r="121" fill="#b9dcff" opacity=".32"/>
+  <path d="M930 70l170 36-34 170-170-36z" fill="#58a5ef"/>
+  <path d="M970 115l82 17-17 82-82-17z" fill="#fff" opacity=".78"/>
+  <text x="64" y="95" font-family="Arial, sans-serif" font-size="24" font-weight="700" fill="#58a5ef">SYNCPEDIA NEWSROOM</text>
+  <text x="64" y="145" font-family="Arial, sans-serif" font-size="24" fill="#55514c">TECHNOLOGY</text>
+  <text x="64" y="245" font-family="Arial, sans-serif" font-size="48" font-weight="700" fill="#1e1e1e">Cross-Border Alliance to Fuel Real</text><text x="64" y="307" font-family="Arial, sans-serif" font-size="48" font-weight="700" fill="#1e1e1e">Estate Tech Innovation</text>
+  <text x="64" y="575" font-family="Arial, sans-serif" font-size="22" fill="#55514c">Context. Clarity. No click-away reading.</text>
+</svg>

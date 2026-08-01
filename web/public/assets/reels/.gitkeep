@@ -1,0 +1,3 @@
+# Place cached Instagram reel thumbnails here as {shortcode}.jpg
+# Run: npm run reels:thumbs
+# Or start apps API and open the homepage — thumbnails auto-cache when reel URLs are set in js/reels-data.js

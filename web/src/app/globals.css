@@ -1,0 +1,38 @@
+/* Next-only overrides - Syncpedia tokens loaded from layout via syncpedia.css */
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-size-adjust: 100%;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  min-height: 100dvh;
+}
+
+img,
+svg,
+video {
+  max-width: 100%;
+  height: auto;
+}
+
+button,
+a,
+input,
+select,
+textarea {
+  touch-action: manipulation;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .button,
+  .header-login,
+  .header-cta,
+  .menu-toggle,
+  .nav-pill > a,
+  .nav-trigger,
+  .slider-buttons button {
+    min-height: 44px;
+  }
+}

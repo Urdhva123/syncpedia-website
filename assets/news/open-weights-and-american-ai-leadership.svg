@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" rx="36" fill="#f8f6f1"/>
+  <path d="M0 0h760L625 630H0z" fill="#ff662a" opacity=".16"/>
+  <circle cx="180" cy="121" r="83" fill="#ffb38f" opacity=".32"/><circle cx="187" cy="96" r="58" fill="#ffb38f" opacity=".32"/><circle cx="124" cy="154" r="79" fill="#ffb38f" opacity=".32"/><circle cx="309" cy="309" r="134" fill="#ffb38f" opacity=".32"/><circle cx="108" cy="102" r="84" fill="#ffb38f" opacity=".32"/>
+  <path d="M930 70l170 36-34 170-170-36z" fill="#ff662a"/>
+  <path d="M970 115l82 17-17 82-82-17z" fill="#fff" opacity=".78"/>
+  <text x="64" y="95" font-family="Arial, sans-serif" font-size="24" font-weight="700" fill="#ff662a">SYNCPEDIA NEWSROOM</text>
+  <text x="64" y="145" font-family="Arial, sans-serif" font-size="24" fill="#55514c">ARTIFICIAL INTELLIGENCE</text>
+  <text x="64" y="245" font-family="Arial, sans-serif" font-size="48" font-weight="700" fill="#1e1e1e">Open Weights and American AI</text><text x="64" y="307" font-family="Arial, sans-serif" font-size="48" font-weight="700" fill="#1e1e1e">Leadership</text>
+  <text x="64" y="575" font-family="Arial, sans-serif" font-size="22" fill="#55514c">Context. Clarity. No click-away reading.</text>
+</svg>

@@ -1,0 +1,262 @@
+// Syncpedia Prisma schema — VPS/Neon PostgreSQL
+// Applied with explicit approval (empty Neon project + "complete the work").
+// Do not run destructive resets without approval.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Application {
+  id               String    @id
+  jobId            String
+  jobTitle         String
+  fullName         String
+  phone            String
+  email            String
+  city             String
+  dob              String
+  gender           String    @default("")
+  qualification    String
+  college          String    @default("")
+  year             String    @default("")
+  availableFrom    String    @default("")
+  durationPref     String    @default("")
+  workMode         String    @default("")
+  motivation       String
+  experience       String    @default("")
+  portfolio        String    @default("")
+  emergency        String    @default("")
+  relocate         Boolean   @default(false)
+  consent          Boolean   @default(true)
+  fieldOfStudy     String    @default("")
+  experienceLevel  String    @default("")
+  salesBd          Boolean   @default(false)
+  salesBdNotes     String    @default("")
+  resumePath       String    @default("")
+  resumeName       String    @default("")
+  officeOk         Boolean   @default(false)
+  joiningDate      String    @default("")
+  expectedPay      String    @default("")
+  hearAbout        String    @default("")
+  status           String    @default("New")
+  createdAt        DateTime
+  submittedAt      DateTime?
+  updatedAt        DateTime?
+  updatedBy        String?
+  ipHash           String?
+  /** Append-only status change log: { at, by, action, from, to, surface, hostname, sourceUrl }[] */
+  editHistory      Json?
+
+  @@index([email, jobId])
+  @@index([status])
+  @@index([createdAt])
+  @@map("applications")
+}
+
+model Lead {
+  id        String   @id
+  type      String
+  source    String   @default("")
+  name      String   @default("")
+  email     String   @default("")
+  phone     String   @default("")
+  jobId     String   @default("")
+  jobTitle  String   @default("")
+  intent    String   @default("")
+  course    String   @default("")
+  details   Json?
+  utm       Json?
+  referrer  String   @default("")
+  userAgent String   @default("")
+  status    String?
+  paymentId String?
+  createdAt DateTime
+
+  @@index([type])
+  @@index([email])
+  @@index([createdAt])
+  @@map("leads")
+}
+
+model Pageview {
+  page     String   @id
+  views    Int      @default(0)
+  lastSeen DateTime?
+
+  @@map("pageviews")
+}
+
+model Job {
+  id           String   @id
+  title        String
+  type         String   @default("")
+  openings     Int      @default(1)
+  pay          String   @default("")
+  incentives   String   @default("")
+  duration     String   @default("")
+  location     String   @default("")
+  badge        String   @default("Open")
+  accent       String   @default("orange")
+  active       Boolean  @default(true)
+  highlights   Json     @default("[]")
+  about        String   @default("")
+  requirements Json     @default("[]")
+  perks        Json     @default("[]")
+  updatedAt    DateTime?
+
+  @@index([active])
+  @@map("jobs")
+}
+
+model Reel {
+  id        String   @id
+  name      String
+  handle    String   @default("@syncpedia.technologies")
+  url       String   @default("")
+  thumbnail String   @default("")
+  active    Boolean  @default(true)
+  updatedAt DateTime?
+
+  @@index([active])
+  @@map("reels")
+}
+
+model Purchase {
+  id        String   @id
+  email     String
+  name      String   @default("")
+  slug      String
+  title     String   @default("")
+  orderId   String
+  paymentId String   @unique
+  amount    Int
+  currency  String   @default("INR")
+  status    String   @default("paid")
+  createdAt DateTime
+
+  @@index([email])
+  @@index([slug])
+  @@index([createdAt])
+  @@map("purchases")
+}
+
+model StudentProfile {
+  id          String   @id
+  studentId   String   @unique
+  email       String   @unique
+  name        String
+  phone       String
+  college     String
+  passoutYear String
+  degree      String
+  resumePath  String   @default("")
+  resumeName  String   @default("")
+  picture     String   @default("")
+  complete    Boolean  @default(false)
+  createdAt   DateTime
+  updatedAt   DateTime
+
+  @@index([complete])
+  @@index([createdAt])
+  @@map("student_profiles")
+}
+
+model RoadmapConversation {
+  id           String           @id
+  studentEmail String
+  createdAt    DateTime
+  updatedAt    DateTime
+  messages     RoadmapMessage[]
+
+  @@index([studentEmail])
+  @@index([updatedAt])
+  @@map("roadmap_conversations")
+}
+
+model RoadmapMessage {
+  id             String              @id
+  conversationId String
+  role           String
+  content        Json
+  createdAt      DateTime
+  conversation   RoadmapConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId])
+  @@index([createdAt])
+  @@map("roadmap_messages")
+}
+
+model RoadmapEnrollment {
+  id           String   @id
+  studentEmail String
+  trackId      String
+  selfLevel    String   @default("beginner")
+  selectedAt   DateTime
+
+  @@unique([studentEmail, trackId])
+  @@index([studentEmail])
+  @@map("roadmap_enrollments")
+}
+
+model RoadmapProgress {
+  id           String   @id
+  studentEmail String
+  trackId      String
+  levelId      String
+  taskId       String
+  done         Boolean  @default(false)
+  updatedAt    DateTime
+
+  @@unique([studentEmail, trackId, levelId, taskId])
+  @@index([studentEmail, trackId])
+  @@map("roadmap_progress")
+}
+
+model RoadmapCertificate {
+  id           String   @id
+  studentEmail String
+  trackId      String
+  levelId      String
+  title        String
+  issuedAt     DateTime
+
+  @@unique([studentEmail, trackId, levelId])
+  @@index([studentEmail])
+  @@map("roadmap_certificates")
+}
+
+model RoadmapMockAttempt {
+  id           String   @id
+  studentEmail String
+  trackId      String
+  levelId      String
+  mockId       String
+  score        Int
+  passed       Boolean
+  answers      Json
+  createdAt    DateTime
+
+  @@index([studentEmail, trackId, levelId])
+  @@index([createdAt])
+  @@map("roadmap_mock_attempts")
+}
+
+model StudentNotification {
+  id           String   @id
+  studentEmail String
+  type         String
+  title        String
+  body         String   @default("")
+  href         String   @default("")
+  read         Boolean  @default(false)
+  createdAt    DateTime
+
+  @@index([studentEmail, read])
+  @@index([createdAt])
+  @@map("student_notifications")
+}

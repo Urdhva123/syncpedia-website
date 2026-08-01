@@ -1,0 +1,13 @@
+# Syncpedia  -  crawl rules
+User-agent: *
+Allow: /
+
+# Keep private / utility surfaces out of the index
+Disallow: /style-guide.html
+Disallow: /data/
+Disallow: /server/
+Disallow: /scripts/
+Disallow: /.env
+Disallow: /node_modules/
+
+Sitemap: https://syncpedia.in/sitemap.xml

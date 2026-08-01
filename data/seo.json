@@ -1,0 +1,1584 @@
+{
+  "version": 1,
+  "siteUrl": "https://syncpedia.in",
+  "generatedAt": "2026-07-26T06:19:23.374Z",
+  "defaults": {
+    "title": "Syncpedia  -  Learn without limits",
+    "description": "Expert-led courses, mentors, and career guidance from Syncpedia in Hyderabad.",
+    "ogImage": "https://syncpedia.in/assets/syncpedia-logo.png",
+    "robots": "index,follow"
+  },
+  "pages": {
+    "about.html": {
+      "title": "About Us | Syncpedia",
+      "description": "About Syncpedia: empowering educators and learners worldwide. Our journey, values, mentors, and learner success stories.",
+      "canonical": "https://syncpedia.in/about.html",
+      "ogType": "website",
+      "ogImage": "https://syncpedia.in/assets/syncpedia-logo.png",
+      "robots": "index,follow",
+      "updatedAt": "2026-07-26"
+    },
+    "blogs.html": {
+      "title": "AI, Technology &amp; Informative News | Syncpedia",
+      "description": "Read concise news briefings on artificial intelligence, technology, science, cybersecurity, business, health, space, and climate, all on Syncpedia.",
+      "canonical": "https://syncpedia.in/blogs.html",
+      "ogType": "website",
+      "ogImage": "https://syncpedia.in/assets/syncpedia-logo.png",
+      "robots": "index,follow",
+      "updatedAt": "2026-07-26"
+    },
+    "contact.html": {
+      "title": "Contact | Syncpedia",
+      "description": "Contact Syncpedia: questions, support, and live chat.",
+      "canonical": "https://syncpedia.in/contact.html",
+      "ogType": "website",
+      "ogImage": "https://syncpedia.in/assets/syncpedia-logo.png",
+      "robots": "index,follow",
+      "updatedAt": "2026-07-26"
+    },
+    "course-details.html": {
+      "title": "Course Details | Syncpedia",
+      "description": "Syncpedia course details, curriculum, and mentors.",
+      "canonical": "https://syncpedia.in/course-details.html",
+      "ogType": "website",
+      "ogImage": "https://syncpedia.in/assets/syncpedia-logo.png",
+      "robots": "index,follow",
+      "updatedAt": "2026-07-26"
+    },
+    "courses.html": {
+      "title": "Courses | Syncpedia",
+      "description": "Explore Syncpedia courses in design, development, marketing, and more.",
+      "canonical": "https://syncpedia.in/courses.html",
+      "ogType": "website",
+      "ogImage": "https://syncpedia.in/assets/syncpedia-logo.png",
+      "robots": "index,follow",
+      "updatedAt": "2026-07-26"
+    },
+    "index.html": {
+      "title": "Syncpedia  -  Learn without limits | Syncpedia",
+      "description": "Syncpedia  -  learn practical skills from trusted experts, at your own pace. Expert-led training in Madhapur, Hyderabad.",
+      "canonical": "https://syncpedia.in/",
+      "ogType": "website",
+      "ogImage": "https://syncpedia.in/assets/syncpedia-logo.png",
+      "robots": "index,follow",
+      "updatedAt": "2026-07-26",
+      "keywords": "Syncpedia, index     , courses, Hyderabad",
+      "ogTitle": "Syncpedia  -  Learn without limits",
+      "ogDescription": "Syncpedia  -  learn practical skills from trusted experts, at your own pace.",
+      "llmManaged": true,
+      "llmModel": "local-fallback"
+    },
+    "license.html": {
+      "title": "License | Syncpedia",
+      "description": "Understand how you may use Syncpedia materials, branding, and third-party assets.",
+      "canonical": "https://syncpedia.in/license.html",
+      "ogType": "website",
+      "ogImage": "https://syncpedia.in/assets/syncpedia-logo.png",
+      "robots": "index,follow",
+      "updatedAt": "2026-07-26"
+    },
+    "login.html": {
+      "title": "Log In | Syncpedia",
+      "description": "Log in to Syncpedia and continue learning.",
+      "canonical": "https://syncpedia.in/login.html",
+      "ogType": "website",
+      "ogImage": "https://syncpedia.in/assets/syncpedia-logo.png",
+      "robots": "index,follow",
+      "updatedAt": "2026-07-26"
+    },
+    "mentor-details.html": {
+      "title": "Mentor Details | Syncpedia",
+      "description": "Experience, focus areas, and the mentoring style that helps learners move forward.",
+      "canonical": "https://syncpedia.in/mentor-details.html",
+      "ogType": "website",
+      "ogImage": "https://syncpedia.in/assets/syncpedia-logo.png",
+      "robots": "index,follow",
+      "updatedAt": "2026-07-26"
+    },
+    "mentors.html": {
+      "title": "Mentors | Syncpedia",
+      "description": "Learn with practitioners who care about your progress and your next career step.",
+      "canonical": "https://syncpedia.in/mentors.html",
+      "ogType": "website",
+      "ogImage": "https://syncpedia.in/assets/syncpedia-logo.png",
+      "robots": "index,follow",
+      "updatedAt": "2026-07-26"
+    },
+    "privacy.html": {
+      "title": "Privacy Policy | Syncpedia",
+      "description": "Syncpedia privacy policy  -  our commitment to data protection.",
+      "canonical": "https://syncpedia.in/privacy.html",
+      "ogType": "website",
+      "ogImage": "https://syncpedia.in/assets/syncpedia-logo.png",
+      "robots": "index,follow",
+      "updatedAt": "2026-07-26"
+    },
+    "signup.html": {
+      "title": "Sign Up | Syncpedia",
+      "description": "Create your Syncpedia account and start learning.",
+      "canonical": "https://syncpedia.in/signup.html",
+      "ogType": "website",
+      "ogImage": "https://syncpedia.in/assets/syncpedia-logo.png",
+      "robots": "index,follow",
+      "updatedAt": "2026-07-26"
+    },
+    "stories.html": {
+      "title": "Success Stories | Syncpedia",
+      "description": "Stories from students who built skills, switched careers, and kept growing with Syncpedia.",
+      "canonical": "https://syncpedia.in/stories.html",
+      "ogType": "website",
+      "ogImage": "https://syncpedia.in/assets/syncpedia-logo.png",
+      "robots": "index,follow",
+      "updatedAt": "2026-07-26"
+    },
+    "terms.html": {
+      "title": "Terms &amp; Conditions | Syncpedia",
+      "description": "Syncpedia terms and conditions  -  your rights and responsibilities.",
+      "canonical": "https://syncpedia.in/terms.html",
+      "ogType": "website",
+      "ogImage": "https://syncpedia.in/assets/syncpedia-logo.png",
+      "robots": "index,follow",
+      "updatedAt": "2026-07-26"
+    },
+    "blogs/17-creator-economy-startups-to-watch-in-2026-according-to-vcs.html": {
+      "title": "17 creator-economy startups to watch in 2026, according to VCs | Syncpedia Newsroom",
+      "description": "17 creator-economy startups to watch in 2026, according to VCs: a concise Syncpedia briefing with context, why it matters, and what to watch next in business.",
+      "canonical": "https://syncpedia.in/blogs/17-creator-economy-startups-to-watch-in-2026-according-to-vcs.html",
+      "ogType": "article",
+      "ogImage": "https://syncpedia.in/assets/syncpedia-logo.png",
+      "robots": "index,follow",
+      "updatedAt": "2026-07-26",
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": "17 creator-economy startups to watch in 2026, according to VCs | Syncpedia Newsroom",
+        "description": "17 creator-economy startups to watch in 2026, according to VCs: a concise Syncpedia briefing with context, why it matters, and what to watch next in business.",
+        "mainEntityOfPage": "https://syncpedia.in/blogs/17-creator-economy-startups-to-watch-in-2026-according-to-vcs.html",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Syncpedia",
+          "logo": "https://syncpedia.in/assets/syncpedia-logo.png"
+        }
+      }
+    },
+    "blogs/2026-july-21-turtle-rock-on-mars.html": {
+      "title": "2026 July 21 - Turtle Rock on Mars | Syncpedia Newsroom",
+      "description": "2026 July 21 - Turtle Rock on Mars: a concise Syncpedia briefing with context, why it matters, and what to watch next in space.",
+      "canonical": "https://syncpedia.in/blogs/2026-july-21-turtle-rock-on-mars.html",
+      "ogType": "article",
+      "ogImage": "https://syncpedia.in/assets/syncpedia-logo.png",
+      "robots": "index,follow",
+      "updatedAt": "2026-07-26",
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": "2026 July 21 - Turtle Rock on Mars | Syncpedia Newsroom",
+        "description": "2026 July 21 - Turtle Rock on Mars: a concise Syncpedia briefing with context, why it matters, and what to watch next in space.",
+        "mainEntityOfPage": "https://syncpedia.in/blogs/2026-july-21-turtle-rock-on-mars.html",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Syncpedia",
+          "logo": "https://syncpedia.in/assets/syncpedia-logo.png"
+        }
+      }
+    },
+    "blogs/2026-july-24-rcw-86-historical-supernova-remnant.html": {
+      "title": "2026 July 24 - RCW 86: Historical Supernova Remnant | Syncpedia Newsroom",
+      "description": "2026 July 24 - RCW 86: Historical Supernova Remnant: a concise Syncpedia briefing with context, why it matters, and what to watch next in space.",
+      "canonical": "https://syncpedia.in/blogs/2026-july-24-rcw-86-historical-supernova-remnant.html",
+      "ogType": "article",
+      "ogImage": "https://syncpedia.in/assets/syncpedia-logo.png",
+      "robots": "index,follow",
+      "updatedAt": "2026-07-26",
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": "2026 July 24 - RCW 86: Historical Supernova Remnant | Syncpedia Newsroom",
+        "description": "2026 July 24 - RCW 86: Historical Supernova Remnant: a concise Syncpedia briefing with context, why it matters, and what to watch next in space.",
+        "mainEntityOfPage": "https://syncpedia.in/blogs/2026-july-24-rcw-86-historical-supernova-remnant.html",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Syncpedia",
+          "logo": "https://syncpedia.in/assets/syncpedia-logo.png"
+        }
+      }
+    },
+    "blogs/a-primer-on-factory-economics-for-startups.html": {
+      "title": "A Primer on Factory Economics for Startups | Syncpedia Newsroom",
+      "description": "A Primer on Factory Economics for Startups: a concise Syncpedia briefing with context, why it matters, and what to watch next in business.",
+      "canonical": "https://syncpedia.in/blogs/a-primer-on-factory-economics-for-startups.html",
+      "ogType": "article",
+      "ogImage": "https://syncpedia.in/assets/syncpedia-logo.png",
+      "robots": "index,follow",
+      "updatedAt": "2026-07-26",
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": "A Primer on Factory Economics for Startups | Syncpedia Newsroom",
+        "description": "A Primer on Factory Economics for Startups: a concise Syncpedia briefing with context, why it matters, and what to watch next in business.",
+        "mainEntityOfPage": "https://syncpedia.in/blogs/a-primer-on-factory-economics-for-startups.html",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Syncpedia",
+          "logo": "https://syncpedia.in/assets/syncpedia-logo.png"
+        }
+      }
+    },
+    "blogs/agriculture-climate-environment-energy-food-june-2026-funding-opportunities-50.html": {
+      "title": "Agriculture, Climate, Environment, Energy &amp; Food: June 2026 Funding Opportunities (50 new opportunities!) | Syncpedia Newsroom",
+      "description": "Agriculture, Climate, Environment, Energy &amp; Food: June 2026 Funding Opportunities (50 new opportunities!): a concise Syncpedia briefing with context, why i...",
+      "canonical": "https://syncpedia.in/blogs/agriculture-climate-environment-energy-food-june-2026-funding-opportunities-50.html",
+      "ogType": "article",
+      "ogImage": "https://syncpedia.in/assets/syncpedia-logo.png",
+      "robots": "index,follow",
+      "updatedAt": "2026-07-26",
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": "Agriculture, Climate, Environment, Energy &amp; Food: June 2026 Funding Opportunities (50 new opportunities!) | Syncpedia Newsroom",
+        "description": "Agriculture, Climate, Environment, Energy &amp; Food: June 2026 Funding Opportunities (50 new opportunities!): a concise Syncpedia briefing with context, why i...",
+        "mainEntityOfPage": "https://syncpedia.in/blogs/agriculture-climate-environment-energy-food-june-2026-funding-opportunities-50.html",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Syncpedia",
+          "logo": "https://syncpedia.in/assets/syncpedia-logo.png"
+        }
+      }
+    },
+    "blogs/argonne-to-lead-ai-research-projects-under-the-department-of-energy-s-genesis.html": {
+      "title": "Argonne to lead AI research projects under the Department of Energy’s Genesis Mission | Syncpedia Newsroom",
+      "description": "Argonne to lead AI research projects under the Department of Energy’s Genesis Mission: a concise Syncpedia briefing with context, why it matters, and what...",
+      "canonical": "https://syncpedia.in/blogs/argonne-to-lead-ai-research-projects-under-the-department-of-energy-s-genesis.html",
+      "ogType": "article",
+      "ogImage": "https://syncpedia.in/assets/syncpedia-logo.png",
+      "robots": "index,follow",
+      "updatedAt": "2026-07-26",
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": "Argonne to lead AI research projects under the Department of Energy’s Genesis Mission | Syncpedia Newsroom",
+        "description": "Argonne to lead AI research projects under the Department of Energy’s Genesis Mission: a concise Syncpedia briefing with context, why it matters, and what...",
+        "mainEntityOfPage": "https://syncpedia.in/blogs/argonne-to-lead-ai-research-projects-under-the-department-of-energy-s-genesis.html",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Syncpedia",
+          "logo": "https://syncpedia.in/assets/syncpedia-logo.png"
+        }
+      }
+    },
+    "blogs/california-and-new-york-weaken-climate-rules-as-red-states-ramp-up-green-energ.html": {
+      "title": "California and New York weaken climate rules as red states ramp up green energy | Syncpedia Newsroom",
+      "description": "California and New York weaken climate rules as red states ramp up green energy: a concise Syncpedia briefing with context, why it matters, and what to wat...",
+      "canonical": "https://syncpedia.in/blogs/california-and-new-york-weaken-climate-rules-as-red-states-ramp-up-green-energ.html",
+      "ogType": "article",
+      "ogImage": "https://syncpedia.in/assets/syncpedia-logo.png",
+      "robots": "index,follow",
+      "updatedAt": "2026-07-26",
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": "California and New York weaken climate rules as red states ramp up green energy | Syncpedia Newsroom",
+        "description": "California and New York weaken climate rules as red states ramp up green energy: a concise Syncpedia briefing with context, why it matters, and what to wat...",
+        "mainEntityOfPage": "https://syncpedia.in/blogs/california-and-new-york-weaken-climate-rules-as-red-states-ramp-up-green-energ.html",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Syncpedia",
+          "logo": "https://syncpedia.in/assets/syncpedia-logo.png"
+        }
+      }
+    },
+    "blogs/call-for-technology-innovation-awards-grant-united-states.html": {
+      "title": "Call for Technology Innovation Awards Grant (United States) | Syncpedia Newsroom",
+      "description": "Call for Technology Innovation Awards Grant (United States): a concise Syncpedia briefing with context, why it matters, and what to watch next in technology.",
+      "canonical": "https://syncpedia.in/blogs/call-for-technology-innovation-awards-grant-united-states.html",
+      "ogType": "article",
+      "ogImage": "https://syncpedia.in/assets/syncpedia-logo.png",
+      "robots": "index,follow",
+      "updatedAt": "2026-07-26",
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": "Call for Technology Innovation Awards Grant (United States) | Syncpedia Newsroom",
+        "description": "Call for Technology Innovation Awards Grant (United States): a concise Syncpedia briefing with context, why it matters, and what to watch next in technology.",
+        "mainEntityOfPage": "https://syncpedia.in/blogs/call-for-technology-innovation-awards-grant-united-states.html",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Syncpedia",
+          "logo": "https://syncpedia.in/assets/syncpedia-logo.png"
+        }
+      }
+    },
+    "blogs/cross-border-alliance-to-fuel-real-estate-tech-innovation.html": {
+      "title": "Cross-Border Alliance to Fuel Real Estate Tech Innovation | Syncpedia Newsroom",
+      "description": "Cross-Border Alliance to Fuel Real Estate Tech Innovation: a concise Syncpedia briefing with context, why it matters, and what to watch next in technology.",
+      "canonical": "https://syncpedia.in/blogs/cross-border-alliance-to-fuel-real-estate-tech-innovation.html",
+      "ogType": "article",
+      "ogImage": "https://syncpedia.in/assets/syncpedia-logo.png",
+      "robots": "index,follow",
+      "updatedAt": "2026-07-26",
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": "Cross-Border Alliance to Fuel Real Estate Tech Innovation | Syncpedia Newsroom",
+        "description": "Cross-Border Alliance to Fuel Real Estate Tech Innovation: a concise Syncpedia briefing with context, why it matters, and what to watch next in technology.",
+        "mainEntityOfPage": "https://syncpedia.in/blogs/cross-border-alliance-to-fuel-real-estate-tech-innovation.html",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Syncpedia",
+          "logo": "https://syncpedia.in/assets/syncpedia-logo.png"
+        }
+      }
+    },
+    "blogs/editorial-don-t-shortchange-us-medical-research.html": {
+      "title": "Editorial: Don’t shortchange US medical research | Syncpedia Newsroom",
+      "description": "Editorial: Don’t shortchange US medical research: a concise Syncpedia briefing with context, why it matters, and what to watch next in health.",
+      "canonical": "https://syncpedia.in/blogs/editorial-don-t-shortchange-us-medical-research.html",
+      "ogType": "article",
+      "ogImage": "https://syncpedia.in/assets/syncpedia-logo.png",
+      "robots": "index,follow",
+      "updatedAt": "2026-07-26",
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": "Editorial: Don’t shortchange US medical research | Syncpedia Newsroom",
+        "description": "Editorial: Don’t shortchange US medical research: a concise Syncpedia briefing with context, why it matters, and what to watch next in health.",
+        "mainEntityOfPage": "https://syncpedia.in/blogs/editorial-don-t-shortchange-us-medical-research.html",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Syncpedia",
+          "logo": "https://syncpedia.in/assets/syncpedia-logo.png"
+        }
+      }
+    },
+    "blogs/exclusive-can-the-us-and-its-allies-break-china-s-grip-on-rare-earths-and-ai-t.html": {
+      "title": "Exclusive | Can the US and its allies break China’s grip on rare earths and AI technology? | Syncpedia Newsroom",
+      "description": "Exclusive | Can the US and its allies break China’s grip on rare earths and AI technology?: a concise Syncpedia briefing with context, why it matters, and...",
+      "canonical": "https://syncpedia.in/blogs/exclusive-can-the-us-and-its-allies-break-china-s-grip-on-rare-earths-and-ai-t.html",
+      "ogType": "article",
+      "ogImage": "https://syncpedia.in/assets/syncpedia-logo.png",
+      "robots": "index,follow",
+      "updatedAt": "2026-07-26",
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": "Exclusive | Can the US and its allies break China’s grip on rare earths and AI technology? | Syncpedia Newsroom",
+        "description": "Exclusive | Can the US and its allies break China’s grip on rare earths and AI technology?: a concise Syncpedia briefing with context, why it matters, and...",
+        "mainEntityOfPage": "https://syncpedia.in/blogs/exclusive-can-the-us-and-its-allies-break-china-s-grip-on-rare-earths-and-ai-t.html",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Syncpedia",
+          "logo": "https://syncpedia.in/assets/syncpedia-logo.png"
+        }
+      }
+    },
+    "blogs/how-to-update-data-privacy-tools-to-cut-cybersecurity-risk-in-the-ai-era.html": {
+      "title": "How to update data privacy tools to cut cybersecurity risk in the AI era | Syncpedia Newsroom",
+      "description": "How to update data privacy tools to cut cybersecurity risk in the AI era: a concise Syncpedia briefing with context, why it matters, and what to watch next...",
+      "canonical": "https://syncpedia.in/blogs/how-to-update-data-privacy-tools-to-cut-cybersecurity-risk-in-the-ai-era.html",
+      "ogType": "article",
+      "ogImage": "https://syncpedia.in/assets/syncpedia-logo.png",
+      "robots": "index,follow",
+      "updatedAt": "2026-07-26",
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": "How to update data privacy tools to cut cybersecurity risk in the AI era | Syncpedia Newsroom",
+        "description": "How to update data privacy tools to cut cybersecurity risk in the AI era: a concise Syncpedia briefing with context, why it matters, and what to watch next...",
+        "mainEntityOfPage": "https://syncpedia.in/blogs/how-to-update-data-privacy-tools-to-cut-cybersecurity-risk-in-the-ai-era.html",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Syncpedia",
+          "logo": "https://syncpedia.in/assets/syncpedia-logo.png"
+        }
+      }
+    },
+    "blogs/nasa-s-roman-space-telescope-could-reveal-black-holes-ripping-up-stars-it-s-se.html": {
+      "title": "NASA&#x27;s Roman Space Telescope could reveal black holes ripping up stars. It&#x27;s set to launch Aug. 30 | Syncpedia Newsroom",
+      "description": "NASA&#x27;s Roman Space Telescope could reveal black holes ripping up stars. It&#x27;s set to launch Aug. 30: a concise Syncpedia briefing with context, why it matte...",
+      "canonical": "https://syncpedia.in/blogs/nasa-s-roman-space-telescope-could-reveal-black-holes-ripping-up-stars-it-s-se.html",
+      "ogType": "article",
+      "ogImage": "https://syncpedia.in/assets/syncpedia-logo.png",
+      "robots": "index,follow",
+      "updatedAt": "2026-07-26",
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": "NASA&#x27;s Roman Space Telescope could reveal black holes ripping up stars. It&#x27;s set to launch Aug. 30 | Syncpedia Newsroom",
+        "description": "NASA&#x27;s Roman Space Telescope could reveal black holes ripping up stars. It&#x27;s set to launch Aug. 30: a concise Syncpedia briefing with context, why it matte...",
+        "mainEntityOfPage": "https://syncpedia.in/blogs/nasa-s-roman-space-telescope-could-reveal-black-holes-ripping-up-stars-it-s-se.html",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Syncpedia",
+          "logo": "https://syncpedia.in/assets/syncpedia-logo.png"
+        }
+      }
+    },
+    "blogs/office-of-environmental-and-energy-coordination.html": {
+      "title": "Office of Environmental and Energy Coordination | Syncpedia Newsroom",
+      "description": "Office of Environmental and Energy Coordination: a concise Syncpedia briefing with context, why it matters, and what to watch next in climate.",
+      "canonical": "https://syncpedia.in/blogs/office-of-environmental-and-energy-coordination.html",
+      "ogType": "article",
+      "ogImage": "https://syncpedia.in/assets/syncpedia-logo.png",
+      "robots": "index,follow",
+      "updatedAt": "2026-07-26",
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": "Office of Environmental and Energy Coordination | Syncpedia Newsroom",
+        "description": "Office of Environmental and Energy Coordination: a concise Syncpedia briefing with context, why it matters, and what to watch next in climate.",
+        "mainEntityOfPage": "https://syncpedia.in/blogs/office-of-environmental-and-energy-coordination.html",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Syncpedia",
+          "logo": "https://syncpedia.in/assets/syncpedia-logo.png"
+        }
+      }
+    },
+    "blogs/on-the-importance-of-funding-scientific-and-medical-research-letter.html": {
+      "title": "On the importance of funding scientific and medical research [letter] | Syncpedia Newsroom",
+      "description": "On the importance of funding scientific and medical research [letter]: a concise Syncpedia briefing with context, why it matters, and what to watch next in...",
+      "canonical": "https://syncpedia.in/blogs/on-the-importance-of-funding-scientific-and-medical-research-letter.html",
+      "ogType": "article",
+      "ogImage": "https://syncpedia.in/assets/syncpedia-logo.png",
+      "robots": "index,follow",
+      "updatedAt": "2026-07-26",
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": "On the importance of funding scientific and medical research [letter] | Syncpedia Newsroom",
+        "description": "On the importance of funding scientific and medical research [letter]: a concise Syncpedia briefing with context, why it matters, and what to watch next in...",
+        "mainEntityOfPage": "https://syncpedia.in/blogs/on-the-importance-of-funding-scientific-and-medical-research-letter.html",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Syncpedia",
+          "logo": "https://syncpedia.in/assets/syncpedia-logo.png"
+        }
+      }
+    },
+    "blogs/open-weights-and-american-ai-leadership.html": {
+      "title": "Open Weights and American AI Leadership | Syncpedia Newsroom",
+      "description": "Open Weights and American AI Leadership: a concise Syncpedia briefing with context, why it matters, and what to watch next in artificial intelligence.",
+      "canonical": "https://syncpedia.in/blogs/open-weights-and-american-ai-leadership.html",
+      "ogType": "article",
+      "ogImage": "https://syncpedia.in/assets/syncpedia-logo.png",
+      "robots": "index,follow",
+      "updatedAt": "2026-07-26",
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": "Open Weights and American AI Leadership | Syncpedia Newsroom",
+        "description": "Open Weights and American AI Leadership: a concise Syncpedia briefing with context, why it matters, and what to watch next in artificial intelligence.",
+        "mainEntityOfPage": "https://syncpedia.in/blogs/open-weights-and-american-ai-leadership.html",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Syncpedia",
+          "logo": "https://syncpedia.in/assets/syncpedia-logo.png"
+        }
+      }
+    },
+    "blogs/pentagon-s-special-ops-office-to-host-rapid-tech-innovation-event.html": {
+      "title": "Pentagon&#x27;s Special Ops Office to Host Rapid Tech Innovation Event | Syncpedia Newsroom",
+      "description": "Pentagon&#x27;s Special Ops Office to Host Rapid Tech Innovation Event: a concise Syncpedia briefing with context, why it matters, and what to watch next in tec...",
+      "canonical": "https://syncpedia.in/blogs/pentagon-s-special-ops-office-to-host-rapid-tech-innovation-event.html",
+      "ogType": "article",
+      "ogImage": "https://syncpedia.in/assets/syncpedia-logo.png",
+      "robots": "index,follow",
+      "updatedAt": "2026-07-26",
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": "Pentagon&#x27;s Special Ops Office to Host Rapid Tech Innovation Event | Syncpedia Newsroom",
+        "description": "Pentagon&#x27;s Special Ops Office to Host Rapid Tech Innovation Event: a concise Syncpedia briefing with context, why it matters, and what to watch next in tec...",
+        "mainEntityOfPage": "https://syncpedia.in/blogs/pentagon-s-special-ops-office-to-host-rapid-tech-innovation-event.html",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Syncpedia",
+          "logo": "https://syncpedia.in/assets/syncpedia-logo.png"
+        }
+      }
+    },
+    "blogs/powering-america-s-genesis-mission-microsoft-s-commitment-to-scientific-discov.html": {
+      "title": "Powering America’s Genesis Mission: Microsoft’s commitment to scientific discovery | Syncpedia Newsroom",
+      "description": "Powering America’s Genesis Mission: Microsoft’s commitment to scientific discovery: a concise Syncpedia briefing with context, why it matters, and what to...",
+      "canonical": "https://syncpedia.in/blogs/powering-america-s-genesis-mission-microsoft-s-commitment-to-scientific-discov.html",
+      "ogType": "article",
+      "ogImage": "https://syncpedia.in/assets/syncpedia-logo.png",
+      "robots": "index,follow",
+      "updatedAt": "2026-07-26",
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": "Powering America’s Genesis Mission: Microsoft’s commitment to scientific discovery | Syncpedia Newsroom",
+        "description": "Powering America’s Genesis Mission: Microsoft’s commitment to scientific discovery: a concise Syncpedia briefing with context, why it matters, and what to...",
+        "mainEntityOfPage": "https://syncpedia.in/blogs/powering-america-s-genesis-mission-microsoft-s-commitment-to-scientific-discov.html",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Syncpedia",
+          "logo": "https://syncpedia.in/assets/syncpedia-logo.png"
+        }
+      }
+    },
+    "blogs/servicenow-goes-all-in-on-cybersecurity-as-ai-risk-keeps-ceos-awake-at-night.html": {
+      "title": "ServiceNow Goes All-In on Cybersecurity As AI Risk Keeps CEOs Awake at Night | Syncpedia Newsroom",
+      "description": "ServiceNow Goes All-In on Cybersecurity As AI Risk Keeps CEOs Awake at Night: a concise Syncpedia briefing with context, why it matters, and what to watch...",
+      "canonical": "https://syncpedia.in/blogs/servicenow-goes-all-in-on-cybersecurity-as-ai-risk-keeps-ceos-awake-at-night.html",
+      "ogType": "article",
+      "ogImage": "https://syncpedia.in/assets/syncpedia-logo.png",
+      "robots": "index,follow",
+      "updatedAt": "2026-07-26",
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": "ServiceNow Goes All-In on Cybersecurity As AI Risk Keeps CEOs Awake at Night | Syncpedia Newsroom",
+        "description": "ServiceNow Goes All-In on Cybersecurity As AI Risk Keeps CEOs Awake at Night: a concise Syncpedia briefing with context, why it matters, and what to watch...",
+        "mainEntityOfPage": "https://syncpedia.in/blogs/servicenow-goes-all-in-on-cybersecurity-as-ai-risk-keeps-ceos-awake-at-night.html",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Syncpedia",
+          "logo": "https://syncpedia.in/assets/syncpedia-logo.png"
+        }
+      }
+    },
+    "blogs/unprecedented-ai-technology-acted-on-its-own-in-hack-of-another-company.html": {
+      "title": "Unprecedented: AI technology acted on its own in hack of another company | Syncpedia Newsroom",
+      "description": "Unprecedented: AI technology acted on its own in hack of another company: a concise Syncpedia briefing with context, why it matters, and what to watch next...",
+      "canonical": "https://syncpedia.in/blogs/unprecedented-ai-technology-acted-on-its-own-in-hack-of-another-company.html",
+      "ogType": "article",
+      "ogImage": "https://syncpedia.in/assets/syncpedia-logo.png",
+      "robots": "index,follow",
+      "updatedAt": "2026-07-26",
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": "Unprecedented: AI technology acted on its own in hack of another company | Syncpedia Newsroom",
+        "description": "Unprecedented: AI technology acted on its own in hack of another company: a concise Syncpedia briefing with context, why it matters, and what to watch next...",
+        "mainEntityOfPage": "https://syncpedia.in/blogs/unprecedented-ai-technology-acted-on-its-own-in-hack-of-another-company.html",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Syncpedia",
+          "logo": "https://syncpedia.in/assets/syncpedia-logo.png"
+        }
+      }
+    },
+    "blogs/ut-secures-20m-nsf-grant-to-pioneer-breakthroughs-in-automated-materials-disco.html": {
+      "title": "UT Secures $20M NSF Grant To Pioneer Breakthroughs in Automated Materials Discovery | Syncpedia Newsroom",
+      "description": "UT Secures $20M NSF Grant To Pioneer Breakthroughs in Automated Materials Discovery: a concise Syncpedia briefing with context, why it matters, and what to...",
+      "canonical": "https://syncpedia.in/blogs/ut-secures-20m-nsf-grant-to-pioneer-breakthroughs-in-automated-materials-disco.html",
+      "ogType": "article",
+      "ogImage": "https://syncpedia.in/assets/syncpedia-logo.png",
+      "robots": "index,follow",
+      "updatedAt": "2026-07-26",
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": "UT Secures $20M NSF Grant To Pioneer Breakthroughs in Automated Materials Discovery | Syncpedia Newsroom",
+        "description": "UT Secures $20M NSF Grant To Pioneer Breakthroughs in Automated Materials Discovery: a concise Syncpedia briefing with context, why it matters, and what to...",
+        "mainEntityOfPage": "https://syncpedia.in/blogs/ut-secures-20m-nsf-grant-to-pioneer-breakthroughs-in-automated-materials-disco.html",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Syncpedia",
+          "logo": "https://syncpedia.in/assets/syncpedia-logo.png"
+        }
+      }
+    },
+    "blogs/weak-yen-gives-tokyo-edge-in-global-startup-race-koike-says.html": {
+      "title": "Weak yen gives Tokyo edge in global startup race, Koike says | Syncpedia Newsroom",
+      "description": "Weak yen gives Tokyo edge in global startup race, Koike says: a concise Syncpedia briefing with context, why it matters, and what to watch next in business.",
+      "canonical": "https://syncpedia.in/blogs/weak-yen-gives-tokyo-edge-in-global-startup-race-koike-says.html",
+      "ogType": "article",
+      "ogImage": "https://syncpedia.in/assets/syncpedia-logo.png",
+      "robots": "index,follow",
+      "updatedAt": "2026-07-26",
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": "Weak yen gives Tokyo edge in global startup race, Koike says | Syncpedia Newsroom",
+        "description": "Weak yen gives Tokyo edge in global startup race, Koike says: a concise Syncpedia briefing with context, why it matters, and what to watch next in business.",
+        "mainEntityOfPage": "https://syncpedia.in/blogs/weak-yen-gives-tokyo-edge-in-global-startup-race-koike-says.html",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Syncpedia",
+          "logo": "https://syncpedia.in/assets/syncpedia-logo.png"
+        }
+      }
+    },
+    "blogs/white-house-launches-gold-eagle-ai-cybersecurity-clearinghouse.html": {
+      "title": "White House Launches “Gold Eagle” AI Cybersecurity Clearinghouse | Syncpedia Newsroom",
+      "description": "White House Launches “Gold Eagle” AI Cybersecurity Clearinghouse: a concise Syncpedia briefing with context, why it matters, and what to watch next in cybe...",
+      "canonical": "https://syncpedia.in/blogs/white-house-launches-gold-eagle-ai-cybersecurity-clearinghouse.html",
+      "ogType": "article",
+      "ogImage": "https://syncpedia.in/assets/syncpedia-logo.png",
+      "robots": "index,follow",
+      "updatedAt": "2026-07-26",
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": "White House Launches “Gold Eagle” AI Cybersecurity Clearinghouse | Syncpedia Newsroom",
+        "description": "White House Launches “Gold Eagle” AI Cybersecurity Clearinghouse: a concise Syncpedia briefing with context, why it matters, and what to watch next in cybe...",
+        "mainEntityOfPage": "https://syncpedia.in/blogs/white-house-launches-gold-eagle-ai-cybersecurity-clearinghouse.html",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Syncpedia",
+          "logo": "https://syncpedia.in/assets/syncpedia-logo.png"
+        }
+      }
+    },
+    "blogs/why-one-of-the-world-s-largest-health-databases-matters.html": {
+      "title": "Why one of the world&#x27;s largest health databases matters | Syncpedia Newsroom",
+      "description": "Why one of the world&#x27;s largest health databases matters: a concise Syncpedia briefing with context, why it matters, and what to watch next in health.",
+      "canonical": "https://syncpedia.in/blogs/why-one-of-the-world-s-largest-health-databases-matters.html",
+      "ogType": "article",
+      "ogImage": "https://syncpedia.in/assets/syncpedia-logo.png",
+      "robots": "index,follow",
+      "updatedAt": "2026-07-26",
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": "Why one of the world&#x27;s largest health databases matters | Syncpedia Newsroom",
+        "description": "Why one of the world&#x27;s largest health databases matters: a concise Syncpedia briefing with context, why it matters, and what to watch next in health.",
+        "mainEntityOfPage": "https://syncpedia.in/blogs/why-one-of-the-world-s-largest-health-databases-matters.html",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Syncpedia",
+          "logo": "https://syncpedia.in/assets/syncpedia-logo.png"
+        }
+      }
+    },
+    "course:artificial-intelligence": {
+      "title": "Artificial Intelligence (AI) Course | Syncpedia",
+      "description": "Build intelligent systems that reason, learn, and make decisions.",
+      "canonical": "https://syncpedia.in/course-details.html?c=artificial-intelligence",
+      "ogType": "website",
+      "ogImage": "https://syncpedia.in/assets/courses/artificial-intelligence.png",
+      "keywords": "Artificial Intelligence (AI), Syncpedia, online course, Hyderabad",
+      "updatedAt": "2026-07-26",
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@type": "Course",
+        "name": "Artificial Intelligence (AI)",
+        "description": "Build intelligent systems that reason, learn, and make decisions.",
+        "provider": {
+          "@type": "Organization",
+          "name": "Syncpedia",
+          "sameAs": "https://syncpedia.in"
+        },
+        "offers": {
+          "@type": "Offer",
+          "category": "Paid",
+          "priceCurrency": "INR",
+          "price": "16000"
+        },
+        "url": "https://syncpedia.in/course-details.html?c=artificial-intelligence"
+      }
+    },
+    "course:machine-learning": {
+      "title": "Machine Learning Course | Syncpedia",
+      "description": "Train models that learn from data and predict real outcomes.",
+      "canonical": "https://syncpedia.in/course-details.html?c=machine-learning",
+      "ogType": "website",
+      "ogImage": "https://syncpedia.in/assets/courses/machine-learning.png",
+      "keywords": "Machine Learning, Syncpedia, online course, Hyderabad",
+      "updatedAt": "2026-07-26",
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@type": "Course",
+        "name": "Machine Learning",
+        "description": "Train models that learn from data and predict real outcomes.",
+        "provider": {
+          "@type": "Organization",
+          "name": "Syncpedia",
+          "sameAs": "https://syncpedia.in"
+        },
+        "offers": {
+          "@type": "Offer",
+          "category": "Paid",
+          "priceCurrency": "INR",
+          "price": "16000"
+        },
+        "url": "https://syncpedia.in/course-details.html?c=machine-learning"
+      }
+    },
+    "course:data-science": {
+      "title": "Data Science Course | Syncpedia",
+      "description": "Turn raw data into insight, models, and business decisions.",
+      "canonical": "https://syncpedia.in/course-details.html?c=data-science",
+      "ogType": "website",
+      "ogImage": "https://syncpedia.in/assets/courses/data-science.png",
+      "keywords": "Data Science, Syncpedia, online course, Hyderabad",
+      "updatedAt": "2026-07-26",
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@type": "Course",
+        "name": "Data Science",
+        "description": "Turn raw data into insight, models, and business decisions.",
+        "provider": {
+          "@type": "Organization",
+          "name": "Syncpedia",
+          "sameAs": "https://syncpedia.in"
+        },
+        "offers": {
+          "@type": "Offer",
+          "category": "Paid",
+          "priceCurrency": "INR",
+          "price": "16000"
+        },
+        "url": "https://syncpedia.in/course-details.html?c=data-science"
+      }
+    },
+    "course:data-analysis": {
+      "title": "Data Analysis Course | Syncpedia",
+      "description": "Analyse data with Excel, SQL, and dashboards to drive decisions.",
+      "canonical": "https://syncpedia.in/course-details.html?c=data-analysis",
+      "ogType": "website",
+      "ogImage": "https://syncpedia.in/assets/courses/data-analysis.png",
+      "keywords": "Data Analysis, Syncpedia, online course, Hyderabad",
+      "updatedAt": "2026-07-26",
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@type": "Course",
+        "name": "Data Analysis",
+        "description": "Analyse data with Excel, SQL, and dashboards to drive decisions.",
+        "provider": {
+          "@type": "Organization",
+          "name": "Syncpedia",
+          "sameAs": "https://syncpedia.in"
+        },
+        "offers": {
+          "@type": "Offer",
+          "category": "Paid",
+          "priceCurrency": "INR",
+          "price": "16000"
+        },
+        "url": "https://syncpedia.in/course-details.html?c=data-analysis"
+      }
+    },
+    "course:data-science-analytics": {
+      "title": "Data Science & Analytics Course | Syncpedia",
+      "description": "The complete path from analytics fundamentals to predictive modelling.",
+      "canonical": "https://syncpedia.in/course-details.html?c=data-science-analytics",
+      "ogType": "website",
+      "ogImage": "https://syncpedia.in/assets/courses/data-science-analytics.png",
+      "keywords": "Data Science & Analytics, Syncpedia, online course, Hyderabad",
+      "updatedAt": "2026-07-26",
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@type": "Course",
+        "name": "Data Science & Analytics",
+        "description": "The complete path from analytics fundamentals to predictive modelling.",
+        "provider": {
+          "@type": "Organization",
+          "name": "Syncpedia",
+          "sameAs": "https://syncpedia.in"
+        },
+        "offers": {
+          "@type": "Offer",
+          "category": "Paid",
+          "priceCurrency": "INR",
+          "price": "16000"
+        },
+        "url": "https://syncpedia.in/course-details.html?c=data-science-analytics"
+      }
+    },
+    "course:python-programming": {
+      "title": "Python Programming Course | Syncpedia",
+      "description": "Master Python from basics to building real applications.",
+      "canonical": "https://syncpedia.in/course-details.html?c=python-programming",
+      "ogType": "website",
+      "ogImage": "https://syncpedia.in/assets/courses/python-programming.png",
+      "keywords": "Python Programming, Syncpedia, online course, Hyderabad",
+      "updatedAt": "2026-07-26",
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@type": "Course",
+        "name": "Python Programming",
+        "description": "Master Python from basics to building real applications.",
+        "provider": {
+          "@type": "Organization",
+          "name": "Syncpedia",
+          "sameAs": "https://syncpedia.in"
+        },
+        "offers": {
+          "@type": "Offer",
+          "category": "Paid",
+          "priceCurrency": "INR",
+          "price": "16000"
+        },
+        "url": "https://syncpedia.in/course-details.html?c=python-programming"
+      }
+    },
+    "course:java-programming": {
+      "title": "Programming in Java Course | Syncpedia",
+      "description": "Learn Java and object-oriented programming from the ground up.",
+      "canonical": "https://syncpedia.in/course-details.html?c=java-programming",
+      "ogType": "website",
+      "ogImage": "https://syncpedia.in/assets/courses/java-programming.png",
+      "keywords": "Programming in Java, Syncpedia, online course, Hyderabad",
+      "updatedAt": "2026-07-26",
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@type": "Course",
+        "name": "Programming in Java",
+        "description": "Learn Java and object-oriented programming from the ground up.",
+        "provider": {
+          "@type": "Organization",
+          "name": "Syncpedia",
+          "sameAs": "https://syncpedia.in"
+        },
+        "offers": {
+          "@type": "Offer",
+          "category": "Paid",
+          "priceCurrency": "INR",
+          "price": "16000"
+        },
+        "url": "https://syncpedia.in/course-details.html?c=java-programming"
+      }
+    },
+    "course:full-stack-web": {
+      "title": "Full Stack Web Development Course | Syncpedia",
+      "description": "Build complete web apps with front-end and back-end skills.",
+      "canonical": "https://syncpedia.in/course-details.html?c=full-stack-web",
+      "ogType": "website",
+      "ogImage": "https://syncpedia.in/assets/courses/full-stack-web.png",
+      "keywords": "Full Stack Web Development, Syncpedia, online course, Hyderabad",
+      "updatedAt": "2026-07-26",
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@type": "Course",
+        "name": "Full Stack Web Development",
+        "description": "Build complete web apps with front-end and back-end skills.",
+        "provider": {
+          "@type": "Organization",
+          "name": "Syncpedia",
+          "sameAs": "https://syncpedia.in"
+        },
+        "offers": {
+          "@type": "Offer",
+          "category": "Paid",
+          "priceCurrency": "INR",
+          "price": "16000"
+        },
+        "url": "https://syncpedia.in/course-details.html?c=full-stack-web"
+      }
+    },
+    "course:android-development": {
+      "title": "Android App Development Course | Syncpedia",
+      "description": "Design and publish native Android apps with Kotlin.",
+      "canonical": "https://syncpedia.in/course-details.html?c=android-development",
+      "ogType": "website",
+      "ogImage": "https://syncpedia.in/assets/courses/android-development.png",
+      "keywords": "Android App Development, Syncpedia, online course, Hyderabad",
+      "updatedAt": "2026-07-26",
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@type": "Course",
+        "name": "Android App Development",
+        "description": "Design and publish native Android apps with Kotlin.",
+        "provider": {
+          "@type": "Organization",
+          "name": "Syncpedia",
+          "sameAs": "https://syncpedia.in"
+        },
+        "offers": {
+          "@type": "Offer",
+          "category": "Paid",
+          "priceCurrency": "INR",
+          "price": "16000"
+        },
+        "url": "https://syncpedia.in/course-details.html?c=android-development"
+      }
+    },
+    "course:ui-ux-design": {
+      "title": "UI/UX Design Course | Syncpedia",
+      "description": "Design intuitive, beautiful digital experiences users love.",
+      "canonical": "https://syncpedia.in/course-details.html?c=ui-ux-design",
+      "ogType": "website",
+      "ogImage": "https://syncpedia.in/assets/courses/ui-ux-design.png",
+      "keywords": "UI/UX Design, Syncpedia, online course, Hyderabad",
+      "updatedAt": "2026-07-26",
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@type": "Course",
+        "name": "UI/UX Design",
+        "description": "Design intuitive, beautiful digital experiences users love.",
+        "provider": {
+          "@type": "Organization",
+          "name": "Syncpedia",
+          "sameAs": "https://syncpedia.in"
+        },
+        "offers": {
+          "@type": "Offer",
+          "category": "Paid",
+          "priceCurrency": "INR",
+          "price": "16000"
+        },
+        "url": "https://syncpedia.in/course-details.html?c=ui-ux-design"
+      }
+    },
+    "course:graphic-design": {
+      "title": "Graphic Designing Course | Syncpedia",
+      "description": "Create stunning visuals, branding, and marketing graphics.",
+      "canonical": "https://syncpedia.in/course-details.html?c=graphic-design",
+      "ogType": "website",
+      "ogImage": "https://syncpedia.in/assets/courses/graphic-design.png",
+      "keywords": "Graphic Designing, Syncpedia, online course, Hyderabad",
+      "updatedAt": "2026-07-26",
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@type": "Course",
+        "name": "Graphic Designing",
+        "description": "Create stunning visuals, branding, and marketing graphics.",
+        "provider": {
+          "@type": "Organization",
+          "name": "Syncpedia",
+          "sameAs": "https://syncpedia.in"
+        },
+        "offers": {
+          "@type": "Offer",
+          "category": "Paid",
+          "priceCurrency": "INR",
+          "price": "16000"
+        },
+        "url": "https://syncpedia.in/course-details.html?c=graphic-design"
+      }
+    },
+    "course:software-testing": {
+      "title": "Software Testing Course | Syncpedia",
+      "description": "Ensure software quality with manual and automated testing.",
+      "canonical": "https://syncpedia.in/course-details.html?c=software-testing",
+      "ogType": "website",
+      "ogImage": "https://syncpedia.in/assets/courses/software-testing.png",
+      "keywords": "Software Testing, Syncpedia, online course, Hyderabad",
+      "updatedAt": "2026-07-26",
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@type": "Course",
+        "name": "Software Testing",
+        "description": "Ensure software quality with manual and automated testing.",
+        "provider": {
+          "@type": "Organization",
+          "name": "Syncpedia",
+          "sameAs": "https://syncpedia.in"
+        },
+        "offers": {
+          "@type": "Offer",
+          "category": "Paid",
+          "priceCurrency": "INR",
+          "price": "16000"
+        },
+        "url": "https://syncpedia.in/course-details.html?c=software-testing"
+      }
+    },
+    "course:devops": {
+      "title": "DevOps Course | Syncpedia",
+      "description": "Automate delivery with CI/CD, containers, and cloud tooling.",
+      "canonical": "https://syncpedia.in/course-details.html?c=devops",
+      "ogType": "website",
+      "ogImage": "https://syncpedia.in/assets/courses/devops.png",
+      "keywords": "DevOps, Syncpedia, online course, Hyderabad",
+      "updatedAt": "2026-07-26",
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@type": "Course",
+        "name": "DevOps",
+        "description": "Automate delivery with CI/CD, containers, and cloud tooling.",
+        "provider": {
+          "@type": "Organization",
+          "name": "Syncpedia",
+          "sameAs": "https://syncpedia.in"
+        },
+        "offers": {
+          "@type": "Offer",
+          "category": "Paid",
+          "priceCurrency": "INR",
+          "price": "16000"
+        },
+        "url": "https://syncpedia.in/course-details.html?c=devops"
+      }
+    },
+    "course:cloud-computing": {
+      "title": "Cloud Computing Course | Syncpedia",
+      "description": "Design, deploy, and scale applications in the cloud.",
+      "canonical": "https://syncpedia.in/course-details.html?c=cloud-computing",
+      "ogType": "website",
+      "ogImage": "https://syncpedia.in/assets/courses/cloud-computing.png",
+      "keywords": "Cloud Computing, Syncpedia, online course, Hyderabad",
+      "updatedAt": "2026-07-26",
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@type": "Course",
+        "name": "Cloud Computing",
+        "description": "Design, deploy, and scale applications in the cloud.",
+        "provider": {
+          "@type": "Organization",
+          "name": "Syncpedia",
+          "sameAs": "https://syncpedia.in"
+        },
+        "offers": {
+          "@type": "Offer",
+          "category": "Paid",
+          "priceCurrency": "INR",
+          "price": "16000"
+        },
+        "url": "https://syncpedia.in/course-details.html?c=cloud-computing"
+      }
+    },
+    "course:aws": {
+      "title": "AWS Course | Syncpedia",
+      "description": "Master Amazon Web Services and prep for certification.",
+      "canonical": "https://syncpedia.in/course-details.html?c=aws",
+      "ogType": "website",
+      "ogImage": "https://syncpedia.in/assets/courses/aws.png",
+      "keywords": "AWS, Syncpedia, online course, Hyderabad",
+      "updatedAt": "2026-07-26",
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@type": "Course",
+        "name": "AWS",
+        "description": "Master Amazon Web Services and prep for certification.",
+        "provider": {
+          "@type": "Organization",
+          "name": "Syncpedia",
+          "sameAs": "https://syncpedia.in"
+        },
+        "offers": {
+          "@type": "Offer",
+          "category": "Paid",
+          "priceCurrency": "INR",
+          "price": "16000"
+        },
+        "url": "https://syncpedia.in/course-details.html?c=aws"
+      }
+    },
+    "course:salesforce": {
+      "title": "Salesforce Course | Syncpedia",
+      "description": "Administer and customise the world's #1 CRM platform.",
+      "canonical": "https://syncpedia.in/course-details.html?c=salesforce",
+      "ogType": "website",
+      "ogImage": "https://syncpedia.in/assets/courses/salesforce.png",
+      "keywords": "Salesforce, Syncpedia, online course, Hyderabad",
+      "updatedAt": "2026-07-26",
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@type": "Course",
+        "name": "Salesforce",
+        "description": "Administer and customise the world's #1 CRM platform.",
+        "provider": {
+          "@type": "Organization",
+          "name": "Syncpedia",
+          "sameAs": "https://syncpedia.in"
+        },
+        "offers": {
+          "@type": "Offer",
+          "category": "Paid",
+          "priceCurrency": "INR",
+          "price": "16000"
+        },
+        "url": "https://syncpedia.in/course-details.html?c=salesforce"
+      }
+    },
+    "course:cyber-security": {
+      "title": "Cyber Security Course | Syncpedia",
+      "description": "Defend systems, networks, and data from modern threats.",
+      "canonical": "https://syncpedia.in/course-details.html?c=cyber-security",
+      "ogType": "website",
+      "ogImage": "https://syncpedia.in/assets/courses/cyber-security.png",
+      "keywords": "Cyber Security, Syncpedia, online course, Hyderabad",
+      "updatedAt": "2026-07-26",
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@type": "Course",
+        "name": "Cyber Security",
+        "description": "Defend systems, networks, and data from modern threats.",
+        "provider": {
+          "@type": "Organization",
+          "name": "Syncpedia",
+          "sameAs": "https://syncpedia.in"
+        },
+        "offers": {
+          "@type": "Offer",
+          "category": "Paid",
+          "priceCurrency": "INR",
+          "price": "16000"
+        },
+        "url": "https://syncpedia.in/course-details.html?c=cyber-security"
+      }
+    },
+    "course:ethical-hacking": {
+      "title": "Cyber Security & Ethical Hacking Course | Syncpedia",
+      "description": "Think like a hacker to find and fix vulnerabilities.",
+      "canonical": "https://syncpedia.in/course-details.html?c=ethical-hacking",
+      "ogType": "website",
+      "ogImage": "https://syncpedia.in/assets/courses/ethical-hacking.png",
+      "keywords": "Cyber Security & Ethical Hacking, Syncpedia, online course, Hyderabad",
+      "updatedAt": "2026-07-26",
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@type": "Course",
+        "name": "Cyber Security & Ethical Hacking",
+        "description": "Think like a hacker to find and fix vulnerabilities.",
+        "provider": {
+          "@type": "Organization",
+          "name": "Syncpedia",
+          "sameAs": "https://syncpedia.in"
+        },
+        "offers": {
+          "@type": "Offer",
+          "category": "Paid",
+          "priceCurrency": "INR",
+          "price": "16000"
+        },
+        "url": "https://syncpedia.in/course-details.html?c=ethical-hacking"
+      }
+    },
+    "course:vlsi-design": {
+      "title": "VLSI Design Course | Syncpedia",
+      "description": "Design integrated circuits from RTL to physical layout.",
+      "canonical": "https://syncpedia.in/course-details.html?c=vlsi-design",
+      "ogType": "website",
+      "ogImage": "https://syncpedia.in/assets/courses/vlsi-design.png",
+      "keywords": "VLSI Design, Syncpedia, online course, Hyderabad",
+      "updatedAt": "2026-07-26",
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@type": "Course",
+        "name": "VLSI Design",
+        "description": "Design integrated circuits from RTL to physical layout.",
+        "provider": {
+          "@type": "Organization",
+          "name": "Syncpedia",
+          "sameAs": "https://syncpedia.in"
+        },
+        "offers": {
+          "@type": "Offer",
+          "category": "Paid",
+          "priceCurrency": "INR",
+          "price": "16000"
+        },
+        "url": "https://syncpedia.in/course-details.html?c=vlsi-design"
+      }
+    },
+    "course:embedded-systems": {
+      "title": "Embedded Systems Course | Syncpedia",
+      "description": "Program microcontrollers that power smart devices.",
+      "canonical": "https://syncpedia.in/course-details.html?c=embedded-systems",
+      "ogType": "website",
+      "ogImage": "https://syncpedia.in/assets/courses/embedded-systems.png",
+      "keywords": "Embedded Systems, Syncpedia, online course, Hyderabad",
+      "updatedAt": "2026-07-26",
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@type": "Course",
+        "name": "Embedded Systems",
+        "description": "Program microcontrollers that power smart devices.",
+        "provider": {
+          "@type": "Organization",
+          "name": "Syncpedia",
+          "sameAs": "https://syncpedia.in"
+        },
+        "offers": {
+          "@type": "Offer",
+          "category": "Paid",
+          "priceCurrency": "INR",
+          "price": "16000"
+        },
+        "url": "https://syncpedia.in/course-details.html?c=embedded-systems"
+      }
+    },
+    "course:iot": {
+      "title": "Internet of Things (IoT) Course | Syncpedia",
+      "description": "Connect devices and build smart, data-driven products.",
+      "canonical": "https://syncpedia.in/course-details.html?c=iot",
+      "ogType": "website",
+      "ogImage": "https://syncpedia.in/assets/courses/iot.png",
+      "keywords": "Internet of Things (IoT), Syncpedia, online course, Hyderabad",
+      "updatedAt": "2026-07-26",
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@type": "Course",
+        "name": "Internet of Things (IoT)",
+        "description": "Connect devices and build smart, data-driven products.",
+        "provider": {
+          "@type": "Organization",
+          "name": "Syncpedia",
+          "sameAs": "https://syncpedia.in"
+        },
+        "offers": {
+          "@type": "Offer",
+          "category": "Paid",
+          "priceCurrency": "INR",
+          "price": "16000"
+        },
+        "url": "https://syncpedia.in/course-details.html?c=iot"
+      }
+    },
+    "course:robotics": {
+      "title": "Robotics Course | Syncpedia",
+      "description": "Design, build, and program robots that sense and move.",
+      "canonical": "https://syncpedia.in/course-details.html?c=robotics",
+      "ogType": "website",
+      "ogImage": "https://syncpedia.in/assets/courses/robotics.png",
+      "keywords": "Robotics, Syncpedia, online course, Hyderabad",
+      "updatedAt": "2026-07-26",
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@type": "Course",
+        "name": "Robotics",
+        "description": "Design, build, and program robots that sense and move.",
+        "provider": {
+          "@type": "Organization",
+          "name": "Syncpedia",
+          "sameAs": "https://syncpedia.in"
+        },
+        "offers": {
+          "@type": "Offer",
+          "category": "Paid",
+          "priceCurrency": "INR",
+          "price": "16000"
+        },
+        "url": "https://syncpedia.in/course-details.html?c=robotics"
+      }
+    },
+    "course:nanotechnology": {
+      "title": "Nanotechnology Course | Syncpedia",
+      "description": "Explore the science of engineering at the atomic scale.",
+      "canonical": "https://syncpedia.in/course-details.html?c=nanotechnology",
+      "ogType": "website",
+      "ogImage": "https://syncpedia.in/assets/courses/nanotechnology.png",
+      "keywords": "Nanotechnology, Syncpedia, online course, Hyderabad",
+      "updatedAt": "2026-07-26",
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@type": "Course",
+        "name": "Nanotechnology",
+        "description": "Explore the science of engineering at the atomic scale.",
+        "provider": {
+          "@type": "Organization",
+          "name": "Syncpedia",
+          "sameAs": "https://syncpedia.in"
+        },
+        "offers": {
+          "@type": "Offer",
+          "category": "Paid",
+          "priceCurrency": "INR",
+          "price": "16000"
+        },
+        "url": "https://syncpedia.in/course-details.html?c=nanotechnology"
+      }
+    },
+    "course:autocad": {
+      "title": "AutoCAD Course | Syncpedia",
+      "description": "Create precise 2D and 3D technical drawings and models.",
+      "canonical": "https://syncpedia.in/course-details.html?c=autocad",
+      "ogType": "website",
+      "ogImage": "https://syncpedia.in/assets/courses/autocad.png",
+      "keywords": "AutoCAD, Syncpedia, online course, Hyderabad",
+      "updatedAt": "2026-07-26",
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@type": "Course",
+        "name": "AutoCAD",
+        "description": "Create precise 2D and 3D technical drawings and models.",
+        "provider": {
+          "@type": "Organization",
+          "name": "Syncpedia",
+          "sameAs": "https://syncpedia.in"
+        },
+        "offers": {
+          "@type": "Offer",
+          "category": "Paid",
+          "priceCurrency": "INR",
+          "price": "16000"
+        },
+        "url": "https://syncpedia.in/course-details.html?c=autocad"
+      }
+    },
+    "course:dsa-python": {
+      "title": "DSA with Python Course | Syncpedia",
+      "description": "Ace coding interviews with data structures and algorithms.",
+      "canonical": "https://syncpedia.in/course-details.html?c=dsa-python",
+      "ogType": "website",
+      "ogImage": "https://syncpedia.in/assets/courses/dsa-python.png",
+      "keywords": "DSA with Python, Syncpedia, online course, Hyderabad",
+      "updatedAt": "2026-07-26",
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@type": "Course",
+        "name": "DSA with Python",
+        "description": "Ace coding interviews with data structures and algorithms.",
+        "provider": {
+          "@type": "Organization",
+          "name": "Syncpedia",
+          "sameAs": "https://syncpedia.in"
+        },
+        "offers": {
+          "@type": "Offer",
+          "category": "Paid",
+          "priceCurrency": "INR",
+          "price": "16000"
+        },
+        "url": "https://syncpedia.in/course-details.html?c=dsa-python"
+      }
+    },
+    "course:medical-coding": {
+      "title": "Medical Coding Course | Syncpedia",
+      "description": "Translate healthcare records into standardised codes.",
+      "canonical": "https://syncpedia.in/course-details.html?c=medical-coding",
+      "ogType": "website",
+      "ogImage": "https://syncpedia.in/assets/courses/medical-coding.png",
+      "keywords": "Medical Coding, Syncpedia, online course, Hyderabad",
+      "updatedAt": "2026-07-26",
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@type": "Course",
+        "name": "Medical Coding",
+        "description": "Translate healthcare records into standardised codes.",
+        "provider": {
+          "@type": "Organization",
+          "name": "Syncpedia",
+          "sameAs": "https://syncpedia.in"
+        },
+        "offers": {
+          "@type": "Offer",
+          "category": "Paid",
+          "priceCurrency": "INR",
+          "price": "16000"
+        },
+        "url": "https://syncpedia.in/course-details.html?c=medical-coding"
+      }
+    },
+    "course:hr-management": {
+      "title": "Human Resources & Management Course | Syncpedia",
+      "description": "Lead people, hiring, and culture in modern organisations.",
+      "canonical": "https://syncpedia.in/course-details.html?c=hr-management",
+      "ogType": "website",
+      "ogImage": "https://syncpedia.in/assets/courses/hr-management.png",
+      "keywords": "Human Resources & Management, Syncpedia, online course, Hyderabad",
+      "updatedAt": "2026-07-26",
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@type": "Course",
+        "name": "Human Resources & Management",
+        "description": "Lead people, hiring, and culture in modern organisations.",
+        "provider": {
+          "@type": "Organization",
+          "name": "Syncpedia",
+          "sameAs": "https://syncpedia.in"
+        },
+        "offers": {
+          "@type": "Offer",
+          "category": "Paid",
+          "priceCurrency": "INR",
+          "price": "16000"
+        },
+        "url": "https://syncpedia.in/course-details.html?c=hr-management"
+      }
+    },
+    "course:digital-marketing": {
+      "title": "Digital Marketing Course | Syncpedia",
+      "description": "Grow audiences with SEO, social, ads, and content.",
+      "canonical": "https://syncpedia.in/course-details.html?c=digital-marketing",
+      "ogType": "website",
+      "ogImage": "https://syncpedia.in/assets/courses/digital-marketing.png",
+      "keywords": "Digital Marketing, Syncpedia, online course, Hyderabad",
+      "updatedAt": "2026-07-26",
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@type": "Course",
+        "name": "Digital Marketing",
+        "description": "Grow audiences with SEO, social, ads, and content.",
+        "provider": {
+          "@type": "Organization",
+          "name": "Syncpedia",
+          "sameAs": "https://syncpedia.in"
+        },
+        "offers": {
+          "@type": "Offer",
+          "category": "Paid",
+          "priceCurrency": "INR",
+          "price": "16000"
+        },
+        "url": "https://syncpedia.in/course-details.html?c=digital-marketing"
+      }
+    },
+    "course:business-analysis": {
+      "title": "Business Analysis Course | Syncpedia",
+      "description": "Bridge business needs and solutions with clear analysis.",
+      "canonical": "https://syncpedia.in/course-details.html?c=business-analysis",
+      "ogType": "website",
+      "ogImage": "https://syncpedia.in/assets/courses/business-analysis.png",
+      "keywords": "Business Analysis, Syncpedia, online course, Hyderabad",
+      "updatedAt": "2026-07-26",
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@type": "Course",
+        "name": "Business Analysis",
+        "description": "Bridge business needs and solutions with clear analysis.",
+        "provider": {
+          "@type": "Organization",
+          "name": "Syncpedia",
+          "sameAs": "https://syncpedia.in"
+        },
+        "offers": {
+          "@type": "Offer",
+          "category": "Paid",
+          "priceCurrency": "INR",
+          "price": "16000"
+        },
+        "url": "https://syncpedia.in/course-details.html?c=business-analysis"
+      }
+    },
+    "course:finance": {
+      "title": "Finance Course | Syncpedia",
+      "description": "Understand accounting, investing, and financial decisions.",
+      "canonical": "https://syncpedia.in/course-details.html?c=finance",
+      "ogType": "website",
+      "ogImage": "https://syncpedia.in/assets/courses/finance.png",
+      "keywords": "Finance, Syncpedia, online course, Hyderabad",
+      "updatedAt": "2026-07-26",
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@type": "Course",
+        "name": "Finance",
+        "description": "Understand accounting, investing, and financial decisions.",
+        "provider": {
+          "@type": "Organization",
+          "name": "Syncpedia",
+          "sameAs": "https://syncpedia.in"
+        },
+        "offers": {
+          "@type": "Offer",
+          "category": "Paid",
+          "priceCurrency": "INR",
+          "price": "16000"
+        },
+        "url": "https://syncpedia.in/course-details.html?c=finance"
+      }
+    },
+    "course:project-management": {
+      "title": "Project Management Course | Syncpedia",
+      "description": "Plan, lead, and deliver projects on time and on budget.",
+      "canonical": "https://syncpedia.in/course-details.html?c=project-management",
+      "ogType": "website",
+      "ogImage": "https://syncpedia.in/assets/courses/project-management.png",
+      "keywords": "Project Management, Syncpedia, online course, Hyderabad",
+      "updatedAt": "2026-07-26",
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@type": "Course",
+        "name": "Project Management",
+        "description": "Plan, lead, and deliver projects on time and on budget.",
+        "provider": {
+          "@type": "Organization",
+          "name": "Syncpedia",
+          "sameAs": "https://syncpedia.in"
+        },
+        "offers": {
+          "@type": "Offer",
+          "category": "Paid",
+          "priceCurrency": "INR",
+          "price": "16000"
+        },
+        "url": "https://syncpedia.in/course-details.html?c=project-management"
+      }
+    },
+    "course:psychology": {
+      "title": "Psychology Course | Syncpedia",
+      "description": "Understand the mind, behaviour, and human motivation.",
+      "canonical": "https://syncpedia.in/course-details.html?c=psychology",
+      "ogType": "website",
+      "ogImage": "https://syncpedia.in/assets/courses/psychology.png",
+      "keywords": "Psychology, Syncpedia, online course, Hyderabad",
+      "updatedAt": "2026-07-26",
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@type": "Course",
+        "name": "Psychology",
+        "description": "Understand the mind, behaviour, and human motivation.",
+        "provider": {
+          "@type": "Organization",
+          "name": "Syncpedia",
+          "sameAs": "https://syncpedia.in"
+        },
+        "offers": {
+          "@type": "Offer",
+          "category": "Paid",
+          "priceCurrency": "INR",
+          "price": "16000"
+        },
+        "url": "https://syncpedia.in/course-details.html?c=psychology"
+      }
+    },
+    "course:blockchain": {
+      "title": "Blockchain Technology Course | Syncpedia",
+      "description": "Learn distributed ledgers, smart contracts, and decentralized apps.",
+      "canonical": "https://syncpedia.in/course-details.html?c=blockchain",
+      "ogType": "website",
+      "ogImage": "https://syncpedia.in/assets/courses/blockchain.png",
+      "keywords": "Blockchain Technology, Syncpedia, online course, Hyderabad",
+      "updatedAt": "2026-07-26",
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@type": "Course",
+        "name": "Blockchain Technology",
+        "description": "Learn distributed ledgers, smart contracts, and decentralized apps.",
+        "provider": {
+          "@type": "Organization",
+          "name": "Syncpedia",
+          "sameAs": "https://syncpedia.in"
+        },
+        "offers": {
+          "@type": "Offer",
+          "category": "Paid",
+          "priceCurrency": "INR",
+          "price": "16000"
+        },
+        "url": "https://syncpedia.in/course-details.html?c=blockchain"
+      }
+    },
+    "course:chatbot-development": {
+      "title": "Chatbot Development Course | Syncpedia",
+      "description": "Design and deploy intelligent chatbots for web and messaging apps.",
+      "canonical": "https://syncpedia.in/course-details.html?c=chatbot-development",
+      "ogType": "website",
+      "ogImage": "https://syncpedia.in/assets/courses/chatbot-development.png",
+      "keywords": "Chatbot Development, Syncpedia, online course, Hyderabad",
+      "updatedAt": "2026-07-26",
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@type": "Course",
+        "name": "Chatbot Development",
+        "description": "Design and deploy intelligent chatbots for web and messaging apps.",
+        "provider": {
+          "@type": "Organization",
+          "name": "Syncpedia",
+          "sameAs": "https://syncpedia.in"
+        },
+        "offers": {
+          "@type": "Offer",
+          "category": "Paid",
+          "priceCurrency": "INR",
+          "price": "16000"
+        },
+        "url": "https://syncpedia.in/course-details.html?c=chatbot-development"
+      }
+    },
+    "mentor:chandra": {
+      "title": "Mentor chandra | Syncpedia",
+      "description": "Meet Syncpedia faculty and learn with expert mentors.",
+      "canonical": "https://syncpedia.in/mentor-details.html?id=chandra",
+      "updatedAt": "2026-07-26"
+    },
+    "mentor:tejasree": {
+      "title": "Mentor tejasree | Syncpedia",
+      "description": "Meet Syncpedia faculty and learn with expert mentors.",
+      "canonical": "https://syncpedia.in/mentor-details.html?id=tejasree",
+      "updatedAt": "2026-07-26"
+    },
+    "mentor:akhil": {
+      "title": "Mentor akhil | Syncpedia",
+      "description": "Meet Syncpedia faculty and learn with expert mentors.",
+      "canonical": "https://syncpedia.in/mentor-details.html?id=akhil",
+      "updatedAt": "2026-07-26"
+    }
+  }
+}
