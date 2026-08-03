@@ -42,8 +42,20 @@ test-results/
 playwright-report/
 blob-report/
 
-# Nested community app — separate git repo; push that tree on its own
+# Legacy nested path (typo folder on some servers)
 app.ayncpedia.in/
+
+# Community app (app.syncpedia.in) — live under community/
+community/.output/
+community/.tanstack/
+community/.lovable/
+community/android/.gradle/
+community/android/app/build/
+community/mobile/node_modules/
+
+# Local scratch / agent temp
+.tmp-*/
+_*.py
 
 # Cursor local
 .cursor/

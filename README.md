@@ -1,15 +1,24 @@
 # Syncpedia website
 
-Responsive Syncpedia marketing site, student portal, and admin UI — HTML, CSS, vanilla JavaScript, with a Vite multi-page build.
+Responsive Syncpedia marketing site, student portal, admin UI, and the **community app** (`app.syncpedia.in`) — all in this monorepo.
+
+## Packages
+
+| Path | Role |
+|------|------|
+| `web/` | Marketing site (Next) |
+| `server/` | Apps + SEO API |
+| `admin/` | Admin portal assets |
+| `community/` | Community app — https://app.syncpedia.in |
 
 ## Develop
 
 ```bash
 npm install
-npm run dev
+npm run web:dev          # marketing site
+npm run community:dev    # community app (TanStack Start)
+npm run api:dev          # Apps + SEO API
 ```
-
-Open `http://localhost:5173`.
 
 ## Build & preview
 

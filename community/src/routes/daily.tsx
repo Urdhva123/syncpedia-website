@@ -1,0 +1,258 @@
+import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
+import { ArrowLeft, Check, Flame, GraduationCap, Loader2, Sparkles, Star, Target } from "lucide-react";
+import goldCoin from "@/assets/syncpedia-gold-coin.png";
+import { LevelBadge } from "@/components/level-badge";
+import { AchievementsLink, MissionRow, SpotlightCard } from "@/components/daily-engagement-parts";
+import { MobileShell } from "@/components/mobile-shell";
+import type { EngagementHub } from "@/lib/engagement.functions";
+import { pageHead } from "@/lib/seo";
+import { useEarningsEnabled } from "@/lib/use-feature-flags";
+import { useEngagementHub } from "@/lib/use-engagement-hub";
+import { hasCachedProfile, isSignedOut } from "@/lib/session";
+
+export const Route = createFileRoute("/daily")({
+  head: () =>
+    pageHead({
+      title: "Daily progress",
+      description: "Track your streak, complete today's objectives, and earn Syncpedia coins.",
+      path: "/daily",
+    }),
+  component: DailyRouteGate,
+});
+
+function DailyRouteGate() {
+  const earningsEnabled = useEarningsEnabled();
+  if (!earningsEnabled) return <Navigate to="/" />;
+  return <DailyPage />;
+}
+
+function DailyPage() {
+  const { uid, hub, hubRefreshing, celebration, claimM } = useEngagementHub();
+
+  if (isSignedOut() || (!uid && !hasCachedProfile())) {
+    return (
+      <MobileShell immersive>
+        <header className="sticky top-0 z-30 border-b border-hairline bg-background/95 px-4 py-3 backdrop-blur pt-[max(env(safe-area-inset-top),12px)]">
+          <Link to="/" className="inline-flex items-center gap-2 text-[14px] font-medium text-foreground">
+            <ArrowLeft className="h-4 w-4" strokeWidth={2} />
+            Back
+          </Link>
+        </header>
+        <div className="px-5 py-16 text-center">
+          <p className="font-serif text-[22px] tracking-tight text-foreground">Sign in to track progress</p>
+          <p className="mt-2 text-[14px] text-ink-muted">Your daily objectives and streak live here.</p>
+        </div>
+      </MobileShell>
+    );
+  }
+
+  const dailyMissions = hub.missions.filter((m) => m.id !== "checkin");
+  const missionPct = hub.missionsTotal > 0 ? Math.round((hub.missionsDone / hub.missionsTotal) * 100) : 0;
+
+  return (
+    <MobileShell immersive className="quiz-arena">
+      <header className="sticky top-0 z-30 border-b border-hairline bg-background/95 backdrop-blur">
+        <div className="flex items-center gap-3 px-4 py-3 pt-[max(env(safe-area-inset-top),12px)]">
+          <Link
+            to="/"
+            className="gaming-chrome-btn grid h-9 w-9 place-items-center rounded-full"
+            aria-label="Back"
+          >
+            <ArrowLeft className="h-[18px] w-[18px]" strokeWidth={1.75} />
+          </Link>
+          <div className="min-w-0 flex-1">
+            <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-ink-muted">Syncpedia</p>
+            <h1 className="font-serif text-[20px] leading-tight tracking-tight text-foreground">Daily progress</h1>
+          </div>
+          <Link to="/coins" className="text-[12px] font-bold text-lime">
+            Wallet
+          </Link>
+        </div>
+      </header>
+
+      <div className={`px-5 pb-32 pt-5 transition-opacity ${hubRefreshing ? "opacity-90" : ""}`}>
+        {celebration ? (
+          <div className="mb-4 rounded-2xl border border-lime/25 bg-lime/10 px-4 py-3 text-center">
+            <p className="text-[13px] font-semibold text-lime">{celebration}</p>
+          </div>
+        ) : null}
+
+        <ProgressHero hub={hub} missionPct={missionPct} claimPending={claimM.isPending} onClaim={() => claimM.mutate()} />
+
+        {hub.quizOfTheDay || hub.certOfTheDay ? (
+          <section className="mt-8">
+            <h2 className="text-[12px] font-semibold uppercase tracking-[0.14em] text-ink-muted">Recommended today</h2>
+            <div className="mt-3 space-y-3">
+              {hub.quizOfTheDay ? (
+                <SpotlightCard
+                  to="/quizzes/$id"
+                  params={{ id: hub.quizOfTheDay.id }}
+                  label="Quiz"
+                  title={hub.quizOfTheDay.title}
+                  coins={hub.quizOfTheDay.coins}
+                  icon={Target}
+                />
+              ) : null}
+              {hub.certOfTheDay ? (
+                <SpotlightCard
+                  to="/courses/$id"
+                  params={{ id: hub.certOfTheDay.id }}
+                  label="Certification"
+                  title={hub.certOfTheDay.title}
+                  coins={hub.certOfTheDay.coins}
+                  icon={GraduationCap}
+                />
+              ) : null}
+            </div>
+          </section>
+        ) : null}
+
+        {dailyMissions.length > 0 ? (
+          <section className="mt-8">
+            <div className="flex items-end justify-between gap-3">
+              <div>
+                <h2 className="text-[12px] font-semibold uppercase tracking-[0.14em] text-ink-muted">Today&apos;s objectives</h2>
+                <p className="mt-1 text-[13px] text-ink-muted">
+                  {hub.missionsDone} of {hub.missionsTotal} complete
+                </p>
+              </div>
+              <p className="text-[13px] font-semibold tabular-nums text-foreground">{hub.coinsLeftToday} coins left</p>
+            </div>
+            <div className="mt-3 space-y-2.5">
+              {dailyMissions.map((m) => (
+                <MissionRow key={m.id} mission={m} />
+              ))}
+            </div>
+          </section>
+        ) : null}
+
+        <section className="mt-8">
+          {!hub.perfectDayClaimed && hub.missionsDone >= hub.missionsTotal - 1 && !hub.allMissionsComplete ? (
+            <div className="social-card flex items-start gap-3 px-4 py-4">
+              <Star className="mt-0.5 h-4 w-4 shrink-0 text-lime" strokeWidth={1.75} />
+              <div>
+                <p className="text-[14px] font-medium text-foreground">Complete all objectives</p>
+                <p className="mt-1 text-[13px] text-ink-muted">
+                  Finish the remaining mission for a{" "}
+                  <span className="font-semibold text-foreground">+{hub.dailyCompleteBonus} coin</span> completion bonus.
+                </p>
+              </div>
+            </div>
+          ) : hub.allMissionsComplete ? (
+            <div className="rounded-2xl border border-lime/25 bg-lime/10 px-4 py-4 text-center">
+              <p className="text-[14px] font-bold text-lime">All objectives complete for today</p>
+              {hub.perfectDayClaimed ? (
+                <p className="mt-1 text-[13px] text-ink-muted">+{hub.dailyCompleteBonus} completion bonus earned</p>
+              ) : null}
+            </div>
+          ) : null}
+        </section>
+
+        <section className="mt-8 grid grid-cols-2 gap-2.5">
+          <StatCell label="Quizzes" value={hub.stats.quizzesCompleted} />
+          <StatCell label="Questions" value={hub.stats.questionsAsked} />
+          <StatCell label="Events" value={hub.stats.eventsAttended} />
+          <StatCell label="Balance" value={hub.stats.coinBalance} suffix="coins" />
+        </section>
+
+        <div className="mt-4">
+          <AchievementsLink count={hub.achievementsUnlocked} />
+        </div>
+      </div>
+    </MobileShell>
+  );
+}
+
+function ProgressHero({
+  hub,
+  missionPct,
+  claimPending,
+  onClaim,
+}: {
+  hub: EngagementHub;
+  missionPct: number;
+  claimPending: boolean;
+  onClaim: () => void;
+}) {
+  return (
+    <div className="gaming-mission-card overflow-hidden rounded-[24px] p-5">
+      <div className="flex items-start justify-between gap-4">
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <LevelBadge level={hub.level} size="sm" />
+            <span className="text-[15px] font-semibold text-foreground">{hub.levelTitle}</span>
+          </div>
+          <p className="mt-3 font-serif text-[28px] leading-none tracking-tight text-foreground">
+            {hub.streak}
+            <span className="ml-1.5 text-[15px] font-sans font-medium text-ink-muted">day streak</span>
+          </p>
+          <p className="mt-2 text-[13px] leading-relaxed text-ink-muted">
+            {hub.allMissionsComplete
+              ? "You've finished everything for today. Come back tomorrow to keep momentum."
+              : !hub.checkedInToday
+                ? `Start with your check-in (+${hub.checkInReward} coins), then work through today's objectives.`
+                : `${hub.coinsLeftToday} coins still available today · ${hub.missionsDone}/${hub.missionsTotal} objectives done`}
+          </p>
+        </div>
+        <div className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-orange/15">
+          <Flame className="h-6 w-6 text-orange" strokeWidth={1.75} />
+        </div>
+      </div>
+
+      <div className="mt-5">
+        <div className="mb-2 flex items-center justify-between text-[11px] text-ink-muted">
+          <span>Level progress</span>
+          <span>{hub.xpPct}%</span>
+        </div>
+        <div className="h-1.5 overflow-hidden rounded-full bg-white/[0.08]">
+          <div className="gaming-progress-bar h-full rounded-full transition-all" style={{ width: `${Math.max(hub.xpPct, 4)}%` }} />
+        </div>
+        <div className="mt-3 flex items-center justify-between text-[11px] text-ink-muted">
+          <span>Today's objectives</span>
+          <span className="font-semibold text-lime">{missionPct}%</span>
+        </div>
+        <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/[0.08]">
+          <div className="gaming-progress-bar h-full rounded-full transition-all opacity-80" style={{ width: `${Math.max(missionPct, 4)}%` }} />
+        </div>
+      </div>
+
+      <div className="mt-5 flex items-center gap-3">
+        {!hub.checkedInToday ? (
+          <button
+            type="button"
+            onClick={onClaim}
+            disabled={claimPending}
+            className="gaming-mission-cta inline-flex flex-1 items-center justify-center gap-2 rounded-full py-3 text-[14px] disabled:opacity-60"
+          >
+            {claimPending ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <>
+                <Sparkles className="h-4 w-4" strokeWidth={2} />
+                Check in · +{hub.checkInReward}
+                <img src={goldCoin} alt="" className="h-4 w-4" />
+              </>
+            )}
+          </button>
+        ) : (
+          <span className="inline-flex flex-1 items-center justify-center gap-2 rounded-full border border-lime/25 bg-lime/10 py-3 text-[13px] font-bold text-lime">
+            <Check className="h-4 w-4" strokeWidth={2.5} />
+            Checked in today
+          </span>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function StatCell({ label, value, suffix }: { label: string; value: number; suffix?: string }) {
+  return (
+    <div className="social-card px-4 py-3.5">
+      <p className="text-[11px] font-medium uppercase tracking-[0.1em] text-ink-muted">{label}</p>
+      <p className="mt-1 text-[20px] font-semibold tabular-nums tracking-tight text-foreground">
+        {value}
+        {suffix ? <span className="ml-1 text-[11px] font-medium text-ink-muted">{suffix}</span> : null}
+      </p>
+    </div>
+  );
+}

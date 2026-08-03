@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /admin/
+
+# Point search engines at this app’s sitemap (set host to your deploy URL, e.g. app.syncpedia.in)
+Sitemap: https://app.syncpedia.in/api/public/sitemap
