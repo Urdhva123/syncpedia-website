@@ -13,7 +13,7 @@
  *   APPS_API_PORT=8790
  *   ADMIN_EMAIL=admin@syncpedia.in
  *   ADMIN_PASSWORD=change-me-strong
- *   APPS_CORS_ORIGIN=https://syncpedia.in,https://www.syncpedia.in,https://admin.syncpedia.in,https://www.admin.syncpedia.in,http://localhost:5500,null
+ *   APPS_CORS_ORIGIN=https://syncpedia.in,https://www.syncpedia.in,https://admin.syncpedia.in,https://www.admin.syncpedia.in,https://students.syncpedia.in
  */
 const fs = require("fs");
 const path = require("path");

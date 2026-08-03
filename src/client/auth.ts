@@ -11,18 +11,11 @@
     return toB64(hash);
   };
 
-  const cookieOpts = () => {
-    if (!location.hostname.endsWith("syncpedia.in")) return "";
-    return "; Domain=.syncpedia.in; Secure; SameSite=Lax";
-  };
-
-  const readCookie = () => {
-    const match = document.cookie.match(new RegExp(`(?:^|; )${KEY}=([^;]*)`));
-    if (!match) return null;
-    try {
-      return JSON.parse(decodeURIComponent(match[1]));
-    } catch {
-      return null;
+  /** Expire legacy non-HttpOnly session cookies (VA C2). */
+  const expireLegacyCookie = () => {
+    document.cookie = `${KEY}=; Path=/; Max-Age=0; SameSite=Lax`;
+    if (location.hostname.endsWith("syncpedia.in")) {
+      document.cookie = `${KEY}=; Path=/; Max-Age=0; SameSite=Lax; Domain=.syncpedia.in; Secure`;
     }
   };
 
@@ -31,18 +24,18 @@
       const local = JSON.parse(localStorage.getItem(KEY) || "null");
       if (local && local.email && local.token) return local;
     } catch (_) {}
-    return readCookie();
+    return null;
   };
 
   const write = (session: any) => {
     localStorage.setItem(KEY, JSON.stringify(session));
-    const payload = encodeURIComponent(JSON.stringify(session));
-    document.cookie = `${KEY}=${payload}; Path=/; Max-Age=2592000${cookieOpts()}`;
+    // Do not mirror the auth token into a readable cookie.
+    expireLegacyCookie();
   };
 
   const clear = () => {
     localStorage.removeItem(KEY);
-    document.cookie = `${KEY}=; Path=/; Max-Age=0${cookieOpts()}`;
+    expireLegacyCookie();
   };
 
   const requireAuth = (redirectTo = "login.html") => {

@@ -26,21 +26,23 @@ export function readStudentSession(): StudentSession | null {
 
 export function writeStudentSession(session: StudentSession) {
   localStorage.setItem(KEY, JSON.stringify(session));
-  const payload = encodeURIComponent(JSON.stringify(session));
-  let cookie = `${KEY}=${payload}; Path=/; Max-Age=2592000; SameSite=Lax`;
-  if (typeof location !== "undefined" && location.hostname.endsWith("syncpedia.in")) {
-    cookie += "; Domain=.syncpedia.in; Secure";
-  }
-  document.cookie = cookie;
+  // Do NOT mirror the auth token into a readable cookie (VA C2).
+  // Legacy cookies used Domain=.syncpedia.in without HttpOnly — clear them.
+  expireLegacySessionCookie();
 }
 
 export function clearStudentSession() {
   localStorage.removeItem(KEY);
-  let cookie = `${KEY}=; Path=/; Max-Age=0; SameSite=Lax`;
+  expireLegacySessionCookie();
+}
+
+/** Clear legacy non-HttpOnly session cookies (host + parent domain). */
+function expireLegacySessionCookie() {
+  if (typeof document === "undefined") return;
+  document.cookie = `${KEY}=; Path=/; Max-Age=0; SameSite=Lax`;
   if (typeof location !== "undefined" && location.hostname.endsWith("syncpedia.in")) {
-    cookie += "; Domain=.syncpedia.in; Secure";
+    document.cookie = `${KEY}=; Path=/; Max-Age=0; SameSite=Lax; Domain=.syncpedia.in; Secure`;
   }
-  document.cookie = cookie;
 }
 
 const ADMIN_TOKEN = "syncpedia_admin_token";

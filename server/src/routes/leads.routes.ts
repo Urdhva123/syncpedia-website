@@ -41,7 +41,11 @@ function asDetails(raw: unknown): Record<string, unknown> {
 
 leadsRoutes.post(
   "/leads",
-  rateLimiters.leads,
+  (req, res, next) => {
+    const type = String(req.body?.type || "").trim();
+    const limiter = type === "pageview" ? rateLimiters.leadsPageview : rateLimiters.leads;
+    return limiter(req, res, next);
+  },
   requireTurnstileForLeadTypes(["contact", "job_apply", "newsletter", "mentor_apply", "course_interest"]),
   async (req, res, next) => {
   try {

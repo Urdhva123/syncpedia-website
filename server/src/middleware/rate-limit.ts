@@ -12,6 +12,7 @@ const MESSAGES: Record<string, string> = {
   studentGoogle: "Too many login attempts.",
   studentProfile: "Too many profile updates. Try later.",
   leads: "Too many events",
+  leadsPageview: "Too many events",
   createOrder: "Too many payment attempts.",
   verifyPayment: "Too many payment checks. Try later.",
   myCourses: "Too many course lookups. Try later.",
@@ -63,10 +64,13 @@ export function createRateLimiter(name: string, limit: number, windowMs: number)
 export const rateLimiters = {
   applications: createRateLimiter("applications", 8, 10 * 60 * 1000),
   thumbnail: createRateLimiter("thumbnail", 30, 10 * 60 * 1000),
+  // Auth: tight enough that a short burst (VA L1) hits 429
   adminGoogle: createRateLimiter("adminGoogle", 8, 15 * 60 * 1000),
-  studentGoogle: createRateLimiter("studentGoogle", 20, 15 * 60 * 1000),
+  studentGoogle: createRateLimiter("studentGoogle", 8, 15 * 60 * 1000),
   studentProfile: createRateLimiter("studentProfile", 30, 15 * 60 * 1000),
-  leads: createRateLimiter("leads", 40, 10 * 60 * 1000),
+  // Form/CRM leads (excludes high-volume pageview — see leads.routes)
+  leads: createRateLimiter("leads", 12, 10 * 60 * 1000),
+  leadsPageview: createRateLimiter("leadsPageview", 60, 10 * 60 * 1000),
   createOrder: createRateLimiter("createOrder", 12, 10 * 60 * 1000),
   verifyPayment: createRateLimiter("verifyPayment", 20, 10 * 60 * 1000),
   myCourses: createRateLimiter("myCourses", 40, 10 * 60 * 1000),
