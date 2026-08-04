@@ -21,6 +21,7 @@ import {
   updateCourse,
   deleteCourse,
   listCommunities,
+  syncLmsCourses,
   type DbCourse,
 } from "@/lib/communities.functions";
 
@@ -128,6 +129,7 @@ function AdminCertifications() {
   const create = useServerFn(createCourse);
   const update = useServerFn(updateCourse);
   const del = useServerFn(deleteCourse);
+  const syncLms = useServerFn(syncLmsCourses);
 
   const q = useQuery({
     queryKey: ["admin", "courses"],
@@ -139,11 +141,24 @@ function AdminCertifications() {
     qc.invalidateQueries({ queryKey: ["admin", "courses"] });
     qc.invalidateQueries({ queryKey: ["course"] });
     qc.invalidateQueries({ queryKey: ["courses"] });
+    qc.invalidateQueries({ queryKey: ["public", "courses"] });
   };
 
   const mCreate = useMutation({ mutationFn: create, onSuccess: invalidate });
   const mUpdate = useMutation({ mutationFn: update, onSuccess: invalidate });
   const mDelete = useMutation({ mutationFn: del, onSuccess: invalidate });
+  const mSyncLms = useMutation({
+    mutationFn: () => syncLms(),
+    onSuccess: (res) => {
+      invalidate();
+      setSaveMsg(
+        `LMS synced · ${res.synced} certifications · ${res.withVideos} with class videos`,
+      );
+    },
+    onError: (err) => {
+      setSaveErr(err instanceof Error ? err.message : "LMS sync failed.");
+    },
+  });
 
   const approvedCom = (qCom.data ?? []).filter((c) => c.status === "approved");
   const [form, setForm] = useState<FormState>(emptyForm);
@@ -233,6 +248,18 @@ function AdminCertifications() {
           Set price to 0 for free programs. Paste class video links below — students see them after enroll.
           You must tap <strong className="font-medium text-foreground">Save</strong> after adding links.
         </p>
+        <button
+          type="button"
+          disabled={mSyncLms.isPending}
+          onClick={() => {
+            setSaveErr(null);
+            setSaveMsg(null);
+            mSyncLms.mutate();
+          }}
+          className="mt-4 inline-flex items-center rounded-full border border-hairline bg-surface px-4 py-2 text-[13px] font-medium text-foreground disabled:opacity-50"
+        >
+          {mSyncLms.isPending ? "Syncing LMS…" : "Sync LMS Classes catalogue"}
+        </button>
       </header>
 
       {saveMsg ? (

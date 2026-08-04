@@ -203,6 +203,26 @@ export const listCourses = createServerFn({ method: "GET" }).handler(async () =>
   const { getDb } = await import("./db-access.server");
   const s = await getDb();
   if (!s) return [] as DbCourse[];
+
+  try {
+    const { syncLmsCoursesToDb, lmsSyncStale } = await import("./lms-sync.server");
+    const existing = (await s`SELECT count(*)::int AS n FROM courses WHERE id LIKE 'lms_%'`) as {
+      n: number;
+    }[];
+    const n = existing[0]?.n ?? 0;
+    if (n === 0) {
+      // Fast catalogue + thumbnails first so Learn isn't empty
+      await syncLmsCoursesToDb(s, { force: true, videos: false });
+      void syncLmsCoursesToDb(s, { force: true, videos: true }).catch((e) =>
+        console.error("lms video sync:", e),
+      );
+    } else if (lmsSyncStale()) {
+      void syncLmsCoursesToDb(s, { videos: true }).catch((e) => console.error("lms sync:", e));
+    }
+  } catch (e) {
+    console.error("lms sync:", e);
+  }
+
   const rows = (await s`
     SELECT id, community_slug, title, description, url,
            COALESCE(price, 0)::float AS price,
@@ -219,7 +239,9 @@ export const listCourses = createServerFn({ method: "GET" }).handler(async () =>
            COALESCE(video_url, '') AS video_url,
            COALESCE(class_links, '') AS class_links,
            created_at
-    FROM courses ORDER BY created_at DESC
+    FROM courses ORDER BY
+      CASE WHEN id LIKE 'lms_%' THEN 0 ELSE 1 END,
+      created_at DESC
   `) as DbCourse[];
   return rows;
 });
@@ -530,6 +552,13 @@ export const confirmCoursePayment = createServerFn({ method: "POST" })
       },
     };
   });
+
+export const syncLmsCourses = createServerFn({ method: "POST" }).handler(async () => {
+  await adminOnly();
+  const s = await db();
+  const { syncLmsCoursesToDb } = await import("./lms-sync.server");
+  return syncLmsCoursesToDb(s, { force: true, videos: true });
+});
 
 export const createCourse = createServerFn({ method: "POST" })
   .inputValidator((d: {

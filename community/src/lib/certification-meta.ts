@@ -217,6 +217,11 @@ export function isAppPageUrl(raw: string): boolean {
       if (u.pathname.startsWith("/api/public/class-video")) return false;
       return true;
     }
+    // LMS Classes marketing/portal pages — never treat as in-app lesson videos
+    if (host === "lmsclasses.com" || host.endsWith(".lmsclasses.com")) {
+      if (u.pathname.startsWith("/videos/")) return false;
+      return true;
+    }
   } catch {
     /* ignore */
   }

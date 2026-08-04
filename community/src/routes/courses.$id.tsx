@@ -161,8 +161,16 @@ function CertificationDetailPage() {
   const canOpenClassroom = isConfirmed && hasClasses;
 
   const openPreview = () => {
-    const url = course.video_url || course.image_url;
-    if (url) window.open(url, "_blank", "noopener,noreferrer");
+    // Stay in Syncpedia — never open the LMS portal / external tabs for preview.
+    if (canOpenClassroom) {
+      setInClassroom(true);
+      return;
+    }
+    if (isConfirmed && !hasClasses) {
+      setToast("Lessons are being added for this certification.");
+      return;
+    }
+    setToast(isFree ? "Enroll free to open this course here." : "Enroll to open this course here.");
   };
 
   if (inClassroom && canOpenClassroom) {

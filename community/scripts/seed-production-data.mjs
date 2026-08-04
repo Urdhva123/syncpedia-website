@@ -267,7 +267,7 @@ const COURSES = [
     class_links: [{"title": "Class 1", "url": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4"}],
     price: 0,
     coins: 40,
-    image_url: "https://images.unsplash.com/photo-1621761190628-f3d2b3e7e6b0?w=800&q=80",
+    image_url: "https://images.unsplash.com/photo-1553729459-efe14ef6055d?w=800&q=80",
   },
   {
     id: "seed_crs_03",

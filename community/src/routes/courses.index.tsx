@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Clock, MapPin, Briefcase, GraduationCap, ArrowUpRight } from "lucide-react";
+import { Clock, MapPin, Briefcase, GraduationCap, ChevronRight } from "lucide-react";
 import { PriceCoinBadges } from "@/components/price-coin-badges";
 import { MobileShell, MobileHeader } from "@/components/mobile-shell";
 import { SocialEmptyState, SocialPillTabs } from "@/components/social-ui";
@@ -88,7 +88,15 @@ function LearnPage() {
               className="mb-3 block w-full overflow-hidden rounded-[20px] border border-hairline bg-surface text-left shadow-[0_10px_28px_-18px_rgba(0,0,0,0.5)] active:scale-[0.99] transition-transform touch-manipulation"
             >
               {c.image_url ? (
-                <img src={c.image_url} alt="" className="h-36 w-full object-cover" draggable={false} />
+                <img
+                  src={c.image_url}
+                  alt=""
+                  className="h-36 w-full object-cover bg-surface"
+                  draggable={false}
+                  onError={(e) => {
+                    (e.currentTarget as HTMLImageElement).style.display = "none";
+                  }}
+                />
               ) : (
                 <div className="flex h-36 items-center justify-center bg-[linear-gradient(135deg,#2a2a2a_0%,#1c1c1c_55%,#05070a_100%)] text-orange">
                   <GraduationCap strokeWidth={1.5} className="h-12 w-12 opacity-90" />
@@ -108,8 +116,8 @@ function LearnPage() {
                 <div className="mt-3 flex items-center justify-between">
                   <PriceCoinBadges kind="course" amount={c.price} coins={c.coins} />
                   <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-orange">
-                    View program
-                    <ArrowUpRight strokeWidth={2} className="h-3.5 w-3.5" />
+                    Open course
+                    <ChevronRight strokeWidth={2} className="h-3.5 w-3.5" />
                   </span>
                 </div>
               </div>
