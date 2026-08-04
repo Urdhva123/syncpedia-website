@@ -419,10 +419,8 @@ export const getQuizLeaderboard = createServerFn({ method: "GET" })
     try {
       const s = await db();
       const rows = (await s`
-      SELECT qa.user_unique_id, qa.score, qa.max_score, qa.duration_sec, qa.created_at,
-             COALESCE(p.name, qa.user_unique_id) AS display_name
+      SELECT qa.user_unique_id, qa.score, qa.max_score, qa.duration_sec, qa.created_at
       FROM quiz_attempts qa
-      LEFT JOIN profiles p ON p.unique_id = qa.user_unique_id
       WHERE qa.quiz_id = ${data.quizId}
       ORDER BY qa.score DESC, qa.duration_sec ASC NULLS LAST, qa.created_at ASC
       LIMIT 50
@@ -432,13 +430,12 @@ export const getQuizLeaderboard = createServerFn({ method: "GET" })
       max_score: number;
       duration_sec: number;
       created_at: string;
-      display_name: string;
     }[];
 
     return rows.map((r, i): QuizLeaderboardRow => ({
       rank: i + 1,
       user_unique_id: r.user_unique_id,
-      display_name: r.display_name,
+      display_name: r.user_unique_id,
       score: r.score,
       max_score: r.max_score,
       pct: r.max_score > 0 ? Math.round((r.score / r.max_score) * 100) : 0,
@@ -464,18 +461,15 @@ export const getAllQuizLeaderboards = createServerFn({ method: "GET" }).handler(
 
     const globalRaw = (await s`
       SELECT qa.user_unique_id,
-             COALESCE(p.name, qa.user_unique_id) AS display_name,
              COUNT(*)::int AS quizzes_completed,
              SUM(qa.score)::int AS total_score,
              SUM(qa.max_score)::int AS total_max_score
       FROM quiz_attempts qa
-      LEFT JOIN profiles p ON p.unique_id = qa.user_unique_id
-      GROUP BY qa.user_unique_id, p.name
+      GROUP BY qa.user_unique_id
       ORDER BY total_score DESC, quizzes_completed DESC
       LIMIT 50
     `) as {
       user_unique_id: string;
-      display_name: string;
       quizzes_completed: number;
       total_score: number;
       total_max_score: number;
@@ -484,7 +478,7 @@ export const getAllQuizLeaderboards = createServerFn({ method: "GET" }).handler(
     const global = globalRaw.map((r, i): import("./quiz.types").GlobalQuizLeaderboardRow => ({
       rank: i + 1,
       user_unique_id: r.user_unique_id,
-      display_name: r.display_name,
+      display_name: r.user_unique_id,
       quizzes_completed: r.quizzes_completed,
       total_score: r.total_score,
       total_max_score: r.total_max_score,
@@ -494,10 +488,8 @@ export const getAllQuizLeaderboards = createServerFn({ method: "GET" }).handler(
     const byQuiz: import("./quiz.types").QuizLeaderboardBundle["byQuiz"] = [];
     for (const quiz of QUIZ_BANK_LIST) {
       const rows = (await s`
-        SELECT qa.user_unique_id, qa.score, qa.max_score, qa.duration_sec, qa.created_at,
-               COALESCE(p.name, qa.user_unique_id) AS display_name
+        SELECT qa.user_unique_id, qa.score, qa.max_score, qa.duration_sec, qa.created_at
         FROM quiz_attempts qa
-        LEFT JOIN profiles p ON p.unique_id = qa.user_unique_id
         WHERE qa.quiz_id = ${quiz.id}
         ORDER BY qa.score DESC, qa.duration_sec ASC NULLS LAST, qa.created_at ASC
         LIMIT 10
@@ -507,7 +499,6 @@ export const getAllQuizLeaderboards = createServerFn({ method: "GET" }).handler(
         max_score: number;
         duration_sec: number;
         created_at: string;
-        display_name: string;
       }[];
 
       byQuiz.push({
@@ -516,7 +507,7 @@ export const getAllQuizLeaderboards = createServerFn({ method: "GET" }).handler(
         rows: rows.map((r, i): QuizLeaderboardRow => ({
           rank: i + 1,
           user_unique_id: r.user_unique_id,
-          display_name: r.display_name,
+          display_name: r.user_unique_id,
           score: r.score,
           max_score: r.max_score,
           pct: r.max_score > 0 ? Math.round((r.score / r.max_score) * 100) : 0,

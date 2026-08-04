@@ -2,11 +2,17 @@ import { Link } from "@tanstack/react-router";
 import { ChevronRight, Crown, Trophy } from "lucide-react";
 import type { QuizLeaderboardRow } from "@/lib/quiz.types";
 
-function initials(name: string) {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (!parts.length) return "?";
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return (parts[0][0] + parts[1][0]).toUpperCase();
+function initials(idOrName: string) {
+  const s = idOrName.trim();
+  if (!s) return "?";
+  // Syncpedia IDs like SP-AB12CD → last 2 alphanumerics
+  if (/^SP[-_]/i.test(s)) {
+    const tail = s.replace(/[^A-Za-z0-9]/g, "").slice(-2);
+    return (tail || "SP").toUpperCase();
+  }
+  const parts = s.split(/\s+/).filter(Boolean);
+  if (parts.length === 1) return parts[0]!.slice(0, 2).toUpperCase();
+  return (parts[0]![0]! + parts[1]![0]!).toUpperCase();
 }
 
 function formatDuration(sec: number) {
