@@ -12,6 +12,7 @@ import { getEvent, getMyEventRegistration, registerForEvent } from "@/lib/commun
 import { useIdentity } from "@/lib/identity";
 import { useCoinBalance } from "@/lib/use-coin-balance";
 import { pageHead } from "@/lib/seo";
+import { isEventPast } from "@/lib/event-time";
 
 const DEVICE_KEY = "syncpedia_device_key";
 
@@ -82,11 +83,12 @@ function EventDetailPage() {
   const isFree = event.price <= 0;
   const isConfirmed = registration?.status === "confirmed";
   const isPending = registration?.status === "pending_payment";
+  const ended = isEventPast(event.starts_at);
   const subtitle = eventSubtitle(event.starts_at, event.location);
 
   const footer = (
     <div className="px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-      {!identity.uniqueId ? (
+      {!identity.uniqueId && !ended ? (
         <p className="mb-2 text-center text-[11px] text-[#c8cdd8]">Sign in to RSVP</p>
       ) : null}
       <div className="flex items-center justify-between gap-3">
@@ -96,14 +98,22 @@ function EventDetailPage() {
             {isFree ? "Free" : `₹ ${event.price.toLocaleString("en-IN")}`}
             {!isFree ? <span className="text-[12px] font-normal text-[#c8cdd8]"> onwards</span> : null}
           </p>
-          {event.coins > 0 ? (
+          {event.coins > 0 && !ended ? (
             <p className="mt-0.5 inline-flex items-center gap-1 text-[11px] text-lime-300">
               <img src={goldCoin} alt="" className="h-3 w-3 object-contain" />
               +{event.coins} coins {isFree ? "on RSVP" : "after verify"}
             </p>
           ) : null}
         </div>
-        {isConfirmed || isPending ? (
+        {ended ? (
+          <button
+            type="button"
+            disabled
+            className="shrink-0 rounded-xl border border-white/10 bg-white/8 px-5 py-2.5 text-[13px] font-bold text-[#c8cdd8]"
+          >
+            Event ended
+          </button>
+        ) : isConfirmed || isPending ? (
           <button
             type="button"
             disabled

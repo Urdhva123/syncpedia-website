@@ -785,6 +785,7 @@ export function EventListCard({
   imageUrl,
   eventIndex,
   featured,
+  ended,
 }: {
   id: string;
   title: string;
@@ -797,24 +798,33 @@ export function EventListCard({
   imageUrl?: string;
   eventIndex: number;
   featured?: boolean;
+  ended?: boolean;
 }) {
   const isFree = price <= 0;
+  const isEnded = ended === true;
   return (
     <Link
       to="/events/$id"
       params={{ id }}
       className={
         "group mb-3 block w-full overflow-hidden rounded-[1.25rem] border text-left transition-all active:scale-[0.985] touch-manipulation quiz-arena-list-card " +
-        (featured
-          ? "border-[#e879f9]/40"
-          : "border-white/[0.1] hover:border-[#e879f9]/35")
+        (isEnded
+          ? "border-white/[0.08] opacity-80"
+          : featured
+            ? "border-[#e879f9]/40"
+            : "border-white/[0.1] hover:border-[#e879f9]/35")
       }
     >
-      {featured ? (
+      {featured && !isEnded ? (
         <div className="flex items-center justify-center gap-1.5 bg-gradient-to-r from-[#7c3aed]/90 via-[#e879f9]/85 to-[#7c3aed]/90 py-1 text-[9px] font-black uppercase tracking-[0.2em] text-white">
           <Sparkles className="h-3 w-3" />
           Featured · RSVP now
           <Sparkles className="h-3 w-3" />
+        </div>
+      ) : null}
+      {isEnded ? (
+        <div className="flex items-center justify-center gap-1.5 bg-white/8 py-1 text-[9px] font-black uppercase tracking-[0.2em] text-[#c8cdd8]">
+          Event ended
         </div>
       ) : null}
       {imageUrl ? (
@@ -850,7 +860,7 @@ export function EventListCard({
                 </span>
               ) : null}
             </div>
-            {coins > 0 ? (
+            {coins > 0 && !isEnded ? (
               <span className="inline-flex items-center gap-0.5 rounded-lg bg-[#e879f9]/20 px-2 py-1 text-[11px] font-black text-[#f0abfc] ring-1 ring-[#e879f9]/20">
                 +{coins}
                 <img src={goldCoin} alt="" className="h-3 w-3" />
@@ -878,11 +888,18 @@ export function EventListCard({
             ) : null}
           </div>
           <div className="mt-3 flex items-center justify-between gap-2">
-            <span className="text-[11px] font-semibold text-[#f0abfc]">
-              {isFree ? "Free RSVP · earn coins" : "Paid · verify for coins"}
+            <span className={"text-[11px] font-semibold " + (isEnded ? "text-[#c8cdd8]" : "text-[#f0abfc]")}>
+              {isEnded ? "This event has ended" : isFree ? "Free RSVP · earn coins" : "Paid · verify for coins"}
             </span>
-            <span className="quiz-arena-enter-btn inline-flex items-center gap-0.5 rounded-lg px-3 py-1.5 text-[10px] font-black uppercase tracking-wide text-white">
-              RSVP
+            <span
+              className={
+                "inline-flex items-center gap-0.5 rounded-lg px-3 py-1.5 text-[10px] font-black uppercase tracking-wide " +
+                (isEnded
+                  ? "bg-white/10 text-[#c8cdd8]"
+                  : "quiz-arena-enter-btn text-white")
+              }
+            >
+              {isEnded ? "View" : "RSVP"}
               <ChevronRight className="h-3 w-3" />
             </span>
           </div>

@@ -28,6 +28,7 @@ import { SocialCircleStrip, SocialEmptyState, SocialMesh } from "@/components/so
 import { setHomeTab, type HomeTab } from "@/lib/home-tab";
 import { useHydrated } from "@/lib/use-hydrated";
 import { pageHead } from "@/lib/seo";
+import { isEventUpcoming, sortEventsByStartsAt } from "@/lib/event-time";
 import { listFollowing } from "@/lib/social.functions";
 import { getOrCreateDeviceKey } from "@/lib/session";
 import { loadBlocked } from "@/lib/blocked";
@@ -541,8 +542,12 @@ function EventsFeed({
   }[];
   compact: boolean;
 }) {
+  const upcoming = useMemo(
+    () => sortEventsByStartsAt(events.filter((e) => isEventUpcoming(e.starts_at))),
+    [events],
+  );
   if (loading) return <Empty compact={compact}>Loading events…</Empty>;
-  if (!events.length) {
+  if (!upcoming.length) {
     return (
       <Empty compact={compact}>
         No upcoming events yet.{" "}
@@ -565,7 +570,7 @@ function EventsFeed({
         <span className="font-bold text-orange">Open full events list</span>
         <ArrowUpRight strokeWidth={2} className="h-4 w-4 shrink-0 text-orange" />
       </Link>
-      {events.map((e, i) => (
+      {upcoming.map((e, i) => (
         <EventListCard
           key={e.id}
           id={e.id}

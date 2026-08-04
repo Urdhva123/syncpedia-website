@@ -17,6 +17,7 @@ import { listCommunities, listEvents } from "@/lib/communities.functions";
 import { buildCommunityList, type DisplayCommunity } from "@/lib/community-display";
 import { CommunityIcon } from "@/components/community-icon";
 import { pageHead } from "@/lib/seo";
+import { isEventUpcoming, sortEventsByStartsAt } from "@/lib/event-time";
 
 export const Route = createFileRoute("/communities")({
   head: () =>
@@ -238,38 +239,83 @@ function CommunitiesView({
 function EventsView() {
   const list = useServerFn(listEvents);
   const q = useQuery({ queryKey: ["public", "events"], queryFn: () => list() });
-  const events = q.data ?? [];
-  const freeCount = events.filter((e) => e.price <= 0).length;
-  const totalCoins = events.reduce((s, e) => s + e.coins, 0);
+  const all = q.data ?? [];
+  const upcoming = useMemo(
+    () => sortEventsByStartsAt(all.filter((e) => isEventUpcoming(e.starts_at))),
+    [all],
+  );
+  const past = useMemo(
+    () =>
+      sortEventsByStartsAt(all.filter((e) => !isEventUpcoming(e.starts_at))).reverse(),
+    [all],
+  );
+  const freeCount = upcoming.filter((e) => e.price <= 0).length;
+  const totalCoins = upcoming.reduce((s, e) => s + e.coins, 0);
 
-  if (events.length === 0) {
-    return (
-      <p className="px-5 py-10 text-center text-[13px] text-[#c8cdd8]">
-        {q.isLoading ? "Loading…" : "No events yet."}
-      </p>
-    );
+  if (q.isLoading && all.length === 0) {
+    return <p className="px-5 py-10 text-center text-[13px] text-[#c8cdd8]">Loading…</p>;
   }
+
+  if (upcoming.length === 0 && past.length === 0) {
+    return <p className="px-5 py-10 text-center text-[13px] text-[#c8cdd8]">No events yet.</p>;
+  }
+
   return (
     <div className="px-5 pb-4 md:pb-8">
-      <EventArenaHeroBanner upcoming={events.length} freeCount={freeCount} totalCoins={totalCoins} />
-      <EventArenaStatsStrip upcoming={events.length} freeCount={freeCount} totalCoins={totalCoins} />
-      <QuizSectionTitle>All events</QuizSectionTitle>
-      {events.map((e, i) => (
-        <EventListCard
-          key={e.id}
-          id={e.id}
-          title={e.title}
-          description={e.description}
-          communitySlug={e.community_slug}
-          startsAt={e.starts_at}
-          location={e.location}
-          price={e.price}
-          coins={e.coins}
-          imageUrl={e.image_url}
-          eventIndex={i}
-          featured={i === 0}
-        />
-      ))}
+      <EventArenaHeroBanner
+        upcoming={upcoming.length}
+        freeCount={freeCount}
+        totalCoins={totalCoins}
+      />
+      <EventArenaStatsStrip
+        upcoming={upcoming.length}
+        freeCount={freeCount}
+        totalCoins={totalCoins}
+      />
+      {upcoming.length > 0 ? (
+        <>
+          <QuizSectionTitle>Upcoming events</QuizSectionTitle>
+          {upcoming.map((e, i) => (
+            <EventListCard
+              key={e.id}
+              id={e.id}
+              title={e.title}
+              description={e.description}
+              communitySlug={e.community_slug}
+              startsAt={e.starts_at}
+              location={e.location}
+              price={e.price}
+              coins={e.coins}
+              imageUrl={e.image_url}
+              eventIndex={i}
+              featured={i === 0}
+            />
+          ))}
+        </>
+      ) : (
+        <p className="mb-6 text-center text-[13px] text-[#c8cdd8]">No upcoming events right now.</p>
+      )}
+      {past.length > 0 ? (
+        <>
+          <QuizSectionTitle>Past events</QuizSectionTitle>
+          {past.map((e, i) => (
+            <EventListCard
+              key={e.id}
+              id={e.id}
+              title={e.title}
+              description={e.description}
+              communitySlug={e.community_slug}
+              startsAt={e.starts_at}
+              location={e.location}
+              price={e.price}
+              coins={e.coins}
+              imageUrl={e.image_url}
+              eventIndex={i}
+              ended
+            />
+          ))}
+        </>
+      ) : null}
     </div>
   );
 }

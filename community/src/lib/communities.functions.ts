@@ -938,11 +938,16 @@ export const registerForEvent = createServerFn({ method: "POST" })
     if (!profile) throw new Error("Create your Syncpedia profile before RSVPing.");
 
     const events = (await s`
-      SELECT id, title, COALESCE(price, 0)::float AS price, COALESCE(coins, 0)::int AS coins
+      SELECT id, title, starts_at, COALESCE(price, 0)::float AS price, COALESCE(coins, 0)::int AS coins
       FROM events WHERE id = ${data.eventId} LIMIT 1
-    `) as { id: string; title: string; price: number; coins: number }[];
+    `) as { id: string; title: string; starts_at: string; price: number; coins: number }[];
     const event = events[0];
     if (!event) throw new Error("Event not found.");
+
+    const { isEventPast } = await import("./event-time");
+    if (isEventPast(event.starts_at || "")) {
+      throw new Error("This event has already ended.");
+    }
 
     const existing = (await s`
       SELECT id, status, price_snapshot, coins_credited, created_at
