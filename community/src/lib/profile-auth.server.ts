@@ -94,25 +94,6 @@ export async function resolveProfileForDevice(
     }
   }
 
-  const mobile = mobileHint ? normalizeAuthMobile(mobileHint) : "";
-  if (mobile) {
-    const with91 = mobile.length === 10 ? `91${mobile}` : mobile;
-    const byMobile = (await s`
-      SELECT id, unique_id, device_key, name
-      FROM profiles
-      WHERE mobile = ${mobile} OR mobile = ${with91}
-      LIMIT 1
-    `) as { id: string; unique_id: string; device_key: string; name: string }[];
-    if (byMobile[0]) {
-      await claimDeviceKeyForProfile(s, byMobile[0].id, deviceKey);
-      return {
-        unique_id: byMobile[0].unique_id,
-        device_key: deviceKey,
-        name: byMobile[0].name,
-      };
-    }
-  }
-
   const gmail = gmailHint ? normalizeEmail(gmailHint) : "";
   if (gmail) {
     const byGmail = (await s`

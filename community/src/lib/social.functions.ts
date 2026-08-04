@@ -1,8 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import {
-  DEMO_MESSAGE_THREADS,
-  isDemoThreadId,
-} from "./demo-data";
+import { isDemoThreadId } from "./demo-data";
 import { QUIZ_BANK_LIST, quizMetaFromBank } from "./quiz-bank";
 
 const rid = (p: string) => `${p}_` + Math.random().toString(36).slice(2, 10);
@@ -240,15 +237,7 @@ export const listMessages = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const me = await actorFromDevice(data.deviceKey, data.meId, `dm-read:${data.deviceKey}`);
     if (isDemoThreadId(data.threadId)) {
-      const demo = DEMO_MESSAGE_THREADS[data.threadId];
-      if (!demo) throw new Error("Thread not found");
-      return {
-        otherId: demo.otherId,
-        messages: demo.messages.map((m) => ({
-          ...m,
-          senderId: m.senderId === "SP-YOU" ? me : m.senderId,
-        })),
-      };
+      throw new Error("Demo chats are disabled. Follow someone back to start a real conversation.");
     }
     const s = await db();
     const t = (await s`
@@ -366,7 +355,23 @@ export type DbQuiz = {
 };
 
 export const listQuizzes = createServerFn({ method: "GET" }).handler(async () => {
-  // Static catalog — no DB round-trip (avoids ensureSchema/seed blocking the Earn page).
+  try {
+    const s = await db();
+    const rows = (await s`
+      SELECT id, community_slug, title, description,
+             questions_count, minutes, coins, created_at::text AS created_at
+      FROM quizzes
+      ORDER BY created_at DESC
+    `) as DbQuiz[];
+    if (rows.length > 0) {
+      return rows.map((r) => {
+        const bank = quizMetaFromBank(r.id);
+        return bank ? ({ ...r, difficulty: bank.difficulty } as DbQuiz) : r;
+      });
+    }
+  } catch {
+    /* fall through to static bank */
+  }
   return QUIZ_BANK_LIST as DbQuiz[];
 });
 
@@ -376,6 +381,20 @@ export const getQuiz = createServerFn({ method: "GET" })
     return { id: d.id.trim().slice(0, 80) };
   })
   .handler(async ({ data }) => {
+    try {
+      const s = await db();
+      const rows = (await s`
+        SELECT id, community_slug, title, description,
+               questions_count, minutes, coins, created_at::text AS created_at
+        FROM quizzes WHERE id = ${data.id} LIMIT 1
+      `) as DbQuiz[];
+      if (rows[0]) {
+        const bank = quizMetaFromBank(data.id);
+        return bank ? ({ ...rows[0], difficulty: bank.difficulty } as DbQuiz) : rows[0];
+      }
+    } catch {
+      /* fall through */
+    }
     return quizMetaFromBank(data.id) as DbQuiz | null;
   });
 

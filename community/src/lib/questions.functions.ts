@@ -1,6 +1,4 @@
 import { createServerFn } from "@tanstack/react-start";
-import { demoProfileQuestions, withDemoFallback } from "./demo-data";
-
 export type DbQuestion = {
   id: string;
   author: string;
@@ -90,7 +88,7 @@ export const listMyQuestions = createServerFn({ method: "POST" })
       ORDER BY created_at DESC
       LIMIT 100
     `) as DbQuestion[];
-    return withDemoFallback(rows, demoProfileQuestions(data.uniqueId));
+    return rows;
   });
 
 export const createQuestion = createServerFn({ method: "POST" })

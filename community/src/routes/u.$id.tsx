@@ -1,7 +1,8 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { ChevronLeft, MessageCircle, UserPlus, Check, Clock } from "lucide-react";
+import { ChevronLeft, MessageCircle, UserPlus, Check, Clock, Ban } from "lucide-react";
+import { useState } from "react";
 import { UserAvatar, useIdentity } from "@/lib/identity";
 import { readDeviceKey } from "@/lib/session";
 import {
@@ -10,6 +11,7 @@ import {
   respondFollowRequest,
   openOrCreateThread,
 } from "@/lib/social.functions";
+import { blockUser, isBlocked, unblockUser } from "@/lib/blocked";
 import { MobileShell, MobileHeader } from "@/components/mobile-shell";
 import { SocialForestButton, SocialMesh, SocialPrimaryButton, SocialProfileHero } from "@/components/social-ui";
 
@@ -66,6 +68,17 @@ function UserProfileRoute() {
   }
 
   const s = state.data?.state ?? "none";
+  const [blocked, setBlocked] = useState(() => isBlocked(id));
+
+  function toggleBlock() {
+    if (blocked) {
+      unblockUser(id);
+      setBlocked(false);
+    } else {
+      blockUser(id);
+      setBlocked(true);
+    }
+  }
 
   const actions = !isSelf ? (
     <>
@@ -105,6 +118,19 @@ function UserProfileRoute() {
           Follow
         </SocialPrimaryButton>
       )}
+      <button
+        type="button"
+        onClick={toggleBlock}
+        className={
+          "inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-[13px] font-medium ring-1 " +
+          (blocked
+            ? "bg-orange/10 text-orange ring-orange/20"
+            : "bg-surface text-ink-muted ring-hairline")
+        }
+      >
+        <Ban className="h-4 w-4" />
+        {blocked ? "Unblock" : "Block"}
+      </button>
     </>
   ) : null;
 

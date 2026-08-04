@@ -1,10 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
 import { MAX_STORED_IMAGE_CHARS } from "./media-limits";
-import {
-  DEMO_EVENTS,
-  DEMO_GIGS,
-  withDemoFallback,
-} from "./demo-data";
 
 async function adminOnly() {
   const { requireAdmin } = await import("./security.server");
@@ -813,7 +808,7 @@ export const deleteInternship = createServerFn({ method: "POST" })
 export const listEvents = createServerFn({ method: "GET" }).handler(async () => {
   const { getDb } = await import("./db-access.server");
   const s = await getDb();
-  if (!s) return [...DEMO_EVENTS];
+  if (!s) return [] as DbEvent[];
   const rows = (await s`
     SELECT id, community_slug, title, description, image_url, location, starts_at,
            COALESCE(price, 0)::float AS price,
@@ -823,7 +818,7 @@ export const listEvents = createServerFn({ method: "GET" }).handler(async () => 
            created_at
     FROM events ORDER BY created_at DESC
   `) as DbEvent[];
-  return withDemoFallback(rows, DEMO_EVENTS);
+  return rows;
 });
 
 export const createEvent = createServerFn({ method: "POST" })
@@ -892,9 +887,7 @@ export const getEvent = createServerFn({ method: "GET" })
              created_at
       FROM events WHERE id = ${data.id} LIMIT 1
     `) as DbEvent[];
-    if (rows[0]) return rows[0];
-    const demo = DEMO_EVENTS.find((e) => e.id === data.id);
-    return demo ?? null;
+    return rows[0] ?? null;
   });
 
 export type EventRegistration = {
@@ -1040,14 +1033,14 @@ export const registerForEvent = createServerFn({ method: "POST" })
 export const listGigs = createServerFn({ method: "GET" }).handler(async () => {
   const { getDb } = await import("./db-access.server");
   const s = await getDb();
-  if (!s) return [...DEMO_GIGS];
+  if (!s) return [] as DbGig[];
   const rows = (await s`
     SELECT id, community_slug, title, poster, description, image_url, location, duration,
            COALESCE(pay, 0)::float AS pay,
            COALESCE(coins, 0)::int AS coins, created_at
     FROM gigs ORDER BY created_at DESC
   `) as DbGig[];
-  return withDemoFallback(rows, DEMO_GIGS);
+  return rows;
 });
 
 export const getGig = createServerFn({ method: "GET" })
@@ -1063,8 +1056,7 @@ export const getGig = createServerFn({ method: "GET" })
              COALESCE(coins, 0)::int AS coins, created_at
       FROM gigs WHERE id = ${data.id} LIMIT 1
     `) as DbGig[];
-    if (rows[0]) return rows[0];
-    return DEMO_GIGS.find((g) => g.id === data.id) ?? null;
+    return rows[0] ?? null;
   });
 
 export const createGig = createServerFn({ method: "POST" })

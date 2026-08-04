@@ -1,4 +1,4 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import {
@@ -10,6 +10,7 @@ import {
   Lock,
   MoreHorizontal,
   Pin,
+  Share2,
   Users,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
@@ -35,6 +36,7 @@ import {
   listInternshipPostings,
 } from "@/lib/communities.functions";
 import { listCommunityQuestions, type DbQuestion } from "@/lib/questions.functions";
+import { shareUrl } from "@/lib/share";
 
 export const Route = createFileRoute("/c/$slug")({
   loader: ({ params }) => {
@@ -74,8 +76,11 @@ type TabId = (typeof tabs)[number]["id"];
 function CommunityPage() {
   const { slug } = Route.useParams();
   const { community: staticCommunity } = Route.useLoaderData();
+  const navigate = useNavigate();
   const [joined, setJoined] = useState(false);
   const [tab, setTab] = useState<TabId>("feed");
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [shareHint, setShareHint] = useState<string | null>(null);
 
   useEffect(() => {
     setJoined(isCommunityJoined(slug));
@@ -157,13 +162,64 @@ function CommunityPage() {
               {online.toLocaleString()} online · {members} members
             </p>
           </div>
-          <button className="grid h-10 w-10 place-items-center rounded-full bg-surface">
+          <button
+            type="button"
+            aria-label="Notification settings"
+            onClick={() => navigate({ to: "/settings" })}
+            className="grid h-10 w-10 place-items-center rounded-full bg-surface"
+          >
             <Bell strokeWidth={1.75} className="h-[18px] w-[18px]" />
           </button>
-          <button className="grid h-10 w-10 place-items-center rounded-full bg-surface">
-            <MoreHorizontal strokeWidth={1.75} className="h-[18px] w-[18px]" />
-          </button>
+          <div className="relative">
+            <button
+              type="button"
+              aria-label="More options"
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen((v) => !v)}
+              className="grid h-10 w-10 place-items-center rounded-full bg-surface"
+            >
+              <MoreHorizontal strokeWidth={1.75} className="h-[18px] w-[18px]" />
+            </button>
+            {menuOpen ? (
+              <div className="absolute right-0 z-50 mt-2 w-44 overflow-hidden rounded-xl border border-hairline bg-background shadow-lg">
+                <button
+                  type="button"
+                  className="flex w-full items-center gap-2 px-3.5 py-2.5 text-left text-[13px] text-foreground active:bg-surface"
+                  onClick={() => {
+                    setJoined(toggleCommunityJoin(slug));
+                    setMenuOpen(false);
+                  }}
+                >
+                  {joined ? "Leave community" : "Join community"}
+                </button>
+                <button
+                  type="button"
+                  className="flex w-full items-center gap-2 px-3.5 py-2.5 text-left text-[13px] text-foreground active:bg-surface"
+                  onClick={() => {
+                    void (async () => {
+                      const result = await shareUrl({
+                        title: `c/${slug} on Syncpedia`,
+                        text: name,
+                        url: window.location.href,
+                      });
+                      setMenuOpen(false);
+                      if (result === "copied") {
+                        setShareHint("Link copied");
+                        window.setTimeout(() => setShareHint(null), 2000);
+                      }
+                    })();
+                  }}
+                >
+                  <Share2 className="h-3.5 w-3.5" />
+                  Share
+                </button>
+              </div>
+            ) : null}
+          </div>
         </div>
+        {shareHint ? (
+          <p className="px-4 pb-2 text-center text-[11px] text-ink-muted">{shareHint}</p>
+        ) : null}
 
         <div className="scrollbar-none flex gap-2 overflow-x-auto px-4 pb-3">
           {tabs.map((t) => {

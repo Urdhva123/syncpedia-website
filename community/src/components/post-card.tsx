@@ -10,6 +10,8 @@ import { UserAvatar } from "@/lib/identity";
 import { useDensity } from "@/lib/density";
 import { votePost } from "@/lib/questions.functions";
 import { useSaved } from "@/lib/saved";
+import { getOrCreateDeviceKey } from "@/lib/session";
+import { postSharePath, shareUrl } from "@/lib/share";
 
 export function PostCard({
   post,
@@ -43,10 +45,7 @@ export function PostCard({
   }, [post.id]);
 
   async function cast(value: 1 | -1) {
-    let deviceKey = "";
-    try {
-      deviceKey = localStorage.getItem("syncpedia_device_key") ?? "";
-    } catch {}
+    const deviceKey = getOrCreateDeviceKey();
     if (!deviceKey) return;
     const oldMine = myVote;
     const optimisticMine = oldMine === value ? 0 : value;
@@ -227,7 +226,17 @@ export function PostCard({
         ) : (
           <div className="ml-auto flex items-center gap-1">
             <button
+              type="button"
               aria-label="Share"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                void shareUrl({
+                  title: post.title,
+                  text: post.title,
+                  url: postSharePath(post.id),
+                });
+              }}
               className="grid h-8 w-8 place-items-center rounded-full text-ink-muted active:bg-surface"
             >
               <Share2 strokeWidth={1.75} className="h-[14px] w-[14px]" />

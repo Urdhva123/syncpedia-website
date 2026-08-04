@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -16,13 +16,14 @@ import {
 import { MobileShell } from "@/components/mobile-shell";
 import { CommunityIcon } from "@/components/community-icon";
 import { displayCommunityForSlug } from "@/lib/community-display";
-import { posts } from "@/lib/feed-data";
 import { questionToPost, timeAgo } from "@/lib/post-display";
-import { getQuestionById } from "@/lib/questions.functions";
+import { getQuestionById, votePost } from "@/lib/questions.functions";
 import { createPostComment, listPostComments } from "@/lib/comments.functions";
 import { listCommunities } from "@/lib/communities.functions";
 import { UserAvatar, useResolvedUniqueId } from "@/lib/identity";
-import { DEVICE_KEY } from "@/lib/session";
+import { DEVICE_KEY, getOrCreateDeviceKey } from "@/lib/session";
+import { useSaved } from "@/lib/saved";
+import { shareUrl } from "@/lib/share";
 import type { Post } from "@/lib/feed-data";
 
 export const Route = createFileRoute("/p/$id")({
@@ -47,8 +48,8 @@ function PostPage() {
   const fetchComments = useServerFn(listPostComments);
   const fetchCommunities = useServerFn(listCommunities);
   const submitComment = useServerFn(createPostComment);
-
-  const staticPost = useMemo(() => posts.find((p) => p.id === id) ?? null, [id]);
+  const vote = useServerFn(votePost);
+  const { saved, toggle: toggleSaved } = useSaved(id);
 
   const postQ = useQuery({
     queryKey: ["post", id],
@@ -58,8 +59,25 @@ function PostPage() {
 
   const post: Post | null = useMemo(() => {
     if (postQ.data) return questionToPost(postQ.data);
-    return staticPost;
-  }, [postQ.data, staticPost]);
+    return null;
+  }, [postQ.data]);
+
+  const [myVote, setMyVote] = useState(0);
+  const [votes, setVotes] = useState(0);
+  useEffect(() => {
+    if (post) setVotes(post.votes);
+  }, [post]);
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem("syncpedia_my_votes");
+      if (raw) {
+        const map = JSON.parse(raw) as Record<string, number>;
+        if (map[id]) setMyVote(map[id]!);
+      }
+    } catch {
+      /* ignore */
+    }
+  }, [id]);
 
   const comQ = useQuery({
     queryKey: ["public", "communities"],
@@ -73,7 +91,7 @@ function PostPage() {
     return displayCommunityForSlug(slug, dbRow);
   }, [post?.communitySlug, comQ.data]);
 
-  const isDbPost = !!postQ.data || /^(seed_q_|virt_q_|q_)/.test(id);
+  const isDbPost = !!postQ.data;
 
   const commentsQ = useQuery({
     queryKey: ["post-comments", id],
@@ -83,10 +101,10 @@ function PostPage() {
   });
 
   const [replyText, setReplyText] = useState("");
-  const [localReplies, setLocalReplies] = useState<Reply[]>([]);
+  const [shareHint, setShareHint] = useState<string | null>(null);
 
   const messages: Reply[] = useMemo(() => {
-    const fromDb = (commentsQ.data ?? []).map((c) => ({
+    return (commentsQ.data ?? []).map((c) => ({
       id: c.id,
       unique_id: c.unique_id,
       role: c.role_label,
@@ -95,10 +113,50 @@ function PostPage() {
       body: c.body,
       votes: c.votes,
     }));
-    return [...fromDb, ...localReplies];
-  }, [commentsQ.data, localReplies]);
+  }, [commentsQ.data]);
 
-  if (postQ.isLoading && !staticPost) {
+  async function cast(value: 1 | -1) {
+    if (!isDbPost) return;
+    const deviceKey = getOrCreateDeviceKey();
+    if (!deviceKey) return;
+    const oldMine = myVote;
+    const optimisticMine = oldMine === value ? 0 : value;
+    setMyVote(optimisticMine);
+    setVotes((v) => v + (optimisticMine - oldMine));
+    try {
+      const res = await vote({ data: { postId: id, deviceKey, value } });
+      setMyVote(res.value);
+      setVotes(res.votes);
+      try {
+        const raw = localStorage.getItem("syncpedia_my_votes");
+        const map = raw ? (JSON.parse(raw) as Record<string, number>) : {};
+        if (res.value === 0) delete map[id];
+        else map[id] = res.value;
+        localStorage.setItem("syncpedia_my_votes", JSON.stringify(map));
+      } catch {
+        /* ignore */
+      }
+      void qc.invalidateQueries({ queryKey: ["feed", "new"] });
+      void qc.invalidateQueries({ queryKey: ["post", id] });
+    } catch {
+      setMyVote(oldMine);
+      setVotes(post?.votes ?? 0);
+    }
+  }
+
+  async function onShare() {
+    const result = await shareUrl({
+      title: post?.title ?? "Syncpedia",
+      text: post?.title,
+      url: window.location.href,
+    });
+    if (result === "copied") {
+      setShareHint("Link copied");
+      window.setTimeout(() => setShareHint(null), 2000);
+    }
+  }
+
+  if (postQ.isLoading) {
     return (
       <MobileShell>
         <div className="grid min-h-[40vh] place-items-center">
@@ -121,36 +179,18 @@ function PostPage() {
 
   async function sendReply() {
     const text = replyText.trim();
-    if (!text) return;
-
-    if (isDbPost) {
-      const deviceKey = localStorage.getItem(DEVICE_KEY) ?? "";
-      if (!deviceKey) return;
-      try {
-        await submitComment({ data: { deviceKey, postId: id, body: text } });
-        setReplyText("");
-        void qc.invalidateQueries({ queryKey: ["post-comments", id] });
-        void qc.invalidateQueries({ queryKey: ["feed", "new"] });
-        void qc.invalidateQueries({ queryKey: ["post", id] });
-      } catch {
-        /* ignore */
-      }
-      return;
+    if (!text || !isDbPost) return;
+    const deviceKey = localStorage.getItem(DEVICE_KEY) ?? getOrCreateDeviceKey();
+    if (!deviceKey) return;
+    try {
+      await submitComment({ data: { deviceKey, postId: id, body: text } });
+      setReplyText("");
+      void qc.invalidateQueries({ queryKey: ["post-comments", id] });
+      void qc.invalidateQueries({ queryKey: ["feed", "new"] });
+      void qc.invalidateQueries({ queryKey: ["post", id] });
+    } catch {
+      /* ignore */
     }
-
-    setLocalReplies((prev) => [
-      ...prev,
-      {
-        id: `local_${Date.now()}`,
-        unique_id: myUid ?? "You",
-        role: "Community member",
-        mentor: false,
-        time: "now",
-        body: text,
-        votes: 0,
-      },
-    ]);
-    setReplyText("");
   }
 
   return (
@@ -158,30 +198,29 @@ function PostPage() {
       <header className="sticky top-0 z-40 border-b border-hairline bg-background/85 backdrop-blur-xl">
         <div className="flex items-center gap-2 px-4 pb-3 pt-[max(env(safe-area-inset-top),14px)]">
           <button
+            type="button"
             aria-label="Back"
             onClick={() => history.back()}
             className="grid h-9 w-9 place-items-center rounded-full bg-surface"
           >
             <ArrowLeft strokeWidth={1.75} className="h-[18px] w-[18px]" />
           </button>
-          {post ? (
-            <Link
-              to="/c/$slug"
-              params={{ slug: community.slug }}
-              className="flex items-center gap-2 truncate"
-            >
-              <CommunityIcon
-                icon={community.icon}
-                tint={community.tint}
-                imageUrl={community.image_url}
-                size="sm"
-                strokeWidth={1.75}
-              />
-              <span className="truncate text-[14px] font-semibold tracking-tight">
-                c/{community.slug}
-              </span>
-            </Link>
-          ) : null}
+          <Link
+            to="/c/$slug"
+            params={{ slug: community.slug }}
+            className="flex items-center gap-2 truncate"
+          >
+            <CommunityIcon
+              icon={community.icon}
+              tint={community.tint}
+              imageUrl={community.image_url}
+              size="sm"
+              strokeWidth={1.75}
+            />
+            <span className="truncate text-[14px] font-semibold tracking-tight">
+              c/{community.slug}
+            </span>
+          </Link>
         </div>
       </header>
 
@@ -202,27 +241,64 @@ function PostPage() {
 
         <div className="mt-5 flex items-center gap-1.5 text-[12px] text-ink-muted">
           <div className="flex items-center gap-0.5 rounded-full bg-surface px-1.5 py-1">
-            <button aria-label="Upvote" className="grid h-7 w-7 place-items-center rounded-full active:text-orange">
+            <button
+              type="button"
+              aria-label="Upvote"
+              onClick={() => void cast(1)}
+              className={
+                "grid h-7 w-7 place-items-center rounded-full " +
+                (myVote === 1 ? "text-orange" : "active:text-orange")
+              }
+            >
               <ArrowBigUp strokeWidth={1.75} className="h-[18px] w-[18px]" />
             </button>
             <span className="min-w-[28px] text-center text-[12px] font-medium text-foreground tabular-nums">
-              {post.votes >= 1000 ? (post.votes / 1000).toFixed(1) + "k" : post.votes}
+              {votes >= 1000 ? (votes / 1000).toFixed(1) + "k" : votes}
             </span>
-            <button aria-label="Downvote" className="grid h-7 w-7 place-items-center rounded-full active:text-forest">
+            <button
+              type="button"
+              aria-label="Downvote"
+              onClick={() => void cast(-1)}
+              className={
+                "grid h-7 w-7 place-items-center rounded-full " +
+                (myVote === -1 ? "text-forest" : "active:text-forest")
+              }
+            >
               <ArrowBigDown strokeWidth={1.75} className="h-[18px] w-[18px]" />
             </button>
           </div>
-          <button className="flex items-center gap-1.5 rounded-full bg-surface px-3 py-2">
+          <button type="button" className="flex items-center gap-1.5 rounded-full bg-surface px-3 py-2">
             <MessageCircle strokeWidth={1.75} className="h-[15px] w-[15px]" />
             {replyCount}
           </button>
-          <button className="ml-auto grid h-9 w-9 place-items-center rounded-full bg-surface">
+          <button
+            type="button"
+            aria-label="Share"
+            onClick={() => void onShare()}
+            className="ml-auto grid h-9 w-9 place-items-center rounded-full bg-surface"
+          >
             <Share2 strokeWidth={1.75} className="h-[15px] w-[15px]" />
           </button>
-          <button className="grid h-9 w-9 place-items-center rounded-full bg-surface">
-            <Bookmark strokeWidth={1.75} className="h-[15px] w-[15px]" />
+          <button
+            type="button"
+            aria-label={saved ? "Unsave" : "Save"}
+            aria-pressed={saved}
+            onClick={toggleSaved}
+            className={
+              "grid h-9 w-9 place-items-center rounded-full bg-surface " +
+              (saved ? "text-orange" : "")
+            }
+          >
+            <Bookmark
+              strokeWidth={1.75}
+              className="h-[15px] w-[15px]"
+              fill={saved ? "currentColor" : "none"}
+            />
           </button>
         </div>
+        {shareHint ? (
+          <p className="mt-2 text-center text-[12px] text-ink-muted">{shareHint}</p>
+        ) : null}
       </article>
 
       <div className="px-5 pb-28 pt-4">
@@ -255,6 +331,7 @@ function PostPage() {
           />
           {canSend ? (
             <button
+              type="button"
               aria-label="Send"
               onClick={() => void sendReply()}
               className="grid h-9 w-9 place-items-center rounded-full bg-forest text-white"
@@ -274,7 +351,9 @@ function ChatBubble({ reply, isMe }: { reply: Reply; isMe: boolean }) {
       <div className={`flex items-end gap-2 ${isMe ? "flex-row-reverse" : ""}`}>
         <UserAvatar uniqueId={reply.unique_id} className="h-7 w-7 shrink-0" />
         <div className="min-w-0 max-w-[80%]">
-          <div className={`mb-1 flex flex-wrap items-center gap-1.5 px-1 text-[11px] text-ink-muted ${isMe ? "justify-end" : ""}`}>
+          <div
+            className={`mb-1 flex flex-wrap items-center gap-1.5 px-1 text-[11px] text-ink-muted ${isMe ? "justify-end" : ""}`}
+          >
             <span className="font-medium text-foreground">{reply.unique_id}</span>
             {reply.mentor ? <BadgeCheck strokeWidth={2.25} className="h-3 w-3 text-forest" /> : null}
             <span>·</span>
@@ -284,7 +363,9 @@ function ChatBubble({ reply, isMe }: { reply: Reply; isMe: boolean }) {
           </div>
           <div
             className={`rounded-[18px] px-3.5 py-2.5 text-[14px] leading-[1.5] ${
-              isMe ? "rounded-br-[6px] bg-primary text-primary-foreground" : "rounded-bl-[6px] bg-surface text-foreground"
+              isMe
+                ? "rounded-br-[6px] bg-primary text-primary-foreground"
+                : "rounded-bl-[6px] bg-surface text-foreground"
             }`}
           >
             {reply.body}

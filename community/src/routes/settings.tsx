@@ -40,7 +40,7 @@ import { pageHead } from "@/lib/seo";
 import { DEVICE_KEY, signOutLocally } from "@/lib/session";
 import { logoutUserSession } from "@/lib/auth-session.functions";
 
-const BLOCKED_KEY = "syncpedia_blocked";
+import { loadBlocked, saveBlocked } from "@/lib/blocked";
 const LANGUAGE_KEY = "syncpedia_language";
 
 type Panel = "main" | "blocked" | "language" | "help" | "community";
@@ -55,16 +55,6 @@ export const Route = createFileRoute("/settings")({
     }),
   component: SettingsPage,
 });
-
-function loadBlocked(): string[] {
-  try {
-    const raw = localStorage.getItem(BLOCKED_KEY);
-    const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed.filter((x) => typeof x === "string") : [];
-  } catch {
-    return [];
-  }
-}
 
 function SettingsPage() {
   const navigate = useNavigate();
@@ -247,7 +237,7 @@ function SettingsPage() {
   function unblock(id: string) {
     const next = blocked.filter((x) => x !== id);
     setBlocked(next);
-    localStorage.setItem(BLOCKED_KEY, JSON.stringify(next));
+    saveBlocked(next);
   }
 
   const panelTitle =

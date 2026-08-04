@@ -1,5 +1,4 @@
 import { createServerFn } from "@tanstack/react-start";
-import { DEMO_HOT } from "./demo-data";
 import { dedupeHotFeed, prioritizeHotWithImages } from "./hot-dedupe";
 import { isStudentHotWorthy, mapHotBucket, type HotBucket } from "./hot-topics";
 
@@ -154,7 +153,7 @@ export async function loadHotFeed(limit = 180): Promise<HotItem[]> {
   pins.sort((a, b) => b.createdAt - a.createdAt);
   live.sort((a, b) => b.createdAt - a.createdAt);
   const merged = dedupeHotFeed([...pins, ...live]);
-  if (merged.length === 0) return DEMO_HOT.slice(0, limit);
+  if (merged.length === 0) return [];
   return prioritizeHotWithImages(merged, limit);
 }
 

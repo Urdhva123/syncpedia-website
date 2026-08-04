@@ -28,6 +28,9 @@ import { SocialCircleStrip, SocialEmptyState, SocialMesh } from "@/components/so
 import { setHomeTab, type HomeTab } from "@/lib/home-tab";
 import { useHydrated } from "@/lib/use-hydrated";
 import { pageHead } from "@/lib/seo";
+import { listFollowing } from "@/lib/social.functions";
+import { getOrCreateDeviceKey } from "@/lib/session";
+import { loadBlocked } from "@/lib/blocked";
 
 export const Route = createFileRoute("/")({
   head: () =>
@@ -72,6 +75,7 @@ function Home() {
   const fEvents = useServerFn(listEvents);
   const fCommunities = useServerFn(listCommunities);
   const syncVirtual = useServerFn(syncVirtualCommunityFeed);
+  const fFollowing = useServerFn(listFollowing);
   const hydrated = useHydrated();
   const questionsQ = useQuery({
     queryKey: ["feed", "new"],
@@ -83,6 +87,20 @@ function Home() {
     refetchOnWindowFocus: false,
     // Never read localStorage cache during SSR / first paint — causes React #418
     placeholderData: hydrated ? (prev) => prev ?? readCachedQuestionsFeed() : undefined,
+  });
+
+  const followingQ = useQuery({
+    queryKey: ["social", "following", identity.uniqueId],
+    queryFn: () =>
+      fFollowing({
+        data: {
+          deviceKey: getOrCreateDeviceKey(),
+          meId: identity.uniqueId || undefined,
+        },
+      }),
+    enabled: hydrated && sort === "following" && !!identity.uniqueId,
+    staleTime: 60_000,
+    refetchOnWindowFocus: false,
   });
 
   useEffect(() => {
@@ -104,6 +122,40 @@ function Home() {
     () => (questionsQ.data ?? []).map(questionToPost),
     [questionsQ.data],
   );
+  const [blockedIds, setBlockedIds] = useState<string[]>([]);
+  useEffect(() => {
+    if (!hydrated) return;
+    setBlockedIds(loadBlocked());
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === "syncpedia_blocked") setBlockedIds(loadBlocked());
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, [hydrated, sort]);
+
+  const followingSet = useMemo(
+    () => new Set((followingQ.data ?? []).map((id) => id.trim()).filter(Boolean)),
+    [followingQ.data],
+  );
+
+  const displayFeed = useMemo(() => {
+    const blocked = new Set(blockedIds);
+    let rows = homeFeed;
+    if (blocked.size) {
+      rows = rows.filter((p) => {
+        const uid = (p.unique_id || p.author || "").trim();
+        return !uid || !blocked.has(uid);
+      });
+    }
+    if (sort === "following") {
+      if (followingSet.size === 0) return [];
+      rows = rows.filter((p) => {
+        const uid = (p.unique_id || p.author || "").trim();
+        return uid && followingSet.has(uid);
+      });
+    }
+    return rows;
+  }, [homeFeed, blockedIds, sort, followingSet]);
   const comQ = useQuery({
     queryKey: ["public", "communities"],
     queryFn: () => fCommunities(),
@@ -133,25 +185,28 @@ function Home() {
     refetchOnWindowFocus: false,
   });
   const savedIds = useSavedIds();
-  const savedPosts = homeFeed.filter((p) => savedIds.includes(p.id));
+  const savedPosts = displayFeed.filter((p) => savedIds.includes(p.id));
   const savedHot = useSavedHot();
   const questionsTab = sort === "questions" || sort === "following";
+  const followingLoading =
+    sort === "following" && (followingQ.isLoading || followingQ.isFetching);
   const feedPending =
     questionsTab &&
-    homeFeed.length === 0 &&
-    (!hydrated || questionsQ.isLoading || questionsQ.isFetching);
+    displayFeed.length === 0 &&
+    (!hydrated || questionsQ.isLoading || questionsQ.isFetching || followingLoading);
   const feedReadyEmpty =
     hydrated &&
     questionsTab &&
-    homeFeed.length === 0 &&
+    displayFeed.length === 0 &&
     !questionsQ.isLoading &&
-    !questionsQ.isFetching;
+    !questionsQ.isFetching &&
+    !followingLoading;
   const circleAvatars = useMemo(
     () =>
       hydrated
-        ? [...new Set(homeFeed.map((p) => p.unique_id || p.author).filter(Boolean))].slice(0, 4)
+        ? [...new Set(displayFeed.map((p) => p.unique_id || p.author).filter(Boolean))].slice(0, 4)
         : [],
-    [homeFeed, hydrated],
+    [displayFeed, hydrated],
   );
   return (
     <MobileShell>
@@ -372,10 +427,12 @@ function Home() {
         ) : (
           <>
             {sort === "following" ? (
-              <p className="px-5 pb-2 text-[11px] text-ink-muted">Questions from communities you join</p>
+              <p className="px-5 pb-2 text-[11px] text-ink-muted">
+                Questions from people you follow
+              </p>
             ) : null}
             {feedPending ? <QuestionsFeedSkeleton compact={compact} /> : null}
-            {homeFeed.map((p) => (
+            {displayFeed.map((p) => (
               <PostCard
                 key={p.id}
                 post={p}
@@ -387,15 +444,36 @@ function Home() {
               <div className="px-5 py-6">
                 <SocialEmptyState
                   icon={<MessageCircleQuestion strokeWidth={1.75} className="h-6 w-6" />}
-                  title="No questions yet"
-                  body="Be the first to ask something your community can answer."
+                  title={
+                    sort === "following"
+                      ? followingSet.size === 0
+                        ? "Not following anyone yet"
+                        : "No posts from people you follow"
+                      : "No questions yet"
+                  }
+                  body={
+                    sort === "following"
+                      ? followingSet.size === 0
+                        ? "Follow members from their profile — their questions show up here."
+                        : "When people you follow ask something, it will appear here."
+                      : "Be the first to ask something your community can answer."
+                  }
                   action={
-                    <Link
-                      to="/ask"
-                      className="inline-flex items-center justify-center rounded-full bg-orange px-4 py-2 text-[13px] font-semibold text-white shadow-[0_6px_18px_-6px_rgba(255,102,42,0.45)]"
-                    >
-                      Ask a question
-                    </Link>
+                    sort === "following" ? (
+                      <Link
+                        to="/communities"
+                        className="inline-flex items-center justify-center rounded-full bg-orange px-4 py-2 text-[13px] font-semibold text-white shadow-[0_6px_18px_-6px_rgba(255,102,42,0.45)]"
+                      >
+                        Find people
+                      </Link>
+                    ) : (
+                      <Link
+                        to="/ask"
+                        className="inline-flex items-center justify-center rounded-full bg-orange px-4 py-2 text-[13px] font-semibold text-white shadow-[0_6px_18px_-6px_rgba(255,102,42,0.45)]"
+                      >
+                        Ask a question
+                      </Link>
+                    )
                   }
                 />
               </div>
@@ -404,7 +482,7 @@ function Home() {
         )}
       </div>
 
-      {questionsTab && homeFeed.length > 0 && !questionsQ.isFetching ? (
+      {questionsTab && displayFeed.length > 0 && !questionsQ.isFetching ? (
         <div className="px-5 py-6 text-center">
           <div className="mx-auto h-px w-10 bg-hairline" />
           <p className="mt-4 text-[12px] tracking-tight text-ink-muted">
