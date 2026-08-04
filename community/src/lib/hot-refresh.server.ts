@@ -1,6 +1,7 @@
 import { sql } from "./db.server";
 import { normalizeHotTitle, normalizeHotUrl } from "./hot-dedupe";
 import { HOT_BUCKETS, HOT_QUERIES, isStudentHotWorthy } from "./hot-topics";
+import { ensureHttpsUrlOrNull } from "./url";
 
 type GdeltArticle = {
   url: string;
@@ -74,9 +75,10 @@ export async function refreshHotCache(): Promise<{ inserted: number; total: numb
   for (const { a, category } of items) {
     const publishedAt = parseSeenDate(a.seendate).toISOString();
     const canonicalUrl = normalizeHotUrl(a.url);
+    const imageUrl = ensureHttpsUrlOrNull(a.socialimage || null);
     const r = await sql()`
       INSERT INTO hot_cache (url, title, image_url, source, source_country, category, published_at, fetched_at)
-      VALUES (${canonicalUrl}, ${a.title.trim()}, ${a.socialimage || null}, ${a.domain || null}, ${a.sourcecountry || null}, ${category}, ${publishedAt}, now())
+      VALUES (${canonicalUrl}, ${a.title.trim()}, ${imageUrl}, ${a.domain || null}, ${a.sourcecountry || null}, ${category}, ${publishedAt}, now())
       ON CONFLICT (url) DO UPDATE SET
         title = EXCLUDED.title,
         image_url = COALESCE(EXCLUDED.image_url, hot_cache.image_url),

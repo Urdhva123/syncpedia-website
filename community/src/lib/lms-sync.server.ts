@@ -61,7 +61,10 @@ function courseRowId(lmsId: string) {
 
 async function headOk(url: string): Promise<boolean> {
   try {
-    const res = await fetch(url, { method: "HEAD", redirect: "manual", signal: AbortSignal.timeout(8000) });
+    const ctrl = typeof AbortSignal !== "undefined" && "timeout" in AbortSignal
+      ? { signal: AbortSignal.timeout(8000) }
+      : {};
+    const res = await fetch(url, { method: "HEAD", redirect: "manual", ...ctrl });
     return res.status === 200;
   } catch {
     return false;
@@ -107,9 +110,11 @@ async function resolveClassLinks(course: LmsPublicCourse): Promise<{ title: stri
 }
 
 export async function fetchLmsPublicCourses(): Promise<LmsPublicCourse[]> {
-  const res = await fetch("https://lmsclasses.com/api/public/courses", {
-    signal: AbortSignal.timeout(15_000),
-  });
+  const ctrl =
+    typeof AbortSignal !== "undefined" && "timeout" in AbortSignal
+      ? { signal: AbortSignal.timeout(15_000) }
+      : {};
+  const res = await fetch("https://lmsclasses.com/api/public/courses", ctrl);
   if (!res.ok) throw new Error(`LMS catalogue HTTP ${res.status}`);
   const data = (await res.json()) as unknown;
   if (!Array.isArray(data)) return [];

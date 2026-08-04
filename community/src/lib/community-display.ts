@@ -1,12 +1,6 @@
-function ensureHttpsUrl(url: string | null | undefined): string {
-  const u = (url ?? "").trim();
-  if (!u) return "";
-  if (u.startsWith("http://")) return `https://${u.slice(7)}`;
-  return u;
-}
-
 import { communities as staticCommunities } from "@/lib/feed-data";
 import { iconFromKey, iconKeyFromSlug } from "@/lib/community-icons";
+import { ensureHttpsUrl } from "@/lib/url";
 import type { LucideIcon } from "lucide-react";
 
 export type DisplayCommunity = {

@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { dedupeHotFeed, prioritizeHotWithImages } from "./hot-dedupe";
 import { isStudentHotWorthy, mapHotBucket, type HotBucket } from "./hot-topics";
+import { ensureHttpsUrlOrNull } from "./url";
 
 export type HotItem = {
   id: string;
@@ -49,7 +50,9 @@ async function fetchSub(sub: string, bucket: HotItem["bucket"], limit = 10): Pro
       score: c.data.score,
       comments: c.data.num_comments,
       thumbnail:
-        c.data.thumbnail && c.data.thumbnail.startsWith("http") ? c.data.thumbnail : null,
+        c.data.thumbnail && c.data.thumbnail.startsWith("http")
+          ? ensureHttpsUrlOrNull(c.data.thumbnail)
+          : null,
       createdAt: c.data.created_utc * 1000,
     }));
 }
@@ -122,8 +125,8 @@ export async function loadHotFeed(limit = 180): Promise<HotItem[]> {
       bucket,
       score: 99999,
       comments: 0,
-      thumbnail: p.image_url ?? null,
-      imageUrl: p.image_url ?? null,
+      thumbnail: ensureHttpsUrlOrNull(p.image_url),
+      imageUrl: ensureHttpsUrlOrNull(p.image_url),
       summary: p.summary ?? null,
       pinned: true,
       createdAt: p.pinned,
@@ -141,8 +144,8 @@ export async function loadHotFeed(limit = 180): Promise<HotItem[]> {
       bucket,
       score: 0,
       comments: 0,
-      thumbnail: c.image_url,
-      imageUrl: c.image_url,
+      thumbnail: ensureHttpsUrlOrNull(c.image_url),
+      imageUrl: ensureHttpsUrlOrNull(c.image_url),
       summary: c.source_country ? `From ${c.source_country}` : null,
       pinned: false,
       createdAt: c.published,

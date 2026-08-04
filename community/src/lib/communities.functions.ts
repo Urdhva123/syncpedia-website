@@ -206,19 +206,23 @@ export const listCourses = createServerFn({ method: "GET" }).handler(async () =>
 
   try {
     const { syncLmsCoursesToDb, lmsSyncStale } = await import("./lms-sync.server");
-    const existing = (await s`SELECT count(*)::int AS n FROM courses WHERE id LIKE 'lms_%'`) as {
-      n: number;
-    }[];
-    const n = existing[0]?.n ?? 0;
-    if (n === 0) {
-      // Fast catalogue + thumbnails first so Learn isn't empty
-      await syncLmsCoursesToDb(s, { force: true, videos: false });
-      void syncLmsCoursesToDb(s, { force: true, videos: true }).catch((e) =>
-        console.error("lms video sync:", e),
-      );
-    } else if (lmsSyncStale()) {
-      void syncLmsCoursesToDb(s, { videos: true }).catch((e) => console.error("lms sync:", e));
-    }
+    // Never block Learn listing on LMS sync (avoids SSR/server-fn timeouts).
+    void (async () => {
+      try {
+        const existing = (await s`SELECT count(*)::int AS n FROM courses WHERE id LIKE 'lms_%'`) as {
+          n: number;
+        }[];
+        const n = existing[0]?.n ?? 0;
+        if (n === 0) {
+          await syncLmsCoursesToDb(s, { force: true, videos: false });
+          await syncLmsCoursesToDb(s, { force: true, videos: true });
+        } else if (lmsSyncStale()) {
+          await syncLmsCoursesToDb(s, { videos: true });
+        }
+      } catch (e) {
+        console.error("lms sync:", e);
+      }
+    })();
   } catch (e) {
     console.error("lms sync:", e);
   }

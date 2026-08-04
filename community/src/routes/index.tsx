@@ -32,6 +32,7 @@ import { isEventUpcoming, sortEventsByStartsAt } from "@/lib/event-time";
 import { listFollowing } from "@/lib/social.functions";
 import { getOrCreateDeviceKey } from "@/lib/session";
 import { loadBlocked } from "@/lib/blocked";
+import { ensureHttpsUrl } from "@/lib/url";
 
 export const Route = createFileRoute("/")({
   head: () =>
@@ -658,9 +659,10 @@ function HotRow({ h, compact, onOpen }: { h: HotItem; compact: boolean; onOpen: 
       {h.imageUrl ? (
         <div className="mt-3 block overflow-hidden rounded-2xl bg-surface">
           <img
-            src={h.imageUrl}
+            src={ensureHttpsUrl(h.imageUrl)}
             alt={h.title}
             loading="lazy"
+            referrerPolicy="no-referrer"
             className="aspect-[16/9] w-full object-cover"
             onError={(e) => {
               (e.target as HTMLImageElement).style.display = "none";
@@ -762,8 +764,9 @@ function HotReader({ item, onClose }: { item: HotItem; onClose: () => void }) {
         <div className="flex-1 overflow-y-auto pb-16">
           {item.imageUrl ? (
             <img
-              src={item.imageUrl}
+              src={ensureHttpsUrl(item.imageUrl)}
               alt={item.title}
+              referrerPolicy="no-referrer"
               className="aspect-[16/9] w-full object-cover"
             />
           ) : null}
