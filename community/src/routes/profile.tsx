@@ -124,15 +124,15 @@ function ProfilePage() {
       url,
     });
     if (result === "shared") {
-      setShareHint(`Invite shared — you both get +${REFERRAL_BONUS_COINS} coins when they join`);
+      setShareHint(`Shared — +${REFERRAL_BONUS_COINS} each when they join`);
     } else if (result === "copied") {
-      setShareHint("Invite link copied — send it to friends");
+      setShareHint("Invite link copied");
     } else {
       try {
         await navigator.clipboard.writeText(`${id}\n${url}`);
         setShareHint("Invite link copied");
       } catch {
-        setShareHint(`Your invite ID: ${id}`);
+        setShareHint(`Your invite: ${id}`);
       }
     }
     window.setTimeout(() => setShareHint(null), 3200);
@@ -242,96 +242,113 @@ function ProfilePage() {
       />
       </SocialMesh>
       <section className="px-5 pt-2">
-        <SocialCard className="social-profile-banner p-5">
-        <div className="flex items-start gap-3">
-          <div className="min-w-0 flex-1">
+        <SocialCard className="social-profile-banner overflow-hidden p-0">
+          {/* Identity */}
+          <div className="px-5 pt-5">
             <div className="flex items-center gap-3.5">
               <div className="relative shrink-0">
                 <IdentityAvatar
                   uniqueId={identity.uniqueId}
                   icon={identity.icon}
                   color={identity.color}
-                  className="h-[64px] w-[64px] text-[28px] ring-[3px] ring-background shadow-md"
+                  className="h-[68px] w-[68px] text-[30px] ring-[3px] ring-background shadow-md"
                 />
                 <span className="social-online-dot absolute bottom-0.5 right-0.5 h-3.5 w-3.5 rounded-full border-2 border-background bg-success" />
               </div>
-              <div className="min-w-0">
+              <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="text-[17px] font-semibold tracking-tight text-foreground">
+                  <span className="truncate text-[18px] font-semibold tracking-tight text-foreground">
                     {profileName}
                   </span>
                   {earningsEnabled && hub ? <LevelBadge level={hub.level} size="sm" showTitle /> : null}
-                  <BadgeCheck strokeWidth={2} className="h-4 w-4 text-forest" />
+                  <BadgeCheck strokeWidth={2} className="h-4 w-4 shrink-0 text-forest" />
                 </div>
-                <div className="mt-0.5 text-[11.5px] text-ink-muted">
+                <p className="mt-0.5 truncate text-[12px] text-ink-muted">
                   {identity.uniqueId ?? "SP-XXXXXX"}
-                  {hub ? ` · ${hub.xp.toLocaleString()} XP · ${hub.streak} day streak` : " · Joined March 2026"}
+                  {hub
+                    ? ` · ${hub.xp.toLocaleString()} XP · ${hub.streak} day streak`
+                    : " · Joined March 2026"}
+                </p>
+                <div className="mt-2.5 flex flex-wrap gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => void copyMyId()}
+                    className="inline-flex items-center gap-1 rounded-full bg-surface/80 px-2.5 py-1 text-[11px] font-semibold text-foreground ring-1 ring-hairline active:scale-[0.97]"
+                  >
+                    <Copy strokeWidth={1.75} className="h-3 w-3" />
+                    Copy ID
+                  </button>
+                  <Link
+                    to="/messages"
+                    className="inline-flex items-center gap-1 rounded-full bg-surface/80 px-2.5 py-1 text-[11px] font-semibold text-foreground ring-1 ring-hairline active:scale-[0.97]"
+                  >
+                    <MessageCircle strokeWidth={1.75} className="h-3 w-3" />
+                    Messages
+                  </Link>
                 </div>
               </div>
             </div>
-            <div className="mt-3 flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={() => void copyMyId()}
-                className="inline-flex items-center gap-1.5 rounded-full bg-surface px-3 py-1.5 text-[12px] font-semibold text-foreground ring-1 ring-hairline active:scale-[0.97]"
-                aria-label="Copy Syncpedia ID"
-              >
-                <Copy strokeWidth={1.75} className="h-3.5 w-3.5" />
-                Copy ID
-              </button>
-              <Link
-                to="/messages"
-                className="inline-flex items-center gap-1.5 rounded-full bg-surface px-3 py-1.5 text-[12px] font-semibold text-foreground ring-1 ring-hairline active:scale-[0.97]"
-              >
-                <MessageCircle strokeWidth={1.75} className="h-3.5 w-3.5" />
-                Messages
-              </Link>
-            </div>
           </div>
 
-          {/* Referrals — compact side panel */}
-          <div className="w-[148px] shrink-0 rounded-2xl border border-orange/25 bg-orange/10 px-2.5 py-2.5 sm:w-[168px]">
-            <div className="flex items-center gap-1.5">
-              <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-orange/20 text-orange">
-                <Gift strokeWidth={2} className="h-3.5 w-3.5" />
-              </span>
-              <div className="min-w-0">
-                <p className="text-[12px] font-semibold leading-tight text-foreground">Referrals</p>
-                <p className="text-[10px] font-medium text-orange">+{REFERRAL_BONUS_COINS} each</p>
+          {/* Referrals — full-width strip, no hollow middle */}
+          <div className="mx-4 mt-4 rounded-2xl bg-gradient-to-br from-orange/15 via-orange/8 to-transparent p-px ring-1 ring-orange/20">
+            <div className="rounded-[0.95rem] bg-background/55 px-3.5 py-3 backdrop-blur-sm">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-orange/15 text-orange">
+                    <Gift strokeWidth={2} className="h-4 w-4" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-[13px] font-semibold leading-tight text-foreground">
+                      Invite friends
+                    </p>
+                    <p className="mt-0.5 text-[11px] leading-snug text-ink-muted">
+                      Both get{" "}
+                      <span className="font-semibold text-orange">+{REFERRAL_BONUS_COINS} coins</span>
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => void shareMyProfile()}
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-orange px-3 py-2 text-[12px] font-semibold text-white shadow-[0_6px_16px_-8px_rgba(255,106,19,0.7)] active:scale-[0.97]"
+                >
+                  <Share2 strokeWidth={2} className="h-3.5 w-3.5" />
+                  Share
+                </button>
               </div>
-            </div>
-            <p className="mt-1.5 text-[10px] leading-snug text-ink-muted">
-              Friend joins with your ID — both earn coins.
-            </p>
-            {shareHint ? (
-              <p className="mt-1 text-[10px] font-medium leading-snug text-forest">{shareHint}</p>
-            ) : null}
-            <div className="mt-2 flex flex-col gap-1.5">
-              <button
-                type="button"
-                onClick={() => void shareMyProfile()}
-                className="inline-flex w-full items-center justify-center gap-1 rounded-full bg-orange px-2 py-1.5 text-[11px] font-semibold text-white active:scale-[0.97]"
-              >
-                <Share2 strokeWidth={2} className="h-3 w-3" />
-                Share invite
-              </button>
-              <button
-                type="button"
-                onClick={() => void copyInviteLink()}
-                className="inline-flex w-full items-center justify-center gap-1 rounded-full bg-background/80 px-2 py-1.5 text-[11px] font-semibold text-foreground ring-1 ring-hairline active:scale-[0.97]"
-              >
-                <Copy strokeWidth={1.75} className="h-3 w-3" />
-                Copy link
-              </button>
+
+              <div className="mt-2.5 flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => void copyInviteLink()}
+                  className="flex min-w-0 flex-1 items-center gap-2 rounded-xl bg-surface/70 px-3 py-2 text-left ring-1 ring-hairline/80 active:scale-[0.99]"
+                  aria-label="Copy invite link"
+                >
+                  <span className="truncate font-mono text-[12px] font-medium tracking-wide text-foreground">
+                    {identity.uniqueId ?? "SP-XXXXXX"}
+                  </span>
+                  <span className="ml-auto inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold text-ink-muted">
+                    <Copy strokeWidth={1.75} className="h-3 w-3" />
+                    Link
+                  </span>
+                </button>
+              </div>
+
+              {shareHint ? (
+                <p className="mt-2 text-center text-[11px] font-medium text-forest">{shareHint}</p>
+              ) : null}
             </div>
           </div>
-        </div>
 
-        <div className="mt-4 flex items-center justify-around rounded-2xl bg-surface/60 px-2 py-3 text-[13px]">
-          <Stat n={String(mapped.length)} l="Posts" />
-          <Stat n={String(mapped.reduce((s, p) => s + p.votes, 0))} l="Merit" />
-          <Stat n={String(mapped.reduce((s, p) => s + p.comments, 0))} l="Replies" />
-        </div>
+          {/* Stats */}
+          <div className="mt-4 flex items-center justify-around border-t border-hairline/70 px-2 py-3.5 text-[13px]">
+            <Stat n={String(mapped.length)} l="Posts" />
+            <span className="h-4 w-px bg-hairline/80" aria-hidden />
+            <Stat n={String(mapped.reduce((s, p) => s + p.votes, 0))} l="Merit" />
+            <span className="h-4 w-px bg-hairline/80" aria-hidden />
+            <Stat n={String(mapped.reduce((s, p) => s + p.comments, 0))} l="Replies" />
+          </div>
         </SocialCard>
 
         <div className="mt-4">
