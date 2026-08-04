@@ -19,7 +19,12 @@ import { CommunityIcon } from "@/components/community-icon";
 import { displayCommunityForSlug } from "@/lib/community-display";
 import { questionToPost, timeAgo } from "@/lib/post-display";
 import { getMyVotes, getQuestionById, votePost } from "@/lib/questions.functions";
-import { createPostComment, deletePostComment, listPostComments } from "@/lib/comments.functions";
+import {
+  createPostComment,
+  deletePostComment,
+  listPostComments,
+  markPostRepliesRead,
+} from "@/lib/comments.functions";
 import { listCommunities } from "@/lib/communities.functions";
 import { UserAvatar, useResolvedUniqueId } from "@/lib/identity";
 import { DEVICE_KEY, getOrCreateDeviceKey } from "@/lib/session";
@@ -52,6 +57,7 @@ function PostPage() {
   const fetchCommunities = useServerFn(listCommunities);
   const submitComment = useServerFn(createPostComment);
   const removeComment = useServerFn(deletePostComment);
+  const markRepliesRead = useServerFn(markPostRepliesRead);
   const vote = useServerFn(votePost);
   const fetchMyVotes = useServerFn(getMyVotes);
   const { saved, toggle: toggleSaved } = useSaved(id);
@@ -83,6 +89,19 @@ function PostPage() {
     if (post && votes === null) setVotes(Number(post.votes) || 0);
     if (post && dislikes === null) setDislikes(Number(post.dislikes ?? 0));
   }, [post, votes, dislikes]);
+
+  // Clear bell badge for replies when the post author opens their post
+  useEffect(() => {
+    if (!post || !myUid || post.unique_id !== myUid || !id) return;
+    const deviceKey = getOrCreateDeviceKey();
+    if (!deviceKey) return;
+    void markRepliesRead({ data: { deviceKey, postId: id, meId: myUid } })
+      .then(() => {
+        void qc.invalidateQueries({ queryKey: ["inbox-badge"] });
+        void qc.invalidateQueries({ queryKey: ["unread-post-replies"] });
+      })
+      .catch(() => {});
+  }, [post, myUid, id, markRepliesRead, qc]);
 
   // Authoritative vote from DB (not localStorage alone) — fixes score jumps.
   useEffect(() => {

@@ -16,6 +16,54 @@ export async function ensureSignupBonus(s: Sql, uid: string) {
   `;
 }
 
+/**
+ * When B joins with A's Syncpedia ID as referral:
+ * - A gets +50 (once per invitee)
+ * - B gets +50 (once ever, on top of signup bonus)
+ */
+export async function applyReferralBonus(
+  s: Sql,
+  newUniqueId: string,
+  referredByRaw: string | undefined | null,
+): Promise<{ applied: boolean; referrer?: string }> {
+  const invitee = normCoinUid(newUniqueId);
+  const referrer = normCoinUid(String(referredByRaw || ""));
+  if (!invitee || !referrer || invitee === referrer) return { applied: false };
+  const { isValidUniqueId } = await import("./profile-ids");
+  if (!isValidUniqueId(referrer)) return { applied: false };
+
+  const found = (await s`
+    SELECT unique_id FROM profiles
+    WHERE upper(trim(unique_id)) = ${referrer}
+    LIMIT 1
+  `) as { unique_id: string }[];
+  const refUid = normCoinUid(found[0]?.unique_id || "");
+  if (!refUid || refUid === invitee) return { applied: false };
+
+  try {
+    await s`ALTER TABLE profiles ADD COLUMN IF NOT EXISTS referred_by text DEFAULT ''`;
+  } catch {
+    /* ignore */
+  }
+
+  await s`
+    UPDATE profiles
+    SET referred_by = ${refUid}
+    WHERE unique_id = ${invitee}
+      AND (referred_by IS NULL OR referred_by = '')
+  `;
+
+  const { REFERRAL_BONUS_COINS } = await import("./coin-rewards");
+  const { creditOnceCoin } = await import("./engagement.server");
+  const amount = Math.max(0, Math.floor(REFERRAL_BONUS_COINS));
+  if (amount <= 0) return { applied: false, referrer: refUid };
+
+  // Referrer: once per invitee. Invitee: once ever.
+  await creditOnceCoin(s, refUid, `referral:invitee:${invitee}`, amount);
+  await creditOnceCoin(s, invitee, "referral:joined", amount);
+  return { applied: true, referrer: refUid };
+}
+
 export async function getCoinBalanceForUser(s: Sql, uid: string): Promise<number> {
   const id = normCoinUid(uid);
   if (!id) return 0;

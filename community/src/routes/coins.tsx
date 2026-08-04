@@ -19,6 +19,7 @@ export const Route = createFileRoute("/coins")({
 
 const ACTION_LABELS: Record<string, string> = {
   signup: "Welcome bonus",
+  "referral:joined": "Referral bonus",
   gigCompleted: "Gig completed",
   quizCompleted: "Quiz completed",
   quizPerfectBonus: "Perfect score bonus",
@@ -32,6 +33,8 @@ const ACTION_LABELS: Record<string, string> = {
 
 function labelForAction(key: string): string {
   if (ACTION_LABELS[key]) return ACTION_LABELS[key];
+  if (key.startsWith("referral:invitee:")) return "Friend joined via invite";
+  if (key.startsWith("referral:")) return "Referral bonus";
   if (key.startsWith("daily:")) return "Daily check-in";
   if (key.startsWith("mission:quiz:")) return "Quiz mission";
   if (key.startsWith("mission:ask:")) return "Ask mission";
@@ -41,6 +44,7 @@ function labelForAction(key: string): string {
   if (key.endsWith(":top3")) return "Quiz top-3 bonus";
   if (key.endsWith(":perfect")) return "Perfect score bonus";
   if (key.startsWith("quiz:")) return "Quiz completed";
+  return key;
 }
 
 function timeAgoShort(iso: string) {

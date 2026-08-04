@@ -27,6 +27,9 @@ export const DEFAULT_COIN_REWARDS: CoinRewards = {
 // One-time signup bonus credited automatically when a profile is created.
 export const SIGNUP_BONUS_COINS = 50;
 
+/** Both referrer and new member get this when signup uses a valid referral. */
+export const REFERRAL_BONUS_COINS = 50;
+
 const KEY = "syncpedia.coin-rewards.v1";
 
 export function getCoinRewards(): CoinRewards {

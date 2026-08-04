@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Settings, BadgeCheck, FileText, Pencil, Check, X, Bookmark, Users, Share2, Copy, MessageCircle } from "lucide-react";
+import { Settings, BadgeCheck, FileText, Pencil, Check, X, Bookmark, Users, Share2, Copy, MessageCircle, Gift } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -24,7 +24,9 @@ import { useSavedIds } from "@/lib/saved";
 import { fetchQuestionsFeed } from "@/lib/questions-feed-client";
 import { questionToPost } from "@/lib/post-display";
 import { pageHead } from "@/lib/seo";
-import { profileSharePath, shareUrl } from "@/lib/share";
+import { shareUrl } from "@/lib/share";
+import { inviteSharePath } from "@/lib/referral";
+import { REFERRAL_BONUS_COINS } from "@/lib/coin-rewards";
 
 export const Route = createFileRoute("/profile")({
   head: () =>
@@ -115,25 +117,25 @@ function ProfilePage() {
       window.setTimeout(() => setShareHint(null), 2500);
       return;
     }
-    const url = profileSharePath(id);
+    const url = inviteSharePath(id);
     const result = await shareUrl({
-      title: `${profileName} on Syncpedia`,
-      text: `Follow me on Syncpedia — my ID is ${id}`,
+      title: `Join me on Syncpedia`,
+      text: `Join Syncpedia with my invite ${id} — we both get +${REFERRAL_BONUS_COINS} coins!`,
       url,
     });
     if (result === "shared") {
-      setShareHint("Shared — they can open the link and tap Follow");
+      setShareHint(`Invite shared — you both get +${REFERRAL_BONUS_COINS} coins when they join`);
     } else if (result === "copied") {
-      setShareHint("Link copied — send it so they can Follow you");
+      setShareHint("Invite link copied — send it to friends");
     } else {
       try {
         await navigator.clipboard.writeText(`${id}\n${url}`);
-        setShareHint("ID & link copied");
+        setShareHint("Invite link copied");
       } catch {
-        setShareHint(`Your ID: ${id}`);
+        setShareHint(`Your invite ID: ${id}`);
       }
     }
-    window.setTimeout(() => setShareHint(null), 2800);
+    window.setTimeout(() => setShareHint(null), 3200);
   }
 
   async function copyMyId() {
@@ -145,9 +147,26 @@ function ProfilePage() {
     }
     try {
       await navigator.clipboard.writeText(id);
-      setShareHint("ID copied — send it to friends");
+      setShareHint("ID copied — friends enter it on signup");
     } catch {
       setShareHint(id);
+    }
+    window.setTimeout(() => setShareHint(null), 2500);
+  }
+
+  async function copyInviteLink() {
+    const id = identity.uniqueId?.trim();
+    if (!id) {
+      setShareHint("Set up your Syncpedia ID in Settings first");
+      window.setTimeout(() => setShareHint(null), 2500);
+      return;
+    }
+    const url = inviteSharePath(id);
+    try {
+      await navigator.clipboard.writeText(url);
+      setShareHint("Invite link copied");
+    } catch {
+      setShareHint(url);
     }
     window.setTimeout(() => setShareHint(null), 2500);
   }
@@ -254,8 +273,8 @@ function ProfilePage() {
             onClick={() => void shareMyProfile()}
             className="inline-flex items-center gap-1.5 rounded-full bg-orange px-3 py-1.5 text-[12px] font-semibold text-white shadow-[0_4px_14px_-6px_rgba(255,106,19,0.5)] active:scale-[0.97]"
           >
-            <Share2 strokeWidth={2} className="h-3.5 w-3.5" />
-            Share
+            <Gift strokeWidth={2} className="h-3.5 w-3.5" />
+            Invite · +{REFERRAL_BONUS_COINS}
           </button>
           <button
             type="button"
@@ -274,13 +293,48 @@ function ProfilePage() {
             Messages
           </Link>
         </div>
-        {shareHint ? (
-          <p className="mt-2 text-[11px] font-medium text-forest">{shareHint}</p>
-        ) : (
-          <p className="mt-2 text-[11px] text-ink-muted">
-            Friends open your link → tap Follow · requests & chat in Messages
-          </p>
-        )}
+
+        {/* Referrals — invite friends; both get +50 coins */}
+        <div className="mt-3.5 rounded-2xl border border-orange/25 bg-orange/10 px-3.5 py-3">
+          <div className="flex items-start gap-3">
+            <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-full bg-orange/20 text-orange">
+              <Gift strokeWidth={2} className="h-4 w-4" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="text-[13px] font-semibold text-foreground">Referrals</p>
+              <p className="mt-0.5 text-[11.5px] leading-snug text-ink-muted">
+                Share your invite — when a friend joins with your ID, you both get +{REFERRAL_BONUS_COINS} coins.
+              </p>
+              {identity.uniqueId ? (
+                <p className="mt-1.5 truncate font-mono text-[11px] font-medium text-orange">
+                  {identity.uniqueId}
+                </p>
+              ) : null}
+              {shareHint ? (
+                <p className="mt-1.5 text-[11px] font-medium text-forest">{shareHint}</p>
+              ) : null}
+              <div className="mt-2.5 flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => void shareMyProfile()}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-orange px-3 py-1.5 text-[12px] font-semibold text-white active:scale-[0.97]"
+                >
+                  <Share2 strokeWidth={2} className="h-3.5 w-3.5" />
+                  Share invite
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void copyInviteLink()}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-background/80 px-3 py-1.5 text-[12px] font-semibold text-foreground ring-1 ring-hairline active:scale-[0.97]"
+                >
+                  <Copy strokeWidth={1.75} className="h-3.5 w-3.5" />
+                  Copy link
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <div className="mt-5 flex items-center justify-around rounded-2xl bg-surface/60 px-2 py-3 text-[13px]">
           <Stat n={String(mapped.length)} l="Posts" />
           <Stat n={String(mapped.reduce((s, p) => s + p.votes, 0))} l="Merit" />

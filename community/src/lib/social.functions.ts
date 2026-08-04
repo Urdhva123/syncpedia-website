@@ -234,10 +234,33 @@ export const getInboxBadge = createServerFn({ method: "POST" })
     `) as { n: number }[];
     const unreadMessages = unreadRows[0]?.n ?? 0;
     const pendingRequests = reqRows[0]?.n ?? 0;
+
+    await s`
+      CREATE TABLE IF NOT EXISTS post_reply_reads (
+        user_id text NOT NULL,
+        post_id text NOT NULL,
+        last_read_at timestamptz NOT NULL DEFAULT now(),
+        PRIMARY KEY (user_id, post_id)
+      )
+    `;
+    const replyRows = (await s`
+      SELECT COUNT(*)::int AS n
+      FROM post_comments c
+      JOIN questions q ON q.id = c.post_id
+      LEFT JOIN post_reply_reads r
+        ON r.user_id = ${me} AND r.post_id = c.post_id
+      WHERE q.unique_id = ${me}
+        AND c.unique_id <> ${me}
+        AND COALESCE(c.is_virtual, false) = false
+        AND c.created_at > COALESCE(r.last_read_at, now() - interval '7 days')
+    `) as { n: number }[];
+    const unreadReplies = replyRows[0]?.n ?? 0;
+
     return {
       unreadMessages,
       pendingRequests,
-      total: unreadMessages + pendingRequests,
+      unreadReplies,
+      total: unreadMessages + pendingRequests + unreadReplies,
     };
   });
 

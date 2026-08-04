@@ -34,6 +34,14 @@ import {
 import { getEngagementHub } from "@/lib/engagement.functions";
 import { prefetchEngagementHub } from "@/lib/engagement-sync";
 import { prefetchQuestionsFeed } from "@/lib/questions-feed-client";
+import {
+  captureReferralFromUrl,
+  clearStoredReferral,
+  normalizeReferralId,
+  readStoredReferral,
+  writeStoredReferral,
+} from "@/lib/referral";
+import { REFERRAL_BONUS_COINS } from "@/lib/coin-rewards";
 
 const INTERESTS: Interest[] = [
   { id: "tech", label: "Technology", emoji: "💻", gradient: "from-sky-400 to-indigo-500" },
@@ -82,6 +90,7 @@ export function OnboardingGate() {
     company: "",
     branch: "B.Tech",
     department: "",
+    referredBy: "",
   });
 
   const fetchProfile = useServerFn(getProfileByDevice);
@@ -98,6 +107,15 @@ export function OnboardingGate() {
   const { setUniqueId, applyAvatar } = useIdentity();
   const fetchProfileRef = useRef(fetchProfile);
   fetchProfileRef.current = fetchProfile;
+
+  // Capture ?ref=SP-XXXX from invite links so both get +50 on signup
+  useEffect(() => {
+    const fromUrl = captureReferralFromUrl();
+    const stored = fromUrl || readStoredReferral();
+    if (stored) {
+      setForm((f) => (f.referredBy ? f : { ...f, referredBy: stored }));
+    }
+  }, []);
   const resumeProfileRef = useRef(resumeProfile);
   resumeProfileRef.current = resumeProfile;
 
@@ -419,6 +437,12 @@ export function OnboardingGate() {
       } else if (form.gmail.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.gmail)) {
         return setError("Please enter a valid email or leave it blank");
       }
+      if (form.referredBy.trim() && !normalizeReferralId(form.referredBy)) {
+        return setError("Referral must be a Syncpedia ID like SP-XXXXXX");
+      }
+      if (form.referredBy.trim()) {
+        writeStoredReferral(form.referredBy);
+      }
       setStep(2);
     }
   }
@@ -434,6 +458,8 @@ export function OnboardingGate() {
     setSubmitting(true);
     try {
       const key = getOrCreateDeviceKey();
+      const referredBy =
+        normalizeReferralId(form.referredBy) || readStoredReferral() || undefined;
       const payload =
         form.role === "professional"
           ? {
@@ -445,6 +471,7 @@ export function OnboardingGate() {
               googleSub: googleSub ?? undefined,
               role: "professional" as const,
               company: form.company,
+              referredBy,
             }
           : {
               deviceKey: key,
@@ -458,6 +485,7 @@ export function OnboardingGate() {
               college: form.college,
               branch: form.branch,
               department: form.department,
+              referredBy,
             };
       const result = await submitProfile({ data: payload });
       if (result.status === "existing") {
@@ -481,6 +509,7 @@ export function OnboardingGate() {
         } catch {
           /* ignore */
         }
+        clearStoredReferral();
         saveProfile(result.profile);
         return;
       }
@@ -490,6 +519,7 @@ export function OnboardingGate() {
         } catch {
           /* ignore */
         }
+        clearStoredReferral();
         saveProfile(result);
         return;
       }
@@ -721,6 +751,19 @@ export function OnboardingGate() {
             ) : (
               <p className="text-[12px] text-emerald-200/90">✓ WhatsApp verified · {form.mobile}</p>
             )}
+            <Field label={`Referral ID (optional · +${REFERRAL_BONUS_COINS} coins each)`}>
+              <input
+                value={form.referredBy}
+                onChange={(e) => update("referredBy", e.target.value.toUpperCase())}
+                placeholder="SP-XXXXXX"
+                autoCapitalize="characters"
+                className="onboard-input"
+                maxLength={16}
+              />
+            </Field>
+            <p className="text-[11px] text-white/45">
+              Got an invite? Enter their Syncpedia ID — you both earn +{REFERRAL_BONUS_COINS} coins.
+            </p>
           </div>
         ) : (
           <div className="mt-6 space-y-3">

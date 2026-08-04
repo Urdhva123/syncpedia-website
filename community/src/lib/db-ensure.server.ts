@@ -124,6 +124,16 @@ export function ensureSchema() {
     await s`ALTER TABLE dm_messages ADD COLUMN IF NOT EXISTS reply_to_id text`;
     await s`ALTER TABLE dm_messages ADD COLUMN IF NOT EXISTS deleted_at timestamptz`;
 
+    // Track which post replies a user has already seen (bell badge)
+    await s`
+      CREATE TABLE IF NOT EXISTS post_reply_reads (
+        user_id text NOT NULL,
+        post_id text NOT NULL,
+        last_read_at timestamptz NOT NULL DEFAULT now(),
+        PRIMARY KEY (user_id, post_id)
+      )
+    `;
+
     // -------- Push subscriptions --------
     await s`
       CREATE TABLE IF NOT EXISTS push_subscriptions (
@@ -305,6 +315,9 @@ export function ensureSchema() {
     } catch {}
     try {
       await s`ALTER TABLE profiles ADD COLUMN IF NOT EXISTS phone_verified_at timestamptz`;
+    } catch {}
+    try {
+      await s`ALTER TABLE profiles ADD COLUMN IF NOT EXISTS referred_by text DEFAULT ''`;
     } catch {}
     try {
       await s`CREATE UNIQUE INDEX IF NOT EXISTS profiles_google_sub_uniq ON profiles (google_sub) WHERE google_sub IS NOT NULL AND google_sub <> ''`;

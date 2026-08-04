@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { ChevronLeft, MessageCircle, UserPlus, Sparkles, Bell } from "lucide-react";
+import { ChevronLeft, MessageCircle, UserPlus, Sparkles, Bell, MessageSquareText } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useIdentity } from "@/lib/identity";
 import { useDeviceKey } from "@/lib/use-device-key";
@@ -10,6 +10,7 @@ import {
   listIncomingRequests,
   respondFollowRequest,
 } from "@/lib/social.functions";
+import { listUnreadPostReplies } from "@/lib/comments.functions";
 import { MobileShell, MobileHeader } from "@/components/mobile-shell";
 import {
   SocialCard,
@@ -56,6 +57,7 @@ function MessagesRoute() {
   const fThreads = useServerFn(listThreads);
   const fRequests = useServerFn(listIncomingRequests);
   const fRespond = useServerFn(respondFollowRequest);
+  const fUnreadReplies = useServerFn(listUnreadPostReplies);
   const [actionError, setActionError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [openChat, setOpenChat] = useState<{ threadId: string; otherId: string } | null>(null);
@@ -101,6 +103,13 @@ function MessagesRoute() {
     queryFn: () => fRequests({ data: { deviceKey, meId: me } }),
     enabled: hydrated && !!me && !!deviceKey,
     refetchInterval: 30_000,
+  });
+
+  const unreadReplies = useQuery({
+    queryKey: ["unread-post-replies", me, deviceKey],
+    queryFn: () => fUnreadReplies({ data: { deviceKey, meId: me } }),
+    enabled: hydrated && !!me && !!deviceKey,
+    refetchInterval: 20_000,
   });
 
   const respondMut = useMutation({
@@ -199,6 +208,53 @@ function MessagesRoute() {
           <p className="mt-3 rounded-xl bg-destructive/10 px-3 py-2 text-center text-[12px] text-destructive">
             {actionError}
           </p>
+        ) : null}
+
+        {unreadReplies.data && unreadReplies.data.length > 0 ? (
+          <section className="mt-6">
+            <SocialSectionLabel>
+              <span className="inline-flex items-center gap-1.5">
+                <MessageSquareText className="h-3.5 w-3.5 text-orange" strokeWidth={2} />
+                Replies on your posts
+              </span>
+            </SocialSectionLabel>
+            <SocialCard className="mt-3 divide-y divide-hairline/80 overflow-hidden p-0">
+              <ul>
+                {unreadReplies.data.map((r) => (
+                  <li key={r.postId}>
+                    <Link
+                      to="/p/$id"
+                      params={{ id: r.postId }}
+                      className="social-inbox-row flex w-full items-center gap-3 px-4 py-3.5 text-left active:scale-[0.99]"
+                    >
+                      <div className="relative shrink-0">
+                        <span className="grid h-11 w-11 place-items-center rounded-full bg-orange/15 text-orange ring-2 ring-background">
+                          <MessageSquareText className="h-5 w-5" strokeWidth={1.75} />
+                        </span>
+                        <span className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-destructive px-1 text-[9px] font-bold text-white">
+                          {r.unreadCount > 9 ? "9+" : r.unreadCount}
+                        </span>
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-2">
+                          <span className="truncate text-[14px] font-semibold text-foreground">
+                            {r.fromId || "Someone"}
+                          </span>
+                          <span className="h-2 w-2 shrink-0 rounded-full bg-orange" />
+                        </div>
+                        <p className="mt-0.5 truncate text-[12.5px] text-ink-muted">
+                          {r.preview || r.title || "New reply"}
+                        </p>
+                      </div>
+                      <span className="shrink-0 text-[11px] font-medium text-ink-muted">
+                        {formatThreadTime(r.createdAt)}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </SocialCard>
+          </section>
         ) : null}
 
         {requests.data && requests.data.length > 0 ? (

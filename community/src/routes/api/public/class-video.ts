@@ -5,14 +5,31 @@ const ALLOWED_HOSTS = new Set([
   "syncpedia.in",
   "app.syncpedia.in",
   "hostinger.com",
+  // Public sample / demo MP4 hosts
+  "commondatastorage.googleapis.com",
+  "storage.googleapis.com",
+  "w3schools.com",
+  "www.w3schools.com",
 ]);
+
+const ALLOWED_SUFFIXES = [
+  ".syncpedia.in",
+  ".lmsclasses.com",
+  ".hostinger.com",
+  ".w3schools.com",
+  ".archive.org",
+];
 
 function isAllowedVideoUrl(raw: string): URL | null {
   try {
     const u = new URL(raw);
     if (u.protocol !== "https:") return null;
-    const host = u.hostname.replace(/^www\./, "");
-    if (!ALLOWED_HOSTS.has(host)) return null;
+    const host = u.hostname.replace(/^www\./, "").toLowerCase();
+    const hostOk =
+      ALLOWED_HOSTS.has(host) ||
+      ALLOWED_HOSTS.has(`www.${host}`) ||
+      ALLOWED_SUFFIXES.some((s) => host === s.slice(1) || host.endsWith(s));
+    if (!hostOk) return null;
     if (!/\.(mp4|webm|ogg)(\?|#|$)/i.test(u.pathname + u.search)) return null;
     return u;
   } catch {
@@ -35,7 +52,10 @@ export const Route = createFileRoute("/api/public/class-video")({
           redirect: "follow",
           headers: {
             ...(range ? { Range: range } : {}),
-            "User-Agent": "Syncpedia-Classroom/1.0",
+            // Prefer a normal browser UA — some CDNs block custom bots
+            "User-Agent":
+              "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+            Accept: "video/mp4,video/*,*/*;q=0.8",
           },
         });
 

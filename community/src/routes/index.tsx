@@ -31,6 +31,7 @@ import { pageHead } from "@/lib/seo";
 import { isEventUpcoming, sortEventsByStartsAt } from "@/lib/event-time";
 import { listFollowing, getInboxBadge } from "@/lib/social.functions";
 import { getOrCreateDeviceKey } from "@/lib/session";
+import { captureReferralFromUrl } from "@/lib/referral";
 import { loadBlocked } from "@/lib/blocked";
 import { ensureHttpsUrl } from "@/lib/url";
 import { useT } from "@/lib/i18n/provider";
@@ -102,6 +103,11 @@ function Home() {
     staleTime: 8_000,
   });
   const inboxBadge = inboxBadgeQ.data?.total ?? 0;
+
+  useEffect(() => {
+    if (!hydrated) return;
+    captureReferralFromUrl();
+  }, [hydrated]);
   const questionsQ = useQuery({
     queryKey: ["feed", "new"],
     queryFn: fetchQuestionsFeed,
@@ -279,8 +285,8 @@ function Home() {
               to="/messages"
               aria-label={
                 inboxBadge > 0
-                  ? `Messages, ${inboxBadge} new`
-                  : "Messages"
+                  ? `Notifications, ${inboxBadge} new`
+                  : "Notifications"
               }
               className="gaming-chrome-btn relative grid h-9 w-9 place-items-center rounded-full transition-transform"
             >

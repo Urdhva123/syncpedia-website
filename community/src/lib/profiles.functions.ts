@@ -245,6 +245,8 @@ export const createProfile = createServerFn({ method: "POST" })
     company?: string;
     branch?: string;
     department?: string;
+    /** Syncpedia ID of the person who invited them (optional). */
+    referredBy?: string;
   }) => {
     if (!d.deviceKey || !isValidDeviceKey(d.deviceKey)) throw new Error("Device key required");
     if (!d.name?.trim()) throw new Error("Name required");
@@ -263,7 +265,11 @@ export const createProfile = createServerFn({ method: "POST" })
     } else {
       if (!d.company?.trim()) throw new Error("Company required");
     }
-    return d;
+    const referredBy = d.referredBy?.trim().toUpperCase() || undefined;
+    if (referredBy && !isValidUniqueId(referredBy)) {
+      throw new Error("Invalid referral ID. Use a Syncpedia ID like SP-XXXXXX.");
+    }
+    return { ...d, referredBy };
   })
   .handler(async ({ data }): Promise<CreateProfileResult | DbProfile> => {
     rateLimitAuth("signup");
@@ -351,6 +357,17 @@ export const createProfile = createServerFn({ method: "POST" })
 
     // One-time signup bonus: 50 coins per account (enforced by coin_ledger PK).
     await ensureSignupBonus(s, uniqueId);
+
+    // Referral: both members get +50 when a valid Syncpedia ID was provided.
+    if (data.referredBy) {
+      try {
+        await s`ALTER TABLE profiles ADD COLUMN IF NOT EXISTS referred_by text DEFAULT ''`;
+      } catch {
+        /* ignore */
+      }
+      const { applyReferralBonus } = await import("./coins.server");
+      await applyReferralBonus(s, uniqueId, data.referredBy);
+    }
 
     const rows = (await s`
       SELECT id, device_key, name, mobile, gmail, year, college, role, unique_id, company, experience, branch, department,
