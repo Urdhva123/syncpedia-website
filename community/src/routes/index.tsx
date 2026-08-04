@@ -29,10 +29,12 @@ import { setHomeTab, type HomeTab } from "@/lib/home-tab";
 import { useHydrated } from "@/lib/use-hydrated";
 import { pageHead } from "@/lib/seo";
 import { isEventUpcoming, sortEventsByStartsAt } from "@/lib/event-time";
-import { listFollowing } from "@/lib/social.functions";
+import { listFollowing, getInboxBadge } from "@/lib/social.functions";
 import { getOrCreateDeviceKey } from "@/lib/session";
 import { loadBlocked } from "@/lib/blocked";
 import { ensureHttpsUrl } from "@/lib/url";
+import { useT } from "@/lib/i18n/provider";
+import type { MessageKey } from "@/lib/i18n/messages";
 
 export const Route = createFileRoute("/")({
   head: () =>
@@ -45,12 +47,12 @@ export const Route = createFileRoute("/")({
   component: Home,
 });
 
-const sorts = [
-  { id: "questions", label: "Questions", icon: MessageCircleQuestion },
-  { id: "hot", label: "Hot", icon: Flame },
-  { id: "events", label: "Events", icon: Calendar },
-  { id: "following", label: "Following", icon: null as never },
-  { id: "saved", label: "Saved", icon: Bookmark },
+const sortDefs = [
+  { id: "questions", labelKey: "home.questions" as const, icon: MessageCircleQuestion },
+  { id: "hot", labelKey: "home.hot" as const, icon: Flame },
+  { id: "events", labelKey: "home.events" as const, icon: Calendar },
+  { id: "following", labelKey: "home.following" as const, icon: null as never },
+  { id: "saved", labelKey: "home.saved" as const, icon: Bookmark },
 ] as const;
 
 
@@ -62,6 +64,7 @@ function formatHomeDate(): string {
 }
 
 function Home() {
+  const t = useT();
   const qc = useQueryClient();
   const identity = useIdentity();
   const coins = useCoinDisplay();
@@ -71,6 +74,11 @@ function Home() {
     setSortState(v);
     setHomeTab(v);
   };
+  const sorts = sortDefs.map((s) => ({
+    id: s.id,
+    label: t(s.labelKey as MessageKey),
+    icon: s.icon,
+  }));
   const { density } = useDensity();
   const compact = density === "compact";
   const fHot = useServerFn(listHot);
@@ -78,7 +86,22 @@ function Home() {
   const fCommunities = useServerFn(listCommunities);
   const syncVirtual = useServerFn(syncVirtualCommunityFeed);
   const fFollowing = useServerFn(listFollowing);
+  const fInboxBadge = useServerFn(getInboxBadge);
   const hydrated = useHydrated();
+  const inboxBadgeQ = useQuery({
+    queryKey: ["inbox-badge", identity.uniqueId],
+    queryFn: () =>
+      fInboxBadge({
+        data: {
+          deviceKey: getOrCreateDeviceKey(),
+          meId: identity.uniqueId || undefined,
+        },
+      }),
+    enabled: hydrated && !!identity.uniqueId,
+    refetchInterval: 12_000,
+    staleTime: 8_000,
+  });
+  const inboxBadge = inboxBadgeQ.data?.total ?? 0;
   const questionsQ = useQuery({
     queryKey: ["feed", "new"],
     queryFn: fetchQuestionsFeed,
@@ -254,10 +277,19 @@ function Home() {
             ) : null}
             <Link
               to="/messages"
-              aria-label="Messages"
+              aria-label={
+                inboxBadge > 0
+                  ? `Messages, ${inboxBadge} new`
+                  : "Messages"
+              }
               className="gaming-chrome-btn relative grid h-9 w-9 place-items-center rounded-full transition-transform"
             >
               <Bell strokeWidth={1.75} className="h-[18px] w-[18px]" />
+              {inboxBadge > 0 ? (
+                <span className="absolute -right-0.5 -top-0.5 grid h-[16px] min-w-[16px] place-items-center rounded-full bg-destructive px-1 text-[9px] font-bold leading-none text-white shadow-sm ring-2 ring-background">
+                  {inboxBadge > 9 ? "9+" : inboxBadge}
+                </span>
+              ) : null}
             </Link>
           </div>
         </div>
@@ -299,7 +331,7 @@ function Home() {
           role="tablist"
           aria-label="Feed filters"
         >
-          <div className="flex items-center gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto">
             {sorts.map(({ id, label, icon: Icon }) => {
               const active = sort === id;
               const base =
@@ -339,7 +371,7 @@ function Home() {
         </div>
         <div
           className={
-            "mt-3 flex overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden " +
+            "no-scrollbar mt-3 flex overflow-x-auto pb-1 " +
             (compact ? "gap-2 px-4" : "gap-2.5 px-5")
           }
         >
@@ -373,7 +405,7 @@ function Home() {
               {compact ? null : (
                 <span className="flex items-center gap-1 text-[10px] text-ink-muted">
                   <span className="h-1.5 w-1.5 rounded-full bg-success" />
-                  {c.online.toLocaleString("en-IN")}
+                  {String(c.online)}
                 </span>
               )}
             </Link>

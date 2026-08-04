@@ -49,6 +49,7 @@ export async function ensureVirtualCommunitySchema(s: Sql) {
   `;
   await s`CREATE INDEX IF NOT EXISTS questions_created_idx ON questions(created_at DESC)`;
   await s`CREATE INDEX IF NOT EXISTS questions_community_idx ON questions(community_slug, created_at DESC)`;
+  await s`ALTER TABLE questions ADD COLUMN IF NOT EXISTS dislikes integer DEFAULT 0`;
 
   await s`
     CREATE TABLE IF NOT EXISTS post_comments (

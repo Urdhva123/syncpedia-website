@@ -117,6 +117,12 @@ export function ensureSchema() {
       )
     `;
     await s`CREATE INDEX IF NOT EXISTS dm_messages_thread_idx ON dm_messages(thread_id, created_at)`;
+    await s`ALTER TABLE dm_threads ADD COLUMN IF NOT EXISTS user_a_last_read timestamptz`;
+    await s`ALTER TABLE dm_threads ADD COLUMN IF NOT EXISTS user_b_last_read timestamptz`;
+    await s`ALTER TABLE dm_threads ADD COLUMN IF NOT EXISTS user_a_typing_until timestamptz`;
+    await s`ALTER TABLE dm_threads ADD COLUMN IF NOT EXISTS user_b_typing_until timestamptz`;
+    await s`ALTER TABLE dm_messages ADD COLUMN IF NOT EXISTS reply_to_id text`;
+    await s`ALTER TABLE dm_messages ADD COLUMN IF NOT EXISTS deleted_at timestamptz`;
 
     // -------- Push subscriptions --------
     await s`
@@ -303,6 +309,9 @@ export function ensureSchema() {
     try {
       await s`CREATE UNIQUE INDEX IF NOT EXISTS profiles_google_sub_uniq ON profiles (google_sub) WHERE google_sub IS NOT NULL AND google_sub <> ''`;
     } catch {}
+
+    // -------- Question like / dislike counters --------
+    await s`ALTER TABLE questions ADD COLUMN IF NOT EXISTS dislikes integer DEFAULT 0`;
 
     // -------- WhatsApp OTP challenges (phone login) --------
     await s`

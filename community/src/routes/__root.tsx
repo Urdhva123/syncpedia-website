@@ -7,11 +7,12 @@ import {
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
-import { type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { DensityProvider } from "@/lib/density";
 import { IdentityProvider } from "@/lib/identity";
+import { LanguageProvider } from "@/lib/i18n/provider";
 import { OnboardingGate } from "@/components/onboarding-gate";
 import { GoogleAuthProvider } from "@/components/google-auth";
 import { AppMobileChrome, ImmersiveHtmlSync } from "@/components/mobile-shell";
@@ -133,7 +134,7 @@ function RootShell({ children }: { children: ReactNode }) {
         <HeadContent />
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var p=location.pathname;if(/^\\/(events|courses|internships|gigs|quizzes)\\/[^/]+/.test(p)||p.indexOf("/admin")===0){document.documentElement.setAttribute("data-immersive","true");}}catch(e){}})();`,
+            __html: `(function(){try{var p=location.pathname;if(/^\\/(events|courses|internships|gigs|quizzes|messages)\\/[^/]+/.test(p)||p.indexOf("/admin")===0){document.documentElement.setAttribute("data-immersive","true");}var L={en:"en-IN",hi:"hi-IN",bn:"bn-IN",te:"te-IN",mr:"mr-IN",ta:"ta-IN",gu:"gu-IN",kn:"kn-IN",ml:"ml-IN",pa:"pa-IN",or:"or-IN",as:"as-IN",ur:"ur-IN",ne:"ne-IN",sa:"sa-IN",sd:"sd-IN",kok:"kok-IN",mai:"mai-IN",doi:"doi-IN",mni:"mni-IN",sat:"sat-IN",ks:"ks-IN",brx:"brx-IN"};var rtl={ur:1,sd:1,ks:1};var v=localStorage.getItem("syncpedia_language");if(v&&L[v]){document.documentElement.lang=L[v];document.documentElement.dir=rtl[v]?"rtl":"ltr";document.documentElement.dataset.locale=v;}}catch(e){}})();`,
           }}
         />
       </head>
@@ -145,6 +146,31 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
+/**
+ * SSR + first client paint must be identical or React throws #418.
+ * Interactive app UI (localStorage, feature flags, queries) only mounts after hydrate.
+ */
+function SafeHydrate({ children }: { children: ReactNode }) {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    setReady(true);
+  }, []);
+
+  if (!ready) {
+    return (
+      <div
+        className="grid min-h-screen place-items-center bg-[#0c0e1a]"
+        aria-busy="true"
+        suppressHydrationWarning
+      >
+        <div className="h-10 w-10 animate-pulse rounded-full bg-white/10" aria-hidden />
+      </div>
+    );
+  }
+
+  return <>{children}</>;
+}
+
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
 
@@ -152,13 +178,17 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <GoogleAuthProvider>
         <DensityProvider>
-          <IdentityProvider>
-            <ImmersiveHtmlSync />
-            {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-            <Outlet />
-            <AppMobileChrome />
-            <OnboardingGate />
-          </IdentityProvider>
+          <LanguageProvider>
+            <IdentityProvider>
+              <ImmersiveHtmlSync />
+              <SafeHydrate>
+                {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+                <Outlet />
+                <AppMobileChrome />
+                <OnboardingGate />
+              </SafeHydrate>
+            </IdentityProvider>
+          </LanguageProvider>
         </DensityProvider>
       </GoogleAuthProvider>
     </QueryClientProvider>

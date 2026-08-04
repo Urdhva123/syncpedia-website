@@ -4,6 +4,7 @@ import { getProfileByDevice, resumeProfileSession } from "@/lib/profiles.functio
 import { useResolvedUniqueId } from "@/lib/identity";
 import { DEVICE_KEY, readCachedProfile, readVerifiedGmail } from "@/lib/session";
 import { isValidUniqueId } from "@/lib/profile-ids";
+import { useHydrated } from "@/lib/use-hydrated";
 
 export type ProfileHints = {
   uniqueId?: string;
@@ -23,11 +24,12 @@ export function readCachedProfileHints(): ProfileHints {
 
 /** Loads server profile and auto re-links this device to an existing account. */
 export function useServerProfile() {
+  const hydrated = useHydrated();
   const uidFromContext = useResolvedUniqueId();
-  const hints = readCachedProfileHints();
+  // Never read localStorage during SSR / first paint — causes React #418.
+  const hints = hydrated ? readCachedProfileHints() : {};
   const uid = uidFromContext ?? hints.uniqueId ?? null;
-  const deviceKey =
-    typeof window !== "undefined" ? localStorage.getItem(DEVICE_KEY) ?? "" : "";
+  const deviceKey = hydrated ? (localStorage.getItem(DEVICE_KEY) ?? "") : "";
   const fetchProfile = useServerFn(getProfileByDevice);
   const resumeProfile = useServerFn(resumeProfileSession);
 
@@ -53,7 +55,7 @@ export function useServerProfile() {
 
       return null;
     },
-    enabled: !!deviceKey,
+    enabled: hydrated && !!deviceKey,
     staleTime: 30_000,
     retry: 1,
   });

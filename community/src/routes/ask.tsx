@@ -8,6 +8,7 @@ import { createQuestion } from "@/lib/questions.functions";
 import { communities } from "@/lib/feed-data";
 import { useDeviceKey } from "@/lib/use-device-key";
 import { pageHead } from "@/lib/seo";
+import { friendlyErrorMessage } from "@/lib/friendly-error";
 
 export const Route = createFileRoute("/ask")({
   head: () =>
@@ -161,7 +162,7 @@ function AskPage() {
 
             {m.error ? (
               <p className="mt-3 rounded-lg bg-orange/10 px-3 py-2 text-[12px] text-orange">
-                {(m.error as Error).message}
+                {friendlyErrorMessage(m.error, "Could not post. Try again.")}
               </p>
             ) : null}
 

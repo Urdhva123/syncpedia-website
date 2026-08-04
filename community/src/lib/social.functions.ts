@@ -207,6 +207,40 @@ export const openOrCreateThread = createServerFn({ method: "POST" })
     return { threadId: id };
   });
 
+export const getInboxBadge = createServerFn({ method: "POST" })
+  .inputValidator((d: { deviceKey: string; meId?: string }) => {
+    requireDeviceKey(d.deviceKey);
+    return { deviceKey: d.deviceKey.trim(), meId: d.meId?.trim() };
+  })
+  .handler(async ({ data }) => {
+    const me = await actorFromDevice(data.deviceKey, data.meId, `dm-badge:${data.deviceKey}`);
+    const s = await db();
+    await ensureDmExtras(s);
+    const unreadRows = (await s`
+      SELECT COUNT(*)::int AS n
+      FROM dm_messages m
+      JOIN dm_threads t ON t.id = m.thread_id
+      WHERE (t.user_a = ${me} OR t.user_b = ${me})
+        AND m.sender_id <> ${me}
+        AND m.deleted_at IS NULL
+        AND m.created_at > COALESCE(
+          CASE WHEN t.user_a = ${me} THEN t.user_a_last_read ELSE t.user_b_last_read END,
+          '1970-01-01'::timestamptz
+        )
+    `) as { n: number }[];
+    const reqRows = (await s`
+      SELECT COUNT(*)::int AS n FROM follow_requests
+      WHERE target_id = ${me} AND status = 'pending'
+    `) as { n: number }[];
+    const unreadMessages = unreadRows[0]?.n ?? 0;
+    const pendingRequests = reqRows[0]?.n ?? 0;
+    return {
+      unreadMessages,
+      pendingRequests,
+      total: unreadMessages + pendingRequests,
+    };
+  });
+
 export const listThreads = createServerFn({ method: "POST" })
   .inputValidator((d: { deviceKey: string; meId?: string }) => {
     requireDeviceKey(d.deviceKey);
@@ -215,16 +249,57 @@ export const listThreads = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const me = await actorFromDevice(data.deviceKey, data.meId, `dm-threads:${data.deviceKey}`);
     const s = await db();
+    await ensureDmExtras(s);
     const rows = (await s`
       SELECT t.id,
              CASE WHEN t.user_a = ${me} THEN t.user_b ELSE t.user_a END AS "otherId",
              t.last_message_at AS "lastMessageAt",
-             (SELECT body FROM dm_messages m WHERE m.thread_id = t.id ORDER BY created_at DESC LIMIT 1) AS preview
+             (SELECT CASE WHEN m.deleted_at IS NOT NULL THEN 'This message was deleted' ELSE m.body END
+              FROM dm_messages m WHERE m.thread_id = t.id ORDER BY created_at DESC LIMIT 1) AS preview,
+             (
+               SELECT COUNT(*)::int FROM dm_messages m
+               WHERE m.thread_id = t.id
+                 AND m.sender_id <> ${me}
+                 AND m.deleted_at IS NULL
+                 AND m.created_at > COALESCE(
+                   CASE WHEN t.user_a = ${me} THEN t.user_a_last_read ELSE t.user_b_last_read END,
+                   '1970-01-01'::timestamptz
+                 )
+             ) AS "unreadCount"
       FROM dm_threads t
       WHERE t.user_a = ${me} OR t.user_b = ${me}
       ORDER BY t.last_message_at DESC
-    `) as { id: string; otherId: string; lastMessageAt: string; preview: string | null }[];
+    `) as {
+      id: string;
+      otherId: string;
+      lastMessageAt: string;
+      preview: string | null;
+      unreadCount: number;
+    }[];
     return rows;
+  });
+
+export const markThreadRead = createServerFn({ method: "POST" })
+  .inputValidator((d: { deviceKey: string; threadId: string; meId?: string }) => {
+    requireDeviceKey(d.deviceKey);
+    const threadId = String(d.threadId ?? "").trim().slice(0, 48);
+    if (!threadId) throw new Error("Thread required");
+    return { deviceKey: d.deviceKey.trim(), threadId, meId: d.meId?.trim() };
+  })
+  .handler(async ({ data }) => {
+    const me = await actorFromDevice(data.deviceKey, data.meId);
+    const s = await db();
+    await ensureDmExtras(s);
+    const t = (await s`
+      SELECT user_a, user_b FROM dm_threads WHERE id = ${data.threadId} LIMIT 1
+    `) as { user_a: string; user_b: string }[];
+    if (!t[0] || (t[0].user_a !== me && t[0].user_b !== me)) throw new Error("Thread not found");
+    if (t[0].user_a === me) {
+      await s`UPDATE dm_threads SET user_a_last_read = now() WHERE id = ${data.threadId}`;
+    } else {
+      await s`UPDATE dm_threads SET user_b_last_read = now() WHERE id = ${data.threadId}`;
+    }
+    return { ok: true };
   });
 
 export const listMessages = createServerFn({ method: "POST" })
@@ -235,39 +310,189 @@ export const listMessages = createServerFn({ method: "POST" })
     return { deviceKey: d.deviceKey.trim(), threadId, meId: d.meId?.trim() };
   })
   .handler(async ({ data }) => {
-    const me = await actorFromDevice(data.deviceKey, data.meId, `dm-read:${data.deviceKey}`);
+    // Soft limit — chat polls ~1/sec (do not double-limit via actorFromDevice)
+    const { rateLimit } = await import("./security.server");
+    rateLimit(`dm-read:${data.deviceKey}`, 180, 60_000);
+    const me = await actorFromDevice(data.deviceKey, data.meId);
     if (isDemoThreadId(data.threadId)) {
       throw new Error("Demo chats are disabled. Follow someone back to start a real conversation.");
     }
     const s = await db();
+    await ensureDmExtras(s);
     const t = (await s`
-      SELECT user_a, user_b FROM dm_threads WHERE id = ${data.threadId} LIMIT 1
-    `) as { user_a: string; user_b: string }[];
+      SELECT user_a, user_b, user_a_last_read, user_b_last_read,
+             user_a_typing_until, user_b_typing_until
+      FROM dm_threads WHERE id = ${data.threadId} LIMIT 1
+    `) as {
+      user_a: string;
+      user_b: string;
+      user_a_last_read: string | null;
+      user_b_last_read: string | null;
+      user_a_typing_until: string | null;
+      user_b_typing_until: string | null;
+    }[];
     if (!t[0] || (t[0].user_a !== me && t[0].user_b !== me)) {
       throw new Error("Thread not found");
     }
-    const other = t[0].user_a === me ? t[0].user_b : t[0].user_a;
+    const row = t[0];
+    const other = row.user_a === me ? row.user_b : row.user_a;
+    const iAmA = row.user_a === me;
+    // Read-only poll — markThreadRead updates last-read separately
+    const otherLastRead = iAmA ? row.user_b_last_read : row.user_a_last_read;
+    const otherTypingUntil = iAmA ? row.user_b_typing_until : row.user_a_typing_until;
+    const otherTyping =
+      !!otherTypingUntil && new Date(otherTypingUntil).getTime() > Date.now() - 500;
+
     const msgs = (await s`
-      SELECT id, sender_id AS "senderId", body, created_at AS "createdAt"
-      FROM dm_messages WHERE thread_id = ${data.threadId}
-      ORDER BY created_at ASC LIMIT 500
-    `) as { id: string; senderId: string; body: string; createdAt: string }[];
-    return { otherId: other, messages: msgs };
+      SELECT m.id,
+             m.sender_id AS "senderId",
+             m.body,
+             m.created_at AS "createdAt",
+             m.reply_to_id AS "replyToId",
+             m.deleted_at AS "deletedAt",
+             r.body AS "replyBody",
+             r.sender_id AS "replySenderId",
+             r.deleted_at AS "replyDeletedAt"
+      FROM dm_messages m
+      LEFT JOIN dm_messages r ON r.id = m.reply_to_id
+      WHERE m.thread_id = ${data.threadId}
+      ORDER BY m.created_at ASC
+      LIMIT 500
+    `) as {
+      id: string;
+      senderId: string;
+      body: string;
+      createdAt: string;
+      replyToId: string | null;
+      deletedAt: string | null;
+      replyBody: string | null;
+      replySenderId: string | null;
+      replyDeletedAt: string | null;
+    }[];
+
+    const otherReadAt = otherLastRead ? new Date(otherLastRead).getTime() : 0;
+    const messages = msgs.map((m) => {
+      const deleted = !!m.deletedAt;
+      const createdMs = new Date(m.createdAt).getTime();
+      const mine = m.senderId === me;
+      return {
+        id: m.id,
+        senderId: m.senderId,
+        body: deleted ? "" : m.body,
+        createdAt: m.createdAt,
+        deleted,
+        replyToId: m.replyToId,
+        replyPreview:
+          m.replyToId == null
+            ? null
+            : {
+                senderId: m.replySenderId ?? "",
+                body: m.replyDeletedAt ? "This message was deleted" : (m.replyBody ?? ""),
+              },
+        status: mine
+          ? ((otherReadAt >= createdMs ? "read" : "delivered") as "sent" | "delivered" | "read")
+          : ("delivered" as const),
+      };
+    });
+
+    return { otherId: other, otherTyping, messages };
+  });
+
+/** Run DM column migrations once per process — never on every poll/send. */
+let _dmExtrasReady: Promise<void> | null = null;
+async function ensureDmExtras(s: Awaited<ReturnType<typeof db>>) {
+  if (_dmExtrasReady) return _dmExtrasReady;
+  _dmExtrasReady = (async () => {
+    await s`ALTER TABLE dm_threads ADD COLUMN IF NOT EXISTS user_a_last_read timestamptz`;
+    await s`ALTER TABLE dm_threads ADD COLUMN IF NOT EXISTS user_b_last_read timestamptz`;
+    await s`ALTER TABLE dm_threads ADD COLUMN IF NOT EXISTS user_a_typing_until timestamptz`;
+    await s`ALTER TABLE dm_threads ADD COLUMN IF NOT EXISTS user_b_typing_until timestamptz`;
+    await s`ALTER TABLE dm_messages ADD COLUMN IF NOT EXISTS reply_to_id text`;
+    await s`ALTER TABLE dm_messages ADD COLUMN IF NOT EXISTS deleted_at timestamptz`;
+  })().catch((err) => {
+    _dmExtrasReady = null;
+    throw err;
+  });
+  return _dmExtrasReady;
+}
+
+export const setTyping = createServerFn({ method: "POST" })
+  .inputValidator((d: { deviceKey: string; threadId: string; typing: boolean; meId?: string }) => {
+    requireDeviceKey(d.deviceKey);
+    const threadId = String(d.threadId ?? "").trim().slice(0, 48);
+    if (!threadId) throw new Error("Thread required");
+    return {
+      deviceKey: d.deviceKey.trim(),
+      threadId,
+      typing: !!d.typing,
+      meId: d.meId?.trim(),
+    };
+  })
+  .handler(async ({ data }) => {
+    const { rateLimit } = await import("./security.server");
+    rateLimit(`dm-typing:${data.deviceKey}`, 60, 60_000);
+    const me = await actorFromDevice(data.deviceKey, data.meId);
+    const s = await db();
+    await ensureDmExtras(s);
+    const t = (await s`
+      SELECT user_a, user_b FROM dm_threads WHERE id = ${data.threadId} LIMIT 1
+    `) as { user_a: string; user_b: string }[];
+    if (!t[0] || (t[0].user_a !== me && t[0].user_b !== me)) throw new Error("Thread not found");
+    const until = data.typing ? new Date(Date.now() + 3500).toISOString() : null;
+    if (t[0].user_a === me) {
+      await s`UPDATE dm_threads SET user_a_typing_until = ${until} WHERE id = ${data.threadId}`;
+    } else {
+      await s`UPDATE dm_threads SET user_b_typing_until = ${until} WHERE id = ${data.threadId}`;
+    }
+    return { ok: true };
+  });
+
+export const deleteMessage = createServerFn({ method: "POST" })
+  .inputValidator((d: { deviceKey: string; messageId: string; meId?: string }) => {
+    requireDeviceKey(d.deviceKey);
+    const messageId = String(d.messageId ?? "").trim().slice(0, 48);
+    if (!messageId) throw new Error("Message required");
+    return { deviceKey: d.deviceKey.trim(), messageId, meId: d.meId?.trim() };
+  })
+  .handler(async ({ data }) => {
+    const me = await actorFromDevice(data.deviceKey, data.meId, `dm-del:${data.deviceKey}`);
+    const s = await db();
+    await ensureDmExtras(s);
+    const rows = (await s`
+      SELECT id, sender_id FROM dm_messages WHERE id = ${data.messageId} LIMIT 1
+    `) as { id: string; sender_id: string }[];
+    if (!rows[0]) throw new Error("Message not found");
+    if (rows[0].sender_id !== me) throw new Error("You can only delete your messages");
+    await s`UPDATE dm_messages SET deleted_at = now(), body = '' WHERE id = ${data.messageId}`;
+    return { ok: true };
   });
 
 export const sendMessage = createServerFn({ method: "POST" })
-  .inputValidator((d: { deviceKey: string; threadId: string; body: string; meId?: string }) => {
+  .inputValidator((d: {
+    deviceKey: string;
+    threadId: string;
+    body: string;
+    meId?: string;
+    replyToId?: string;
+  }) => {
     requireDeviceKey(d.deviceKey);
     const body = String(d.body ?? "").trim();
     if (!body) throw new Error("Empty message");
     if (body.length > 2000) throw new Error("Too long");
     const threadId = String(d.threadId ?? "").trim().slice(0, 48);
     if (!threadId) throw new Error("Thread required");
-    return { deviceKey: d.deviceKey.trim(), threadId, body, meId: d.meId?.trim() };
+    const replyToId = d.replyToId ? String(d.replyToId).trim().slice(0, 48) : undefined;
+    return {
+      deviceKey: d.deviceKey.trim(),
+      threadId,
+      body,
+      meId: d.meId?.trim(),
+      replyToId,
+    };
   })
   .handler(async ({ data }) => {
     const { rateLimit, sanitizeUserText } = await import("./security.server");
-    rateLimit(`dm-send:${data.deviceKey}`, 40, 60_000);
+    rateLimit(`dm-send:${data.deviceKey}`, 60, 60_000);
     const me = await actorFromDevice(data.deviceKey, data.meId);
     const body = sanitizeUserText(data.body, 2000);
     if (!body) throw new Error("Empty message");
@@ -275,35 +500,53 @@ export const sendMessage = createServerFn({ method: "POST" })
       throw new Error("This is a demo chat. Follow someone back to unlock real messaging.");
     }
     const s = await db();
+    await ensureDmExtras(s);
     const t = (await s`
       SELECT user_a, user_b FROM dm_threads WHERE id = ${data.threadId} LIMIT 1
     `) as { user_a: string; user_b: string }[];
     if (!t[0] || (t[0].user_a !== me && t[0].user_b !== me)) throw new Error("Thread not found");
     const other = t[0].user_a === me ? t[0].user_b : t[0].user_a;
     if (!(await isMutual(me, other))) throw new Error("Not mutual followers anymore");
+    let replyToId: string | null = data.replyToId ?? null;
+    if (replyToId) {
+      const ok = (await s`
+        SELECT id FROM dm_messages
+        WHERE id = ${replyToId} AND thread_id = ${data.threadId} LIMIT 1
+      `) as { id: string }[];
+      if (!ok[0]) replyToId = null;
+    }
     const id = rid("msg");
+    const createdAt = new Date().toISOString();
     await s`
-      INSERT INTO dm_messages (id, thread_id, sender_id, body)
-      VALUES (${id}, ${data.threadId}, ${me}, ${body})
+      INSERT INTO dm_messages (id, thread_id, sender_id, body, reply_to_id, created_at)
+      VALUES (${id}, ${data.threadId}, ${me}, ${body}, ${replyToId}, ${createdAt}::timestamptz)
     `;
-    await s`UPDATE dm_threads SET last_message_at = now() WHERE id = ${data.threadId}`;
-    // Best-effort push to recipient
-    try {
-      const { sendPushToUser } = await import("./push.server");
-      await sendPushToUser(other, {
-        title: `New message from ${me}`,
-        body: body.slice(0, 120),
-        url: `/messages/${data.threadId}`,
-        tag: `dm-${data.threadId}`,
+    if (t[0].user_a === me) {
+      await s`UPDATE dm_threads SET last_message_at = ${createdAt}::timestamptz, user_a_typing_until = null WHERE id = ${data.threadId}`;
+    } else {
+      await s`UPDATE dm_threads SET last_message_at = ${createdAt}::timestamptz, user_b_typing_until = null WHERE id = ${data.threadId}`;
+    }
+    // Don't block send on push delivery
+    void import("./push.server")
+      .then(({ sendPushToUser }) =>
+        sendPushToUser(other, {
+          title: `New message from ${me}`,
+          body: body.slice(0, 120),
+          url: "/messages",
+          tag: `dm-${data.threadId}`,
+        }),
+      )
+      .catch((err) => {
+        console.error("[push] dm notify failed:", err instanceof Error ? err.message : err);
       });
-    } catch {}
-    return { id };
+    return { id, createdAt, senderId: me, body, replyToId };
   });
 
 // ---------------- Push subscriptions ----------------
 
 export const getVapidPublicKey = createServerFn({ method: "GET" }).handler(async () => {
-  return { publicKey: process.env.VAPID_PUBLIC_KEY ?? "" };
+  const { getEnv } = await import("./env.server");
+  return { publicKey: getEnv("VAPID_PUBLIC_KEY") || process.env.VAPID_PUBLIC_KEY || "" };
 });
 
 export const savePushSubscription = createServerFn({ method: "POST" })

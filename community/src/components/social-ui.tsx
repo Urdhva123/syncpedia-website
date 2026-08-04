@@ -106,20 +106,21 @@ export function SocialInboxRow({
   preview,
   time,
   unread,
+  threadId,
   onClick,
 }: {
   uniqueId: string;
   preview: string;
   time: string;
   unread?: boolean;
-  onClick: () => void;
+  /** @deprecated Prefer onClick inline chat — separate /messages/$id route is unreliable with cached chunks. */
+  threadId?: string;
+  onClick?: () => void;
 }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="social-inbox-row flex w-full items-center gap-3 px-4 py-3.5 text-left active:scale-[0.99]"
-    >
+  const className =
+    "social-inbox-row flex w-full items-center gap-3 px-4 py-3.5 text-left active:scale-[0.99]";
+  const body = (
+    <>
       <div className="relative shrink-0">
         <UserAvatar uniqueId={uniqueId} className="h-11 w-11 ring-2 ring-background" lite />
         <span className="social-online-dot absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-background bg-success" />
@@ -132,7 +133,28 @@ export function SocialInboxRow({
         <p className="mt-0.5 truncate text-[12.5px] text-ink-muted">{preview}</p>
       </div>
       <span className="shrink-0 text-[11px] font-medium text-ink-muted">{time}</span>
-    </button>
+    </>
+  );
+
+  if (onClick) {
+    return (
+      <button type="button" onClick={onClick} className={className}>
+        {body}
+      </button>
+    );
+  }
+
+  if (threadId) {
+    const href = `/messages/${encodeURIComponent(threadId)}`;
+    return (
+      <a href={href} className={className}>
+        {body}
+      </a>
+    );
+  }
+
+  return (
+    <div className={className}>{body}</div>
   );
 }
 
@@ -266,7 +288,7 @@ export function SocialCommunityCard({
           <span>{members} members</span>
           <span className="flex items-center gap-1">
             <span className="social-online-dot h-1.5 w-1.5 rounded-full bg-success" />
-            {online.toLocaleString("en-IN")} online
+            {String(online)} online
           </span>
         </span>
       </span>

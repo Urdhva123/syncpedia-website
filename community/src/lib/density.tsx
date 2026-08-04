@@ -1,4 +1,12 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
 
 export type Density = "airy" | "compact";
 
@@ -11,40 +19,68 @@ type Ctx = {
 const DensityContext = createContext<Ctx | null>(null);
 const STORAGE_KEY = "syncpedia:density";
 
+function readStored(): Density | null {
+  try {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    if (stored === "airy" || stored === "compact") return stored;
+  } catch {
+    /* ignore */
+  }
+  return null;
+}
+
+function writeStored(d: Density) {
+  try {
+    localStorage.setItem(STORAGE_KEY, d);
+  } catch {
+    /* ignore */
+  }
+}
+
+function syncHtml(d: Density) {
+  if (typeof document === "undefined") return;
+  document.documentElement.dataset.density = d;
+}
+
 export function DensityProvider({ children }: { children: ReactNode }) {
   const [density, setDensityState] = useState<Density>("airy");
 
   useEffect(() => {
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      if (stored === "airy" || stored === "compact") setDensityState(stored);
-    } catch {
-      // ignore
+    const stored = readStored();
+    if (stored) {
+      setDensityState(stored);
+      syncHtml(stored);
+    } else {
+      syncHtml("airy");
     }
   }, []);
 
-  const setDensity = (d: Density) => {
+  const setDensity = useCallback((d: Density) => {
     setDensityState(d);
-    try {
-      localStorage.setItem(STORAGE_KEY, d);
-    } catch {
-      // ignore
-    }
-  };
+    writeStored(d);
+    syncHtml(d);
+  }, []);
 
-  return (
-    <DensityContext.Provider
-      value={{ density, setDensity, toggle: () => setDensity(density === "airy" ? "compact" : "airy") }}
-    >
-      {children}
-    </DensityContext.Provider>
+  const toggle = useCallback(() => {
+    setDensityState((prev) => {
+      const next: Density = prev === "airy" ? "compact" : "airy";
+      writeStored(next);
+      syncHtml(next);
+      return next;
+    });
+  }, []);
+
+  const value = useMemo(
+    () => ({ density, setDensity, toggle }),
+    [density, setDensity, toggle],
   );
+
+  return <DensityContext.Provider value={value}>{children}</DensityContext.Provider>;
 }
 
 export function useDensity(): Ctx {
   const ctx = useContext(DensityContext);
   if (!ctx) {
-    // Safe fallback when used outside provider
     return { density: "airy", setDensity: () => {}, toggle: () => {} };
   }
   return ctx;

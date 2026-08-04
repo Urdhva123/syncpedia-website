@@ -9,6 +9,7 @@ import { pageHead } from "@/lib/seo";
 import { useEarningsEnabled } from "@/lib/use-feature-flags";
 import { useEngagementHub } from "@/lib/use-engagement-hub";
 import { hasCachedProfile, isSignedOut } from "@/lib/session";
+import { useHydrated } from "@/lib/use-hydrated";
 
 export const Route = createFileRoute("/daily")({
   head: () =>
@@ -27,7 +28,19 @@ function DailyRouteGate() {
 }
 
 function DailyPage() {
+  const hydrated = useHydrated();
   const { uid, hub, hubRefreshing, celebration, claimM } = useEngagementHub();
+
+  // Match SSR: never read localStorage until after mount (avoids React #418).
+  if (!hydrated) {
+    return (
+      <MobileShell immersive>
+        <div className="grid min-h-[40vh] place-items-center">
+          <Loader2 className="h-6 w-6 animate-spin text-ink-muted" />
+        </div>
+      </MobileShell>
+    );
+  }
 
   if (isSignedOut() || (!uid && !hasCachedProfile())) {
     return (

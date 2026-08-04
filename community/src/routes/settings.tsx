@@ -41,7 +41,8 @@ import { DEVICE_KEY, signOutLocally } from "@/lib/session";
 import { logoutUserSession } from "@/lib/auth-session.functions";
 
 import { loadBlocked, saveBlocked } from "@/lib/blocked";
-const LANGUAGE_KEY = "syncpedia_language";
+import { LOCALES, localeMeta, type LocaleCode } from "@/lib/i18n/locales";
+import { useI18n } from "@/lib/i18n/provider";
 
 type Panel = "main" | "blocked" | "language" | "help" | "community";
 
@@ -103,13 +104,8 @@ function SettingsPage() {
     setPushOn(isPushEnabled());
   }, []);
 
-  const [language, setLanguage] = useState("en");
-  useEffect(() => {
-    try {
-      const v = localStorage.getItem(LANGUAGE_KEY);
-      if (v) setLanguage(v);
-    } catch {}
-  }, []);
+  const { locale, setLocale, t } = useI18n();
+  const [langFlash, setLangFlash] = useState(false);
   const [blocked, setBlocked] = useState<string[]>(() => loadBlocked());
 
   async function togglePush() {
@@ -229,9 +225,10 @@ function SettingsPage() {
     setSigningOut(false);
   }
 
-  function pickLanguage(code: string) {
-    setLanguage(code);
-    localStorage.setItem(LANGUAGE_KEY, code);
+  function pickLanguage(code: LocaleCode) {
+    setLocale(code);
+    setLangFlash(true);
+    window.setTimeout(() => setLangFlash(false), 1600);
   }
 
   function unblock(id: string) {
@@ -242,14 +239,15 @@ function SettingsPage() {
 
   const panelTitle =
     panel === "blocked"
-      ? "Blocked accounts"
+      ? t("settings.blocked")
       : panel === "language"
-        ? "Language"
+        ? t("settings.language")
         : panel === "community"
-          ? "Community activity"
+          ? t("settings.community")
           : panel === "help"
-            ? "Help center"
-            : "Settings";
+            ? t("settings.help")
+            : t("settings.title");
+  const languageHint = localeMeta(locale).native;
 
   return (
     <MobileShell>
@@ -440,24 +438,34 @@ function SettingsPage() {
           </div>
 
           <div className="mt-4 overflow-hidden rounded-2xl border border-hairline">
-            <Row icon={Palette} label="Feed density">
-              <div className="flex rounded-full bg-surface p-0.5 text-[12px]">
-                {(["airy", "compact"] as const).map((d) => (
-                  <button
-                    key={d}
-                    type="button"
-                    onClick={() => setDensity(d)}
-                    className={
-                      "rounded-full px-3 py-1 capitalize " +
-                      (density === d ? "bg-foreground text-background" : "text-ink-muted")
-                    }
-                  >
-                    {d}
-                  </button>
-                ))}
+            <Row icon={Palette} label={t("settings.density")} hint={t("settings.densityHint")}>
+              <div
+                className="flex rounded-full border border-hairline bg-surface p-0.5 text-[12px]"
+                role="group"
+                aria-label="Feed density"
+              >
+                {(["airy", "compact"] as const).map((d) => {
+                  const active = density === d;
+                  return (
+                    <button
+                      key={d}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setDensity(d)}
+                      className={
+                        "rounded-full px-3.5 py-1.5 capitalize transition-colors " +
+                        (active
+                          ? "bg-foreground font-semibold text-background shadow-sm"
+                          : "text-ink-muted active:text-foreground")
+                      }
+                    >
+                      {d}
+                    </button>
+                  );
+                })}
               </div>
             </Row>
-            <Row icon={Bell} label="Push notifications" hint="New events, internships, gigs & quizzes">
+            <Row icon={Bell} label={t("settings.notifications")} hint="New events, internships, gigs & quizzes">
               <button
                 type="button"
                 onClick={() => void togglePush()}
@@ -494,13 +502,13 @@ function SettingsPage() {
                 <span className="block truncate text-[12px] text-ink-muted">How we handle your data</span>
               </span>
             </Link>
-            <RowButton icon={Users} label="Community activity" hint="Daily questions & mentor replies" onClick={() => setPanel("community")} />
-            <RowButton icon={Eye} label="Blocked accounts" hint="Manage your block list" onClick={() => setPanel("blocked")} />
-            <RowButton icon={Globe} label="Language" hint={language === "hi" ? "Hindi" : "English (US)"} onClick={() => setPanel("language")} />
-            <RowButton icon={HelpCircle} label="Help center" hint="Guides and FAQs" onClick={() => setPanel("help")} />
+            <RowButton icon={Users} label={t("settings.community")} hint="Daily questions & mentor replies" onClick={() => setPanel("community")} />
+            <RowButton icon={Eye} label={t("settings.blocked")} hint="Manage your block list" onClick={() => setPanel("blocked")} />
+            <RowButton icon={Globe} label={t("settings.language")} hint={languageHint} onClick={() => setPanel("language")} />
+            <RowButton icon={HelpCircle} label={t("settings.help")} hint="Guides and FAQs" onClick={() => setPanel("help")} />
             <RowButton
               icon={LogOut}
-              label={signingOut ? "Signing out…" : "Sign out"}
+              label={signingOut ? "Signing out…" : t("settings.signOut")}
               hint="End this session"
               danger
               disabled={signingOut}
@@ -539,23 +547,31 @@ function SettingsPage() {
 
       {panel === "language" ? (
         <section className="px-5 pt-5 pb-8">
-          <div className="overflow-hidden rounded-2xl border border-hairline">
-            {[
-              { code: "en", label: "English (US)" },
-              { code: "hi", label: "Hindi" },
-            ].map((opt) => (
+          {langFlash ? (
+            <p className="mb-3 rounded-xl border border-forest/40 bg-forest/10 px-3 py-2 text-center text-[13px] font-medium text-forest">
+              {t("settings.languageApplied")}
+            </p>
+          ) : null}
+          <div className="max-h-[70vh] overflow-y-auto overflow-hidden rounded-2xl border border-hairline">
+            {LOCALES.map((opt) => (
               <button
                 key={opt.code}
                 type="button"
                 onClick={() => pickLanguage(opt.code)}
-                className="flex w-full items-center justify-between border-b border-hairline px-4 py-3.5 text-left last:border-b-0 active:bg-surface/60"
+                className={
+                  "flex w-full items-center justify-between border-b border-hairline px-4 py-3.5 text-left last:border-b-0 active:bg-surface/60 " +
+                  (locale === opt.code ? "bg-surface/50" : "")
+                }
               >
-                <span className="text-[14px] font-medium">{opt.label}</span>
-                {language === opt.code ? <Check className="h-4 w-4 text-forest" /> : null}
+                <span className="min-w-0">
+                  <span className="block text-[14px] font-medium text-foreground">{opt.native}</span>
+                  <span className="block text-[12px] text-ink-muted">{opt.label}</span>
+                </span>
+                {locale === opt.code ? <Check className="h-4 w-4 shrink-0 text-forest" /> : null}
               </button>
             ))}
           </div>
-          <p className="mt-3 text-[12px] text-ink-muted">More languages coming soon.</p>
+          <p className="mt-3 text-[12px] leading-relaxed text-ink-muted">{t("settings.moreLanguages")}</p>
         </section>
       ) : null}
 

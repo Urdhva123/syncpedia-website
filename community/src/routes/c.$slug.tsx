@@ -38,18 +38,31 @@ import {
 import { listCommunityQuestions, type DbQuestion } from "@/lib/questions.functions";
 import { shareUrl } from "@/lib/share";
 
+/** Serializable only — never put Lucide icons in loader data (Seroval / React #418). */
+type CommunityLoaderData = {
+  slug: string;
+  name: string;
+  about: string;
+  members: string;
+  online: number;
+  tint: string;
+  image_url: string;
+};
+
 export const Route = createFileRoute("/c/$slug")({
-  loader: ({ params }) => {
-    const community = communityBySlug(params.slug) ?? {
-      slug: params.slug,
-      name: params.slug,
-      about: "",
-      members: "0",
-      online: 0,
-      tint: "#4f7cff",
-      image_url: "",
+  loader: ({ params }): { community: CommunityLoaderData } => {
+    const raw = communityBySlug(params.slug);
+    return {
+      community: {
+        slug: raw?.slug ?? params.slug,
+        name: raw?.name ?? params.slug,
+        about: raw?.about ?? "",
+        members: raw?.members ?? "0",
+        online: raw?.online ?? 0,
+        tint: raw?.tint ?? "#4f7cff",
+        image_url: raw?.image_url ?? "",
+      },
     };
-    return { community };
   },
   head: ({ loaderData }) =>
     loaderData
@@ -75,7 +88,7 @@ type TabId = (typeof tabs)[number]["id"];
 
 function CommunityPage() {
   const { slug } = Route.useParams();
-  const { community: staticCommunity } = Route.useLoaderData();
+  Route.useLoaderData(); // ensure loader ran (serializable meta for head)
   const navigate = useNavigate();
   const [joined, setJoined] = useState(false);
   const [tab, setTab] = useState<TabId>("feed");

@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Clock, MapPin, Briefcase, GraduationCap, ChevronRight } from "lucide-react";
+import { ArrowUpRight, Clock, MapPin, Briefcase, GraduationCap, ChevronRight } from "lucide-react";
 import { PriceCoinBadges } from "@/components/price-coin-badges";
 import { MobileShell, MobileHeader } from "@/components/mobile-shell";
 import { SocialEmptyState, SocialPillTabs } from "@/components/social-ui";

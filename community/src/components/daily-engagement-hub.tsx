@@ -13,7 +13,9 @@ export function DailyEngagementHub() {
   const uid = useResolvedUniqueId();
   const { hub, hubRefreshing, celebration, claimM } = useEngagementHub();
 
-  if (!hydrated || isSignedOut() || (!uid && !hasCachedProfile())) return null;
+  // localStorage only after hydrate — reading it during SSR/hydration → #418
+  if (!hydrated) return null;
+  if (isSignedOut() || (!uid && !hasCachedProfile())) return null;
 
   const missionPct = hub.missionsTotal > 0 ? Math.round((hub.missionsDone / hub.missionsTotal) * 100) : 0;
 

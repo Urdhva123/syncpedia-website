@@ -60,7 +60,8 @@ function CertificationDetailPage() {
 
   const profileQ = useServerProfile();
   const hasServerProfile = !!profileQ.data;
-  const hints = readCachedProfileHints();
+  // Hints from localStorage only after device key is ready (post-hydrate).
+  const hints = deviceHydrated ? readCachedProfileHints() : {};
   const cachedUid = identity.uniqueId ?? hints.uniqueId ?? null;
   const canTryEnroll = !!deviceKey && (!!cachedUid || !!hints.gmail);
 

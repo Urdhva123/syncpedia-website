@@ -1,4 +1,4 @@
-import { useMemo, useState, useEffect } from "react";
+import { useMemo, useState, useEffect, useRef } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -12,19 +12,22 @@ import {
   BadgeCheck,
   Send,
   Loader2,
+  Trash2,
 } from "lucide-react";
 import { MobileShell } from "@/components/mobile-shell";
 import { CommunityIcon } from "@/components/community-icon";
 import { displayCommunityForSlug } from "@/lib/community-display";
 import { questionToPost, timeAgo } from "@/lib/post-display";
-import { getQuestionById, votePost } from "@/lib/questions.functions";
-import { createPostComment, listPostComments } from "@/lib/comments.functions";
+import { getMyVotes, getQuestionById, votePost } from "@/lib/questions.functions";
+import { createPostComment, deletePostComment, listPostComments } from "@/lib/comments.functions";
 import { listCommunities } from "@/lib/communities.functions";
 import { UserAvatar, useResolvedUniqueId } from "@/lib/identity";
 import { DEVICE_KEY, getOrCreateDeviceKey } from "@/lib/session";
 import { useSaved } from "@/lib/saved";
 import { shareUrl } from "@/lib/share";
+import { nextVoteValue, likeCountDelta, dislikeCountDelta } from "@/lib/vote";
 import type { Post } from "@/lib/feed-data";
+import { ProfileLink } from "@/components/profile-link";
 
 export const Route = createFileRoute("/p/$id")({
   component: PostPage,
@@ -48,8 +51,11 @@ function PostPage() {
   const fetchComments = useServerFn(listPostComments);
   const fetchCommunities = useServerFn(listCommunities);
   const submitComment = useServerFn(createPostComment);
+  const removeComment = useServerFn(deletePostComment);
   const vote = useServerFn(votePost);
+  const fetchMyVotes = useServerFn(getMyVotes);
   const { saved, toggle: toggleSaved } = useSaved(id);
+  const votingRef = useRef(false);
 
   const postQ = useQuery({
     queryKey: ["post", id],
@@ -63,21 +69,51 @@ function PostPage() {
   }, [postQ.data]);
 
   const [myVote, setMyVote] = useState(0);
-  const [votes, setVotes] = useState(0);
+  const [votes, setVotes] = useState<number | null>(null);
+  const [dislikes, setDislikes] = useState<number | null>(null);
+
   useEffect(() => {
-    if (post) setVotes(post.votes);
-  }, [post]);
-  useEffect(() => {
-    try {
-      const raw = localStorage.getItem("syncpedia_my_votes");
-      if (raw) {
-        const map = JSON.parse(raw) as Record<string, number>;
-        if (map[id]) setMyVote(map[id]!);
-      }
-    } catch {
-      /* ignore */
-    }
+    setVotes(null);
+    setDislikes(null);
+    setMyVote(0);
+    votingRef.current = false;
   }, [id]);
+
+  useEffect(() => {
+    if (post && votes === null) setVotes(Number(post.votes) || 0);
+    if (post && dislikes === null) setDislikes(Number(post.dislikes ?? 0));
+  }, [post, votes, dislikes]);
+
+  // Authoritative vote from DB (not localStorage alone) — fixes score jumps.
+  useEffect(() => {
+    let alive = true;
+    const deviceKey = getOrCreateDeviceKey();
+    if (!deviceKey || !id) return;
+    void fetchMyVotes({ data: { deviceKey, postIds: [id] } })
+      .then((map) => {
+        if (!alive) return;
+        const v = Number(map[id] ?? 0);
+        setMyVote(v === 1 || v === -1 ? v : 0);
+        try {
+          const raw = localStorage.getItem("syncpedia_my_votes");
+          const stored = raw ? (JSON.parse(raw) as Record<string, number>) : {};
+          if (v === 0) delete stored[id];
+          else stored[id] = v;
+          localStorage.setItem("syncpedia_my_votes", JSON.stringify(stored));
+        } catch {
+          /* ignore */
+        }
+      })
+      .catch(() => {
+        /* keep previous */
+      });
+    return () => {
+      alive = false;
+    };
+  }, [id, fetchMyVotes]);
+
+  const displayVotes = votes ?? post?.votes ?? 0;
+  const displayDislikes = dislikes ?? post?.dislikes ?? 0;
 
   const comQ = useQuery({
     queryKey: ["public", "communities"],
@@ -102,6 +138,7 @@ function PostPage() {
 
   const [replyText, setReplyText] = useState("");
   const [shareHint, setShareHint] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const messages: Reply[] = useMemo(() => {
     return (commentsQ.data ?? []).map((c) => ({
@@ -115,18 +152,30 @@ function PostPage() {
     }));
   }, [commentsQ.data]);
 
-  async function cast(value: 1 | -1) {
-    if (!isDbPost) return;
+  async function cast(clicked: 1 | -1) {
+    if (!isDbPost || votingRef.current) return;
     const deviceKey = getOrCreateDeviceKey();
     if (!deviceKey) return;
     const oldMine = myVote;
-    const optimisticMine = oldMine === value ? 0 : value;
-    setMyVote(optimisticMine);
-    setVotes((v) => v + (optimisticMine - oldMine));
+    const next = nextVoteValue(oldMine, clicked);
+    const baseLikes = votes ?? post?.votes ?? 0;
+    const baseDislikes = dislikes ?? post?.dislikes ?? 0;
+    const likesDelta = likeCountDelta(oldMine, next);
+    const dislikesDelta = dislikeCountDelta(oldMine, next);
+    votingRef.current = true;
+    setMyVote(next);
+    if (likesDelta !== 0) setVotes(Math.max(0, baseLikes + likesDelta));
+    if (dislikesDelta !== 0) setDislikes(Math.max(0, baseDislikes + dislikesDelta));
     try {
-      const res = await vote({ data: { postId: id, deviceKey, value } });
+      const res = await vote({ data: { postId: id, deviceKey, value: next } });
       setMyVote(res.value);
-      setVotes(res.votes);
+      const nextLikes = Math.max(0, res.votes);
+      const nextDislikes = Math.max(0, Number(res.dislikes ?? baseDislikes + dislikesDelta));
+      setVotes(nextLikes);
+      setDislikes(nextDislikes);
+      qc.setQueryData(["post", id], (old: Record<string, unknown> | undefined) =>
+        old ? { ...old, votes: nextLikes, dislikes: nextDislikes } : old,
+      );
       try {
         const raw = localStorage.getItem("syncpedia_my_votes");
         const map = raw ? (JSON.parse(raw) as Record<string, number>) : {};
@@ -137,10 +186,12 @@ function PostPage() {
         /* ignore */
       }
       void qc.invalidateQueries({ queryKey: ["feed", "new"] });
-      void qc.invalidateQueries({ queryKey: ["post", id] });
     } catch {
       setMyVote(oldMine);
-      setVotes(post?.votes ?? 0);
+      setVotes(baseLikes);
+      setDislikes(baseDislikes);
+    } finally {
+      votingRef.current = false;
     }
   }
 
@@ -175,7 +226,8 @@ function PostPage() {
   }
 
   const canSend = replyText.trim().length > 0;
-  const replyCount = commentsQ.isSuccess ? messages.length : post.comments;
+  // Never drop the badge when comments query settles (post.comments → messages.length flicker).
+  const replyCount = Math.max(post.comments, messages.length);
 
   async function sendReply() {
     const text = replyText.trim();
@@ -187,9 +239,36 @@ function PostPage() {
       setReplyText("");
       void qc.invalidateQueries({ queryKey: ["post-comments", id] });
       void qc.invalidateQueries({ queryKey: ["feed", "new"] });
-      void qc.invalidateQueries({ queryKey: ["post", id] });
-    } catch {
-      /* ignore */
+      qc.setQueryData(["post", id], (old: Record<string, unknown> | undefined) =>
+        old && typeof old.comments === "number"
+          ? { ...old, comments: old.comments + 1 }
+          : old,
+      );
+    } catch (err) {
+      alert(err instanceof Error ? err.message : "Could not reply");
+    }
+  }
+
+  async function onDeleteComment(commentId: string) {
+    if (!isDbPost || deletingId) return;
+    const ok = window.confirm("Delete this reply?");
+    if (!ok) return;
+    const deviceKey = localStorage.getItem(DEVICE_KEY) ?? getOrCreateDeviceKey();
+    if (!deviceKey) return;
+    setDeletingId(commentId);
+    try {
+      await removeComment({ data: { deviceKey, commentId } });
+      void qc.invalidateQueries({ queryKey: ["post-comments", id] });
+      void qc.invalidateQueries({ queryKey: ["feed", "new"] });
+      qc.setQueryData(["post", id], (old: Record<string, unknown> | undefined) =>
+        old && typeof old.comments === "number"
+          ? { ...old, comments: Math.max(0, old.comments - 1) }
+          : old,
+      );
+    } catch (err) {
+      alert(err instanceof Error ? err.message : "Could not delete");
+    } finally {
+      setDeletingId(null);
     }
   }
 
@@ -226,8 +305,15 @@ function PostPage() {
 
       <article className="border-b-[6px] border-surface px-5 py-5">
         <div className="flex items-center gap-2 text-[12px] text-ink-muted">
-          <UserAvatar uniqueId={post.unique_id || post.author} className="h-7 w-7 shrink-0" />
-          <span className="font-medium text-foreground">{post.unique_id}</span>
+          <ProfileLink uniqueId={post.unique_id || post.author} className="shrink-0">
+            <UserAvatar uniqueId={post.unique_id || post.author} className="h-7 w-7 shrink-0" />
+          </ProfileLink>
+          <ProfileLink
+            uniqueId={post.unique_id || post.author}
+            className="font-medium text-foreground hover:underline"
+          >
+            {post.unique_id}
+          </ProfileLink>
           {post.mentor ? <BadgeCheck strokeWidth={2} className="h-3.5 w-3.5 text-forest" /> : null}
           <span>·</span>
           <span>{post.role}</span>
@@ -240,42 +326,54 @@ function PostPage() {
         <p className="mt-3 text-[15px] leading-[1.6] text-foreground">{post.body}</p>
 
         <div className="mt-5 flex items-center gap-1.5 text-[12px] text-ink-muted">
-          <div className="flex items-center gap-0.5 rounded-full bg-surface px-1.5 py-1">
-            <button
-              type="button"
-              aria-label="Upvote"
-              onClick={() => void cast(1)}
-              className={
-                "grid h-7 w-7 place-items-center rounded-full " +
-                (myVote === 1 ? "text-orange" : "active:text-orange")
-              }
-            >
-              <ArrowBigUp strokeWidth={1.75} className="h-[18px] w-[18px]" />
-            </button>
-            <span className="min-w-[28px] text-center text-[12px] font-medium text-foreground tabular-nums">
-              {votes >= 1000 ? (votes / 1000).toFixed(1) + "k" : votes}
+          <button
+            type="button"
+            aria-label="Like"
+            aria-pressed={myVote === 1}
+            onClick={() => void cast(1)}
+            className={
+              "inline-flex h-9 items-center gap-1.5 rounded-full px-3 " +
+              (myVote === 1 ? "bg-orange/15 text-orange" : "bg-surface text-ink-muted")
+            }
+          >
+            <ArrowBigUp
+              strokeWidth={myVote === 1 ? 2.25 : 1.75}
+              className="h-[18px] w-[18px]"
+              fill={myVote === 1 ? "currentColor" : "none"}
+            />
+            <span className="text-[12px] font-semibold tabular-nums text-foreground">{displayVotes}</span>
+          </button>
+          <button
+            type="button"
+            aria-label="Dislike"
+            aria-pressed={myVote === -1}
+            onClick={() => void cast(-1)}
+            className={
+              "inline-flex h-9 items-center gap-1.5 rounded-full px-3 " +
+              (myVote === -1 ? "bg-[#4f7cff]/15 text-[#4f7cff]" : "bg-surface text-ink-muted")
+            }
+          >
+            <ArrowBigDown
+              strokeWidth={myVote === -1 ? 2.25 : 1.75}
+              className="h-[18px] w-[18px]"
+              fill={myVote === -1 ? "currentColor" : "none"}
+            />
+            <span className="text-[12px] font-semibold tabular-nums text-foreground">{displayDislikes}</span>
+          </button>
+          <button
+            type="button"
+            className="inline-flex h-9 min-w-[3.25rem] items-center justify-center gap-1.5 rounded-full bg-surface px-3"
+          >
+            <MessageCircle strokeWidth={1.75} className="h-[15px] w-[15px] shrink-0" />
+            <span className="inline-block w-[2ch] text-center tabular-nums text-foreground">
+              {replyCount}
             </span>
-            <button
-              type="button"
-              aria-label="Downvote"
-              onClick={() => void cast(-1)}
-              className={
-                "grid h-7 w-7 place-items-center rounded-full " +
-                (myVote === -1 ? "text-forest" : "active:text-forest")
-              }
-            >
-              <ArrowBigDown strokeWidth={1.75} className="h-[18px] w-[18px]" />
-            </button>
-          </div>
-          <button type="button" className="flex items-center gap-1.5 rounded-full bg-surface px-3 py-2">
-            <MessageCircle strokeWidth={1.75} className="h-[15px] w-[15px]" />
-            {replyCount}
           </button>
           <button
             type="button"
             aria-label="Share"
             onClick={() => void onShare()}
-            className="ml-auto grid h-9 w-9 place-items-center rounded-full bg-surface"
+            className="ml-auto grid h-9 w-9 shrink-0 place-items-center rounded-full bg-surface"
           >
             <Share2 strokeWidth={1.75} className="h-[15px] w-[15px]" />
           </button>
@@ -285,7 +383,7 @@ function PostPage() {
             aria-pressed={saved}
             onClick={toggleSaved}
             className={
-              "grid h-9 w-9 place-items-center rounded-full bg-surface " +
+              "grid h-9 w-9 shrink-0 place-items-center rounded-full bg-surface " +
               (saved ? "text-orange" : "")
             }
           >
@@ -296,9 +394,9 @@ function PostPage() {
             />
           </button>
         </div>
-        {shareHint ? (
-          <p className="mt-2 text-center text-[12px] text-ink-muted">{shareHint}</p>
-        ) : null}
+        <p className="mt-2 min-h-[1rem] text-center text-[12px] text-ink-muted">
+          {shareHint ?? "\u00a0"}
+        </p>
       </article>
 
       <div className="px-5 pb-28 pt-4">
@@ -306,14 +404,25 @@ function PostPage() {
           <h2 className="text-[14px] font-medium text-foreground">{replyCount} replies</h2>
         </div>
         {commentsQ.isLoading && isDbPost ? (
-          <div className="mt-6 grid place-items-center">
+          <div className="mt-6 grid min-h-[72px] place-items-center">
             <Loader2 className="h-5 w-5 animate-spin text-ink-muted" />
           </div>
         ) : (
-          <ul className="mt-4 space-y-4">
-            {messages.map((r) => (
-              <ChatBubble key={r.id} reply={r} isMe={!!myUid && r.unique_id === myUid} />
-            ))}
+          <ul className="mt-4 min-h-[72px] space-y-4">
+            {messages.map((r) => {
+              const mine =
+                !!myUid &&
+                r.unique_id.trim().toUpperCase() === myUid.trim().toUpperCase();
+              return (
+                <ChatBubble
+                  key={r.id}
+                  reply={r}
+                  isMe={mine}
+                  deleting={deletingId === r.id}
+                  onDelete={mine ? () => void onDeleteComment(r.id) : undefined}
+                />
+              );
+            })}
           </ul>
         )}
       </div>
@@ -345,19 +454,31 @@ function PostPage() {
   );
 }
 
-function ChatBubble({ reply, isMe }: { reply: Reply; isMe: boolean }) {
+function ChatBubble({
+  reply,
+  isMe,
+  onDelete,
+  deleting,
+}: {
+  reply: Reply;
+  isMe: boolean;
+  onDelete?: () => void;
+  deleting?: boolean;
+}) {
   return (
     <li>
       <div className={`flex items-end gap-2 ${isMe ? "flex-row-reverse" : ""}`}>
-        <UserAvatar uniqueId={reply.unique_id} className="h-7 w-7 shrink-0" />
+        <ProfileLink uniqueId={reply.unique_id} className="shrink-0">
+          <UserAvatar uniqueId={reply.unique_id} className="h-7 w-7 shrink-0" />
+        </ProfileLink>
         <div className="min-w-0 max-w-[80%]">
           <div
             className={`mb-1 flex flex-wrap items-center gap-1.5 px-1 text-[11px] text-ink-muted ${isMe ? "justify-end" : ""}`}
           >
-            <span className="font-medium text-foreground">{reply.unique_id}</span>
+            <ProfileLink uniqueId={reply.unique_id} className="font-medium text-foreground hover:underline">
+              {reply.unique_id}
+            </ProfileLink>
             {reply.mentor ? <BadgeCheck strokeWidth={2.25} className="h-3 w-3 text-forest" /> : null}
-            <span>·</span>
-            <span className="truncate">{reply.role}</span>
             <span>·</span>
             <span>{reply.time}</span>
           </div>
@@ -370,6 +491,23 @@ function ChatBubble({ reply, isMe }: { reply: Reply; isMe: boolean }) {
           >
             {reply.body}
           </div>
+          {onDelete ? (
+            <div className={`mt-1.5 flex ${isMe ? "justify-end" : "justify-start"}`}>
+              <button
+                type="button"
+                disabled={deleting}
+                onClick={onDelete}
+                className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium text-destructive ring-1 ring-destructive/30 active:scale-95 disabled:opacity-50"
+              >
+                {deleting ? (
+                  <Loader2 className="h-3 w-3 animate-spin" />
+                ) : (
+                  <Trash2 strokeWidth={2} className="h-3 w-3" />
+                )}
+                {deleting ? "Deleting…" : "Delete"}
+              </button>
+            </div>
+          ) : null}
         </div>
       </div>
     </li>

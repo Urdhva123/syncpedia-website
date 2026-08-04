@@ -63,6 +63,8 @@ export type Post = {
   body: string;
   image?: string;
   votes: number;
+  /** Separate dislike count — does not reduce likes. */
+  dislikes?: number;
   comments: number;
   tag?: string;
   kind: PostKind;

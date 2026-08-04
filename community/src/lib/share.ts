@@ -27,3 +27,10 @@ export function postSharePath(postId: string): string {
   if (typeof window === "undefined") return `/p/${postId}`;
   return `${window.location.origin}/p/${postId}`;
 }
+
+/** Public profile URL others can open to Follow you. */
+export function profileSharePath(uniqueId: string): string {
+  const id = uniqueId.trim();
+  if (typeof window === "undefined") return `/u/${encodeURIComponent(id)}`;
+  return `${window.location.origin}/u/${encodeURIComponent(id)}`;
+}

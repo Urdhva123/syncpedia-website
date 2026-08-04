@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Settings, BadgeCheck, FileText, Pencil, Check, X, Bookmark, Users } from "lucide-react";
+import { Settings, BadgeCheck, FileText, Pencil, Check, X, Bookmark, Users, Share2, Copy, MessageCircle } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -24,6 +24,7 @@ import { useSavedIds } from "@/lib/saved";
 import { fetchQuestionsFeed } from "@/lib/questions-feed-client";
 import { questionToPost } from "@/lib/post-display";
 import { pageHead } from "@/lib/seo";
+import { profileSharePath, shareUrl } from "@/lib/share";
 
 export const Route = createFileRoute("/profile")({
   head: () =>
@@ -80,6 +81,7 @@ function ProfilePage() {
   const [bio, setBio] = useState<string>("");
   const [editingBio, setEditingBio] = useState(false);
   const [bioDraft, setBioDraft] = useState("");
+  const [shareHint, setShareHint] = useState<string | null>(null);
 
   useEffect(() => {
     try {
@@ -104,6 +106,50 @@ function ProfilePage() {
         JSON.stringify({ ...p, bio: next }),
       );
     } catch {}
+  }
+
+  async function shareMyProfile() {
+    const id = identity.uniqueId?.trim();
+    if (!id) {
+      setShareHint("Set up your Syncpedia ID in Settings first");
+      window.setTimeout(() => setShareHint(null), 2500);
+      return;
+    }
+    const url = profileSharePath(id);
+    const result = await shareUrl({
+      title: `${profileName} on Syncpedia`,
+      text: `Follow me on Syncpedia — my ID is ${id}`,
+      url,
+    });
+    if (result === "shared") {
+      setShareHint("Shared — they can open the link and tap Follow");
+    } else if (result === "copied") {
+      setShareHint("Link copied — send it so they can Follow you");
+    } else {
+      try {
+        await navigator.clipboard.writeText(`${id}\n${url}`);
+        setShareHint("ID & link copied");
+      } catch {
+        setShareHint(`Your ID: ${id}`);
+      }
+    }
+    window.setTimeout(() => setShareHint(null), 2800);
+  }
+
+  async function copyMyId() {
+    const id = identity.uniqueId?.trim();
+    if (!id) {
+      setShareHint("Set up your Syncpedia ID in Settings first");
+      window.setTimeout(() => setShareHint(null), 2500);
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(id);
+      setShareHint("ID copied — send it to friends");
+    } catch {
+      setShareHint(id);
+    }
+    window.setTimeout(() => setShareHint(null), 2500);
   }
 
   const listMine = useServerFn(listMyQuestions);
@@ -156,13 +202,23 @@ function ProfilePage() {
         title="Profile"
         className="border-b-0 bg-transparent"
         right={
-          <Link
-            to="/settings"
-            aria-label="Settings"
-            className="gaming-chrome-btn grid h-9 w-9 place-items-center rounded-full transition-transform"
-          >
-            <Settings strokeWidth={1.75} className="h-[18px] w-[18px]" />
-          </Link>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              aria-label="Share profile"
+              onClick={() => void shareMyProfile()}
+              className="gaming-chrome-btn grid h-9 w-9 place-items-center rounded-full transition-transform"
+            >
+              <Share2 strokeWidth={1.75} className="h-[18px] w-[18px]" />
+            </button>
+            <Link
+              to="/settings"
+              aria-label="Settings"
+              className="gaming-chrome-btn grid h-9 w-9 place-items-center rounded-full transition-transform"
+            >
+              <Settings strokeWidth={1.75} className="h-[18px] w-[18px]" />
+            </Link>
+          </div>
         }
       />
       </SocialMesh>
@@ -192,6 +248,39 @@ function ProfilePage() {
             </div>
           </div>
         </div>
+        <div className="mt-3.5 flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => void shareMyProfile()}
+            className="inline-flex items-center gap-1.5 rounded-full bg-orange px-3 py-1.5 text-[12px] font-semibold text-white shadow-[0_4px_14px_-6px_rgba(255,106,19,0.5)] active:scale-[0.97]"
+          >
+            <Share2 strokeWidth={2} className="h-3.5 w-3.5" />
+            Share
+          </button>
+          <button
+            type="button"
+            onClick={() => void copyMyId()}
+            className="inline-flex items-center gap-1.5 rounded-full bg-surface px-3 py-1.5 text-[12px] font-semibold text-foreground ring-1 ring-hairline active:scale-[0.97]"
+            aria-label="Copy Syncpedia ID"
+          >
+            <Copy strokeWidth={1.75} className="h-3.5 w-3.5" />
+            Copy ID
+          </button>
+          <Link
+            to="/messages"
+            className="inline-flex items-center gap-1.5 rounded-full bg-surface px-3 py-1.5 text-[12px] font-semibold text-foreground ring-1 ring-hairline active:scale-[0.97]"
+          >
+            <MessageCircle strokeWidth={1.75} className="h-3.5 w-3.5" />
+            Messages
+          </Link>
+        </div>
+        {shareHint ? (
+          <p className="mt-2 text-[11px] font-medium text-forest">{shareHint}</p>
+        ) : (
+          <p className="mt-2 text-[11px] text-ink-muted">
+            Friends open your link → tap Follow · requests & chat in Messages
+          </p>
+        )}
         <div className="mt-5 flex items-center justify-around rounded-2xl bg-surface/60 px-2 py-3 text-[13px]">
           <Stat n={String(mapped.length)} l="Posts" />
           <Stat n={String(mapped.reduce((s, p) => s + p.votes, 0))} l="Merit" />

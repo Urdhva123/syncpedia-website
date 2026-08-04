@@ -9,6 +9,7 @@ export type DbQuestion = {
   body: string;
   tag: string | null;
   votes: number;
+  dislikes: number;
   comments: number;
   created_at: string;
   hidden: boolean;
@@ -34,8 +35,8 @@ export const getQuestionById = createServerFn({ method: "GET" })
     const s = await getDb();
     if (!s) return null;
     const rows = (await s`
-      SELECT id, author, initials, unique_id, community_slug, title, body, tag, votes, comments,
-             created_at, hidden
+      SELECT id, author, initials, unique_id, community_slug, title, body, tag, votes,
+             COALESCE(dislikes, 0) AS dislikes, comments, created_at, hidden
       FROM questions
       WHERE id = ${data.id} AND hidden = false
       LIMIT 1
@@ -51,8 +52,8 @@ export const listCommunityQuestions = createServerFn({ method: "GET" })
   .handler(async ({ data }) => {
     const { sql } = await import("./db.server");
     const rows = (await sql()`
-      SELECT id, author, initials, unique_id, community_slug, title, body, tag, votes, comments,
-             created_at, hidden
+      SELECT id, author, initials, unique_id, community_slug, title, body, tag, votes,
+             COALESCE(dislikes, 0) AS dislikes, comments, created_at, hidden
       FROM questions
       WHERE hidden = false
         AND community_slug = ${data.slug}
@@ -68,7 +69,8 @@ export const listAllQuestions = createServerFn({ method: "GET" }).handler(async 
   await requireAdmin();
   const { sql } = await import("./db.server");
   const rows = (await sql()`
-    SELECT id, author, initials, unique_id, community_slug, title, body, tag, votes, comments, created_at, hidden
+    SELECT id, author, initials, unique_id, community_slug, title, body, tag, votes,
+           COALESCE(dislikes, 0) AS dislikes, comments, created_at, hidden
     FROM questions
     ORDER BY created_at DESC
     LIMIT 200
@@ -82,7 +84,8 @@ export const listMyQuestions = createServerFn({ method: "POST" })
     if (!data.uniqueId) return [] as DbQuestion[];
     const { sql } = await import("./db.server");
     const rows = (await sql()`
-      SELECT id, author, initials, unique_id, community_slug, title, body, tag, votes, comments, created_at, hidden
+      SELECT id, author, initials, unique_id, community_slug, title, body, tag, votes,
+             COALESCE(dislikes, 0) AS dislikes, comments, created_at, hidden
       FROM questions
       WHERE unique_id = ${data.uniqueId} AND hidden = false
       ORDER BY created_at DESC
@@ -184,32 +187,54 @@ export const votePost = createServerFn({ method: "POST" })
     if (!postId) throw new Error("postId required");
     if (!d.deviceKey?.trim()) throw new Error("deviceKey required");
     if (![-1, 0, 1].includes(d.value)) throw new Error("invalid value");
-    return { postId, deviceKey: d.deviceKey.trim(), value: d.value };
+    return { postId, deviceKey: d.deviceKey.trim(), value: d.value as -1 | 0 | 1 };
   })
   .handler(async ({ data }) => {
     const { isValidDeviceKey, rateLimit } = await import("./security.server");
     if (!isValidDeviceKey(data.deviceKey)) throw new Error("Invalid session");
     rateLimit(`vote:${data.deviceKey}`, 80, 60_000);
     const { sql } = await import("./db.server");
+    await sql()`ALTER TABLE questions ADD COLUMN IF NOT EXISTS dislikes integer DEFAULT 0`;
     const existing = (await sql()`
       SELECT value FROM post_votes
       WHERE post_id = ${data.postId} AND device_key = ${data.deviceKey}
       LIMIT 1
     `) as { value: number }[];
-    const oldValue = existing[0]?.value ?? 0;
-    const newValue = oldValue === data.value ? 0 : data.value;
-    const delta = newValue - oldValue;
-    if (delta !== 0) {
-      await sql()`
-        INSERT INTO post_votes (post_id, device_key, value, updated_at)
-        VALUES (${data.postId}, ${data.deviceKey}, ${newValue}, now())
-        ON CONFLICT (post_id, device_key)
-        DO UPDATE SET value = EXCLUDED.value, updated_at = now()
-      `;
-      await sql()`UPDATE questions SET votes = votes + ${delta} WHERE id = ${data.postId}`;
+    const oldValue = Number(existing[0]?.value ?? 0);
+    const newValue = data.value;
+    const likeDelta = (newValue === 1 ? 1 : 0) - (oldValue === 1 ? 1 : 0);
+    const dislikeDelta = (newValue === -1 ? 1 : 0) - (oldValue === -1 ? 1 : 0);
+    if (newValue !== oldValue) {
+      if (newValue === 0) {
+        await sql()`
+          DELETE FROM post_votes
+          WHERE post_id = ${data.postId} AND device_key = ${data.deviceKey}
+        `;
+      } else {
+        await sql()`
+          INSERT INTO post_votes (post_id, device_key, value, updated_at)
+          VALUES (${data.postId}, ${data.deviceKey}, ${newValue}, now())
+          ON CONFLICT (post_id, device_key)
+          DO UPDATE SET value = EXCLUDED.value, updated_at = now()
+        `;
+      }
+      if (likeDelta !== 0) {
+        await sql()`UPDATE questions SET votes = GREATEST(0, votes + ${likeDelta}) WHERE id = ${data.postId}`;
+      }
+      if (dislikeDelta !== 0) {
+        await sql()`UPDATE questions SET dislikes = GREATEST(0, COALESCE(dislikes, 0) + ${dislikeDelta}) WHERE id = ${data.postId}`;
+      }
     }
-    const rows = (await sql()`SELECT votes FROM questions WHERE id = ${data.postId} LIMIT 1`) as { votes: number }[];
-    return { value: newValue, votes: rows[0]?.votes ?? 0 };
+    const rows = (await sql()`
+      SELECT votes, COALESCE(dislikes, 0) AS dislikes FROM questions WHERE id = ${data.postId} LIMIT 1
+    `) as { votes: number; dislikes: number }[];
+    return {
+      value: newValue,
+      votes: Math.max(0, Number(rows[0]?.votes ?? 0)),
+      dislikes: Math.max(0, Number(rows[0]?.dislikes ?? 0)),
+      likeDelta,
+      dislikeDelta,
+    };
   });
 
 export const getMyVotes = createServerFn({ method: "POST" })

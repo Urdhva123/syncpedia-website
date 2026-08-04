@@ -32,6 +32,7 @@ export function questionToPost(q: DbQuestion): Post {
     title: q.title,
     body: q.body,
     votes: q.votes,
+    dislikes: Number(q.dislikes ?? 0),
     comments: q.comments,
     tag: q.tag ?? undefined,
     kind,

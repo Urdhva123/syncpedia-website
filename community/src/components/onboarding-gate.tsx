@@ -18,6 +18,7 @@ import { useIdentity, avatarPrefsFromProfile } from "@/lib/identity";
 import { GoogleContinueButton, useGoogleAuth } from "@/components/google-auth";
 import { SyncpediaLogo, SyncpediaWordmark } from "@/components/syncpedia-logo";
 import {
+  DEVICE_KEY,
   INTERESTS_KEY,
   SIGNED_OUT_EVENT,
   OPEN_ONBOARDING_EVENT,
@@ -307,13 +308,12 @@ export function OnboardingGate() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mounted]);
 
-  // Always same tree shape for SSR + hydration (splash), then client updates
-  if (!mounted || (!authReady && !profile)) {
-    return (
-      <div suppressHydrationWarning>
-        <AuthResolvingSplash />
-      </div>
-    );
+  // Client-only chrome: SSR + first paint must be null (matches AppMobileChrome).
+  // Rendering splash in SSR HTML caused React #418 when client tree diverged.
+  if (!mounted) return null;
+
+  if (!authReady && !profile) {
+    return <AuthResolvingSplash />;
   }
 
   if (profile) return null;

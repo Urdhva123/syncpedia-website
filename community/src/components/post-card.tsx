@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowUp, ArrowDown, MessageCircle, Bookmark, Share2 } from "lucide-react";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQueryClient } from "@tanstack/react-query";
 import { KIND_BUCKET, KIND_LABEL, type Post } from "@/lib/feed-data";
@@ -8,10 +8,12 @@ import { displayCommunityForSlug, type DisplayCommunity } from "@/lib/community-
 import { CommunityIcon } from "@/components/community-icon";
 import { UserAvatar } from "@/lib/identity";
 import { useDensity } from "@/lib/density";
-import { votePost } from "@/lib/questions.functions";
+import { getMyVotes, votePost } from "@/lib/questions.functions";
 import { useSaved } from "@/lib/saved";
 import { getOrCreateDeviceKey } from "@/lib/session";
 import { postSharePath, shareUrl } from "@/lib/share";
+import { nextVoteValue, likeCountDelta, dislikeCountDelta } from "@/lib/vote";
+import { ProfileLink } from "@/components/profile-link";
 
 export function PostCard({
   post,
@@ -30,31 +32,62 @@ export function PostCard({
   const bucket = KIND_BUCKET[post.kind];
   const kindLabel = KIND_LABEL[post.kind];
   const vote = useServerFn(votePost);
+  const fetchMyVotes = useServerFn(getMyVotes);
   const qc = useQueryClient();
-  const [myVote, setMyVote] = useState<number>(0);
-  const [votes, setVotes] = useState<number>(post.votes);
-  useEffect(() => setVotes(post.votes), [post.votes]);
-  useEffect(() => {
+  const [myVote, setMyVote] = useState<number>(() => {
     try {
       const raw = localStorage.getItem("syncpedia_my_votes");
-      if (raw) {
-        const map = JSON.parse(raw) as Record<string, number>;
-        if (map[post.id]) setMyVote(map[post.id]);
-      }
-    } catch {}
-  }, [post.id]);
+      const map = raw ? (JSON.parse(raw) as Record<string, number>) : {};
+      const v = Number(map[post.id] ?? 0);
+      return v === 1 || v === -1 ? v : 0;
+    } catch {
+      return 0;
+    }
+  });
+  const [votes, setVotes] = useState<number>(post.votes);
+  const [dislikes, setDislikes] = useState<number>(Number(post.dislikes ?? 0));
+  const votingRef = useRef(false);
 
-  async function cast(value: 1 | -1) {
+  useEffect(() => {
+    setVotes(post.votes);
+    setDislikes(Number(post.dislikes ?? 0));
+  }, [post.id, post.votes, post.dislikes]);
+
+  useEffect(() => {
+    let alive = true;
+    const deviceKey = getOrCreateDeviceKey();
+    if (!deviceKey) return;
+    void fetchMyVotes({ data: { deviceKey, postIds: [post.id] } })
+      .then((map) => {
+        if (!alive) return;
+        const v = Number(map[post.id] ?? 0);
+        setMyVote(v === 1 || v === -1 ? v : 0);
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [post.id, fetchMyVotes]);
+
+  async function cast(clicked: 1 | -1) {
+    if (votingRef.current) return;
     const deviceKey = getOrCreateDeviceKey();
     if (!deviceKey) return;
     const oldMine = myVote;
-    const optimisticMine = oldMine === value ? 0 : value;
-    setMyVote(optimisticMine);
-    setVotes((v) => v + (optimisticMine - oldMine));
+    const next = nextVoteValue(oldMine, clicked);
+    const baseLikes = votes;
+    const baseDislikes = dislikes;
+    const likesDelta = likeCountDelta(oldMine, next);
+    const dislikesDelta = dislikeCountDelta(oldMine, next);
+    votingRef.current = true;
+    setMyVote(next);
+    if (likesDelta !== 0) setVotes(Math.max(0, baseLikes + likesDelta));
+    if (dislikesDelta !== 0) setDislikes(Math.max(0, baseDislikes + dislikesDelta));
     try {
-      const res = await vote({ data: { postId: post.id, deviceKey, value } });
+      const res = await vote({ data: { postId: post.id, deviceKey, value: next } });
       setMyVote(res.value);
-      setVotes(res.votes);
+      setVotes(Math.max(0, res.votes));
+      setDislikes(Math.max(0, Number(res.dislikes ?? baseDislikes + dislikesDelta)));
       try {
         const raw = localStorage.getItem("syncpedia_my_votes");
         const map = raw ? (JSON.parse(raw) as Record<string, number>) : {};
@@ -65,7 +98,10 @@ export function PostCard({
       qc.invalidateQueries({ queryKey: ["my-posts"] });
     } catch {
       setMyVote(oldMine);
-      setVotes(post.votes);
+      setVotes(baseLikes);
+      setDislikes(baseDislikes);
+    } finally {
+      votingRef.current = false;
     }
   }
 
@@ -79,17 +115,22 @@ export function PostCard({
       <header className={"flex items-start " + (compact ? "gap-2" : "gap-2.5")}>
         {questionFeed ? (
           <>
-            <UserAvatar
-              uniqueId={post.unique_id || post.author}
-              label={post.initials || undefined}
-              lite
-              className={compact ? "h-8 w-8" : "h-9 w-9"}
-            />
+            <ProfileLink uniqueId={post.unique_id || post.author} className="shrink-0">
+              <UserAvatar
+                uniqueId={post.unique_id || post.author}
+                label={post.initials || undefined}
+                lite
+                className={compact ? "h-8 w-8" : "h-9 w-9"}
+              />
+            </ProfileLink>
             <div className="min-w-0 flex-1 leading-tight">
               <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
-                <span className="text-[14px] font-semibold tracking-tight text-foreground">
+                <ProfileLink
+                  uniqueId={post.unique_id || post.author}
+                  className="text-[14px] font-semibold tracking-tight text-foreground hover:underline"
+                >
                   {post.unique_id}
-                </span>
+                </ProfileLink>
                 <span className="text-[11px] text-ink-muted">·</span>
                 <span className="text-[11px] font-medium text-ink-muted">{post.role}</span>
                 <span className="text-[11px] text-ink-muted">·</span>
@@ -131,8 +172,15 @@ export function PostCard({
                 c/{community.slug}
               </Link>
               <span className="mt-0.5 flex items-center gap-1.5 truncate text-[11px] text-ink-muted">
-                <UserAvatar uniqueId={post.unique_id || post.author} lite className="h-4 w-4 shrink-0" />
-                <span className="truncate font-medium text-foreground/80">{post.unique_id}</span>
+                <ProfileLink uniqueId={post.unique_id || post.author} className="inline-flex shrink-0">
+                  <UserAvatar uniqueId={post.unique_id || post.author} lite className="h-4 w-4 shrink-0" />
+                </ProfileLink>
+                <ProfileLink
+                  uniqueId={post.unique_id || post.author}
+                  className="truncate font-medium text-foreground/80 hover:underline"
+                >
+                  {post.unique_id}
+                </ProfileLink>
                 <span>·</span>
                 <span>{post.time}</span>
               </span>
@@ -176,39 +224,51 @@ export function PostCard({
           onClick={(e) => {
             e.preventDefault();
             e.stopPropagation();
-            cast(1);
+            void cast(1);
           }}
-          aria-label="Upvote"
+          aria-label="Like"
+          aria-pressed={myVote === 1}
           className={
             "inline-flex items-center gap-1.5 rounded-full active:scale-95 " +
-            (myVote === 1 ? "bg-lime/15 text-lime ring-1 ring-lime/25 " : "bg-surface/[0.06] ") +
+            (myVote === 1 ? "bg-orange/15 text-orange ring-1 ring-orange/25 " : "bg-surface/[0.06] ") +
             (compact ? "px-2.5 py-1" : "px-3 py-1.5")
           }
         >
-          <ArrowUp strokeWidth={2} className="h-[14px] w-[14px]" />
+          <ArrowUp strokeWidth={2} className="h-[14px] w-[14px]" fill={myVote === 1 ? "currentColor" : "none"} />
           <span
             className={
               "text-[12px] font-medium tabular-nums " +
-              (myVote === 1 ? "text-lime" : "text-foreground")
+              (myVote === 1 ? "text-orange" : "text-foreground")
             }
           >
-            {formatNumber(votes)}
+            {votes}
           </span>
         </button>
         <button
           onClick={(e) => {
             e.preventDefault();
             e.stopPropagation();
-            cast(-1);
+            void cast(-1);
           }}
-          aria-label="Downvote"
+          aria-label="Dislike"
+          aria-pressed={myVote === -1}
           className={
-            "ml-1.5 inline-flex items-center rounded-full active:scale-95 " +
-            (myVote === -1 ? "bg-orange/15 text-orange ring-1 ring-orange/25 " : "bg-surface/[0.06] text-ink-muted ") +
+            "ml-1.5 inline-flex items-center gap-1.5 rounded-full active:scale-95 " +
+            (myVote === -1
+              ? "bg-[#4f7cff]/15 text-[#4f7cff] ring-1 ring-[#4f7cff]/25 "
+              : "bg-surface/[0.06] text-ink-muted ") +
             (compact ? "px-2.5 py-1" : "px-3 py-1.5")
           }
         >
-          <ArrowDown strokeWidth={2} className="h-[14px] w-[14px]" />
+          <ArrowDown strokeWidth={2} className="h-[14px] w-[14px]" fill={myVote === -1 ? "currentColor" : "none"} />
+          <span
+            className={
+              "text-[12px] font-medium tabular-nums " +
+              (myVote === -1 ? "text-[#4f7cff]" : "text-foreground")
+            }
+          >
+            {dislikes}
+          </span>
         </button>
         <Link
           to="/p/$id"

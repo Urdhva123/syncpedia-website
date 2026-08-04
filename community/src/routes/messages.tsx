@@ -1,11 +1,15 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { ChevronLeft, MessageCircle, UserPlus, Sparkles } from "lucide-react";
-import { useState } from "react";
+import { ChevronLeft, MessageCircle, UserPlus, Sparkles, Bell } from "lucide-react";
+import { useEffect, useState } from "react";
 import { useIdentity } from "@/lib/identity";
 import { useDeviceKey } from "@/lib/use-device-key";
-import { listThreads, listIncomingRequests, respondFollowRequest } from "@/lib/social.functions";
+import {
+  listThreads,
+  listIncomingRequests,
+  respondFollowRequest,
+} from "@/lib/social.functions";
 import { MobileShell, MobileHeader } from "@/components/mobile-shell";
 import {
   SocialCard,
@@ -16,7 +20,12 @@ import {
   SocialMesh,
   SocialSectionLabel,
 } from "@/components/social-ui";
+import { WhatsAppChat } from "@/components/whatsapp-chat";
 import { pageHead } from "@/lib/seo";
+import {
+  enablePushNotifications,
+  isPushEnabled,
+} from "@/lib/push-client";
 
 export const Route = createFileRoute("/messages")({
   head: () =>
@@ -42,26 +51,55 @@ function formatThreadTime(iso: string): string {
 function MessagesRoute() {
   const { uniqueId } = useIdentity();
   const me = uniqueId ?? "";
-  const { deviceKey } = useDeviceKey();
-  const navigate = useNavigate();
+  const { deviceKey, hydrated } = useDeviceKey();
   const queryClient = useQueryClient();
   const fThreads = useServerFn(listThreads);
   const fRequests = useServerFn(listIncomingRequests);
   const fRespond = useServerFn(respondFollowRequest);
   const [actionError, setActionError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [openChat, setOpenChat] = useState<{ threadId: string; otherId: string } | null>(null);
+  const [pushOn, setPushOn] = useState(false);
+  const [pushBusy, setPushBusy] = useState(false);
+  const [pushHint, setPushHint] = useState<string | null>(null);
+
+  useEffect(() => {
+    setPushOn(isPushEnabled());
+  }, []);
+
+  async function turnOnPush() {
+    if (pushBusy || !me) return;
+    setPushBusy(true);
+    setPushHint(null);
+    try {
+      const res = await enablePushNotifications(me);
+      if (res.ok) {
+        setPushOn(true);
+        setPushHint("Notifications on — you’ll get alerts for new messages");
+      } else if (res.reason === "denied") {
+        setPushHint("Notifications blocked — allow them in browser settings");
+      } else if (res.reason === "no-vapid") {
+        setPushHint("Notifications not configured yet — try again later");
+      } else {
+        setPushHint("Could not enable notifications on this device");
+      }
+    } finally {
+      setPushBusy(false);
+      window.setTimeout(() => setPushHint(null), 3500);
+    }
+  }
 
   const threads = useQuery({
     queryKey: ["dm-threads", me, deviceKey],
     queryFn: () => fThreads({ data: { deviceKey, meId: me } }),
-    enabled: !!me && !!deviceKey,
+    enabled: hydrated && !!me && !!deviceKey,
     refetchInterval: 15_000,
   });
 
   const requests = useQuery({
     queryKey: ["follow-requests", me, deviceKey],
     queryFn: () => fRequests({ data: { deviceKey, meId: me } }),
-    enabled: !!me && !!deviceKey,
+    enabled: hydrated && !!me && !!deviceKey,
     refetchInterval: 30_000,
   });
 
@@ -72,7 +110,6 @@ function MessagesRoute() {
       return fRespond({ data: { deviceKey, meId: me, requesterId, accept } });
     },
     onSuccess: async (_data, vars) => {
-      // Optimistic remove so Accept/Later feel instant
       queryClient.setQueryData(
         ["follow-requests", me, deviceKey],
         (prev: { id: string; requesterId: string; createdAt: string }[] | undefined) =>
@@ -92,6 +129,21 @@ function MessagesRoute() {
 
   const requestAvatars = (requests.data ?? []).map((r) => r.requesterId);
 
+  if (openChat) {
+    return (
+      <WhatsAppChat
+        threadId={openChat.threadId}
+        otherId={openChat.otherId}
+        me={me}
+        deviceKey={deviceKey}
+        onBack={() => {
+          setOpenChat(null);
+          void queryClient.invalidateQueries({ queryKey: ["dm-threads", me] });
+        }}
+      />
+    );
+  }
+
   return (
     <MobileShell>
       <SocialMesh>
@@ -100,7 +152,11 @@ function MessagesRoute() {
           subtitle="Your circle · chat when you're mutual"
           className="border-b-0 bg-transparent"
           left={
-            <Link to="/" aria-label="Back" className="grid h-9 w-9 place-items-center rounded-full bg-background/80 shadow-sm ring-1 ring-hairline">
+            <Link
+              to="/"
+              aria-label="Back"
+              className="grid h-9 w-9 place-items-center rounded-full bg-background/80 shadow-sm ring-1 ring-hairline"
+            >
               <ChevronLeft strokeWidth={1.75} className="h-[18px] w-[18px]" />
             </Link>
           }
@@ -114,6 +170,30 @@ function MessagesRoute() {
           subtitle="Find students in communities & accept follow requests"
           avatars={requestAvatars}
         />
+
+        {!pushOn && me ? (
+          <button
+            type="button"
+            onClick={() => void turnOnPush()}
+            disabled={pushBusy}
+            className="mt-3 flex w-full items-center gap-3 rounded-2xl border border-orange/25 bg-orange/10 px-4 py-3 text-left active:scale-[0.99] disabled:opacity-60"
+          >
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-orange/20 text-orange">
+              <Bell strokeWidth={1.75} className="h-4 w-4" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[13px] font-semibold text-foreground">
+                {pushBusy ? "Enabling…" : "Get message notifications"}
+              </span>
+              <span className="block text-[11px] text-ink-muted">
+                Know when friends message you — even if the app is closed
+              </span>
+            </span>
+          </button>
+        ) : null}
+        {pushHint ? (
+          <p className="mt-2 text-center text-[12px] font-medium text-forest">{pushHint}</p>
+        ) : null}
 
         {actionError ? (
           <p className="mt-3 rounded-xl bg-destructive/10 px-3 py-2 text-center text-[12px] text-destructive">
@@ -147,7 +227,9 @@ function MessagesRoute() {
         <section className="mt-6 pb-6">
           <SocialSectionLabel>Conversations</SocialSectionLabel>
 
-          {!me || !deviceKey ? (
+          {!hydrated ? (
+            <p className="mt-6 text-center text-[13px] text-ink-muted">Loading…</p>
+          ) : !me || !deviceKey ? (
             <p className="mt-6 text-center text-[13px] text-ink-muted">Finish setup to start chatting.</p>
           ) : threads.isLoading ? (
             <div className="mt-4 space-y-2.5 animate-pulse">
@@ -181,7 +263,8 @@ function MessagesRoute() {
                       uniqueId={t.otherId}
                       preview={t.preview ?? "Say hi 👋"}
                       time={formatThreadTime(t.lastMessageAt)}
-                      onClick={() => navigate({ to: "/messages/$threadId", params: { threadId: t.id } })}
+                      unread={(t.unreadCount ?? 0) > 0}
+                      onClick={() => setOpenChat({ threadId: t.id, otherId: t.otherId })}
                     />
                   </li>
                 ))}

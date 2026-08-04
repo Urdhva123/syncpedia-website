@@ -8,8 +8,8 @@ export async function queryRecentQuestions(limit = 50): Promise<DbQuestion[]> {
   try {
     const { sql } = await import("./db.server");
     const rows = (await sql()`
-      SELECT id, author, initials, unique_id, community_slug, title, body, tag, votes, comments,
-             created_at, hidden
+      SELECT id, author, initials, unique_id, community_slug, title, body, tag, votes,
+             COALESCE(dislikes, 0) AS dislikes, comments, created_at, hidden
       FROM questions
       WHERE hidden = false
         AND id NOT LIKE 'seed_%'

@@ -1,6 +1,6 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { Plus, Rows3, Rows2 } from "lucide-react";
-import { useEffect, useLayoutEffect, useState, useSyncExternalStore, type ComponentType, type ReactNode, type SVGProps } from "react";
+import { useEffect, useLayoutEffect, useState, type ComponentType, type ReactNode, type SVGProps } from "react";
 import {
   HomeIcon,
   UserGroupIcon,
@@ -8,6 +8,7 @@ import {
   BriefcaseIcon,
 } from "@heroicons/react/24/solid";
 import { useDensity } from "@/lib/density";
+import { useT } from "@/lib/i18n/provider";
 import { useEarningsEnabled } from "@/lib/use-feature-flags";
 
 type IconType = ComponentType<SVGProps<SVGSVGElement>>;
@@ -24,23 +25,6 @@ const IMMERSIVE_ROUTE_IDS = new Set([
   "/quizzes/$id",
 ]);
 
-function subscribePathname(cb: () => void) {
-  window.addEventListener("popstate", cb);
-  window.addEventListener("syncpedia:navigate", cb);
-  return () => {
-    window.removeEventListener("popstate", cb);
-    window.removeEventListener("syncpedia:navigate", cb);
-  };
-}
-
-function getClientPathname() {
-  return window.location.pathname;
-}
-
-function useClientPathname() {
-  return useSyncExternalStore(subscribePathname, getClientPathname, () => "");
-}
-
 /** Hide bottom tab bar on detail pages, admin, and other full-screen views. */
 export function isAskRoute(pathname: string): boolean {
   const path = (pathname.split("?")[0]?.split("#")[0] ?? pathname).replace(/\/+$/, "") || "/";
@@ -50,6 +34,7 @@ export function isAskRoute(pathname: string): boolean {
 export function isImmersiveRoute(pathname: string): boolean {
   const path = (pathname.split("?")[0]?.split("#")[0] ?? pathname).replace(/\/+$/, "") || "/";
   if (path.startsWith("/admin")) return true;
+  if (/^\/messages\/[^/]+/.test(path)) return true;
   return (
     /^\/events\/[^/]+/.test(path) ||
     /^\/courses\/[^/]+/.test(path) ||
@@ -84,22 +69,18 @@ export function useHideBottomNav(immersive?: boolean): boolean {
       return isImmersiveRoute(s.location.pathname);
     },
   });
-  const clientPath = useClientPathname();
+  // Router pathname only — never window.location via useSyncExternalStore
+  // (server "" vs client "/…" snapshots caused React #418).
   if (immersive === true) return true;
   if (immersive === false) return false;
-  return (
-    routerHide ||
-    isImmersiveRoute(pathname) ||
-    isImmersiveRoute(clientPath)
-  );
+  return routerHide || isImmersiveRoute(pathname);
 }
 
 /** Sync immersive + arena state to <html> for CSS (tab bar theme / hide). */
 export function ImmersiveHtmlSync() {
   const hide = useHideBottomNav();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const clientPath = useClientPathname();
-  const arena = isArenaRoute(pathname) || isArenaRoute(clientPath);
+  const arena = isArenaRoute(pathname);
   useLayoutEffect(() => {
     document.documentElement.dataset.immersive = hide ? "true" : "false";
     document.documentElement.dataset.arena = arena ? "true" : "false";
@@ -186,31 +167,34 @@ export function DensityToggle() {
   );
 }
 
-type Tab = { to: string; label: string; icon: IconType; search?: Record<string, string> };
+type TabDef = { to: string; labelKey: "nav.home" | "nav.communities" | "nav.learn" | "nav.earn"; icon: IconType; search?: Record<string, string> };
 
-const tabs: Tab[] = [
-  { to: "/", label: "Home", icon: HomeIcon },
-  { to: "/communities", label: "Communities", icon: UserGroupIcon },
-  { to: "/courses", label: "Learn", icon: BriefcaseIcon, search: { tab: "internship" } },
-  { to: "/quizzes", label: "Earn", icon: WalletIcon },
+const tabDefs: TabDef[] = [
+  { to: "/", labelKey: "nav.home", icon: HomeIcon },
+  { to: "/communities", labelKey: "nav.communities", icon: UserGroupIcon },
+  { to: "/courses", labelKey: "nav.learn", icon: BriefcaseIcon, search: { tab: "internship" } },
+  { to: "/quizzes", labelKey: "nav.earn", icon: WalletIcon },
 ];
 
 function BottomTabs() {
+  const t = useT();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const earnings = useEarningsEnabled();
   if (isImmersiveRoute(pathname) || isAskRoute(pathname)) return null;
-  const visible = earnings ? tabs : tabs.filter((t) => t.to !== "/quizzes");
+  const tabs = tabDefs.map((d) => ({ ...d, label: t(d.labelKey) }));
+  const visible = earnings ? tabs : tabs.filter((tab) => tab.to !== "/quizzes");
   // Phone bar: tabs + Ask as equal columns so nothing sits "outside"
   const phoneItems: Array<
     | { kind: "tab"; to: string; label: string; icon: IconType; search?: Record<string, string> }
     | { kind: "ask" }
   > = [];
-  visible.forEach((t, i) => {
+  visible.forEach((tab, i) => {
     // Insert Ask in the middle (after 2nd tab when 4 tabs)
     if (i === Math.floor(visible.length / 2)) phoneItems.push({ kind: "ask" });
-    phoneItems.push({ kind: "tab", ...t });
+    phoneItems.push({ kind: "tab", to: tab.to, label: tab.label, icon: tab.icon, search: tab.search });
   });
   if (!phoneItems.some((x) => x.kind === "ask")) phoneItems.push({ kind: "ask" });
+  const askLabel = t("nav.ask");
 
   return (
     <nav
@@ -234,11 +218,11 @@ function BottomTabs() {
                 <div key="ask" className="flex items-center justify-center">
                   <Link
                     to="/ask"
-                    aria-label="Ask"
+                    aria-label={askLabel}
                     className="inline-flex h-8 items-center justify-center gap-0.5 rounded-full bg-orange px-2.5 text-[11px] font-bold text-[#0c0e1a] shadow-[0_6px_16px_-4px_rgba(232,121,249,0.55)] active:scale-[0.97]"
                   >
                     <Plus strokeWidth={2.5} className="h-3.5 w-3.5" />
-                    Ask
+                    {askLabel}
                   </Link>
                 </div>
               );
@@ -303,7 +287,7 @@ function BottomTabs() {
           className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-orange px-3.5 py-2 text-[13px] font-semibold text-[#0c0e1a] shadow-[0_6px_18px_-6px_rgba(232,121,249,0.4)] lg:px-4"
         >
           <Plus className="h-4 w-4" strokeWidth={2.25} />
-          Ask
+          {askLabel}
         </Link>
       </div>
     </nav>

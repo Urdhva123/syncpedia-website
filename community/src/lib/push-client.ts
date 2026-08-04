@@ -1,5 +1,5 @@
 import { getVapidPublicKey, savePushSubscription, deletePushSubscription } from "./social.functions";
-import { readDeviceKey } from "./session";
+import { getOrCreateDeviceKey, readDeviceKey } from "./session";
 
 function urlBase64ToUint8Array(base64: string) {
   const padding = "=".repeat((4 - (base64.length % 4)) % 4);
@@ -14,6 +14,7 @@ export async function enablePushNotifications(userId: string): Promise<{ ok: boo
   if (typeof window === "undefined") return { ok: false, reason: "ssr" };
   if (!("serviceWorker" in navigator) || !("PushManager" in window))
     return { ok: false, reason: "unsupported" };
+  if (!userId.trim()) return { ok: false, reason: "no-user" };
   const perm = await Notification.requestPermission();
   if (perm !== "granted") return { ok: false, reason: "denied" };
   const reg = await navigator.serviceWorker.register("/sw-push.js");
@@ -28,13 +29,16 @@ export async function enablePushNotifications(userId: string): Promise<{ ok: boo
     });
   }
   const json = sub.toJSON() as { endpoint?: string; keys?: { p256dh?: string; auth?: string } };
+  const deviceKey = getOrCreateDeviceKey() || readDeviceKey();
+  if (!deviceKey) return { ok: false, reason: "no-device" };
+  if (!json.keys?.p256dh || !json.keys?.auth) return { ok: false, reason: "bad-keys" };
   await savePushSubscription({
     data: {
-      deviceKey: readDeviceKey(),
-      userId,
+      deviceKey,
+      userId: userId.trim(),
       endpoint: json.endpoint || sub.endpoint,
-      p256dh: json.keys?.p256dh || "",
-      auth: json.keys?.auth || "",
+      p256dh: json.keys.p256dh,
+      auth: json.keys.auth,
     },
   });
   try {
