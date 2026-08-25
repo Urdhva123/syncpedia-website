@@ -2974,14 +2974,21 @@
   }
 }
 
-/* Cohort poster (Syncpedia promo layout - CyberSync colors) */
+/* Cohort poster (Syncpedia promo layout - CyberSync colors)
+   Frame size target: 1920 × 650 px (scales down on smaller viewports). */
 .cs-poster {
   padding: 24px 0 8px;
 }
 
 .cs-poster-viewport {
+  --cs-poster-w: 1920;
+  --cs-poster-h: 650;
   position: relative;
-  width: min(1140px, calc(100% - 40px));
+  width: min(1920px, calc(100% - 40px));
+  max-width: 1920px;
+  aspect-ratio: 1920 / 650;
+  max-height: 650px;
+  height: auto;
   margin: 0 auto;
   overflow: hidden;
 }
@@ -2989,6 +2996,7 @@
 .cs-poster-track {
   display: flex;
   width: 100%;
+  height: 100%;
   will-change: transform;
   transition: transform 1s cubic-bezier(0.65, 0, 0.35, 1);
 }
@@ -3002,13 +3010,20 @@
   flex: 0 0 100%;
   width: 100%;
   min-width: 100%;
+  height: 100%;
   box-sizing: border-box;
 }
 
 .cs-poster-slide .cs-poster-inner {
   width: 100%;
+  height: 100%;
   min-width: 0;
+  min-height: 0;
+  max-height: 650px;
   flex: none;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
   transform: scale(1);
   transition: transform 4.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -3097,7 +3112,8 @@
 .cs-poster-rail {
   display: flex;
   gap: 16px;
-  width: min(1140px, calc(100% - 40px));
+  width: min(1920px, calc(100% - 40px));
+  max-width: 1920px;
   margin: 0 auto;
   overflow-x: auto;
   overflow-y: hidden;
@@ -3106,6 +3122,8 @@
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
   padding-bottom: 0;
+  aspect-ratio: 1920 / 650;
+  max-height: 650px;
 }
 
 .cs-poster-rail.is-single {
@@ -3117,6 +3135,10 @@
   flex: 1 1 auto;
   min-width: 0;
   width: 100%;
+  height: 100%;
+  max-height: 650px;
+  display: flex;
+  flex-direction: column;
 }
 
 .cs-poster-scroll-hint {
@@ -3138,7 +3160,8 @@
     linear-gradient(145deg, #3d4fb8 0%, #5a6fd6 42%, #2f3a78 100%);
   color: #fff;
   box-shadow: 0 24px 48px rgba(47, 58, 120, 0.28);
-  padding: 28px 28px 22px;
+  padding: 22px 28px 16px;
+  box-sizing: border-box;
 }
 
 .cs-poster-inner.is-blue {
@@ -3257,14 +3280,16 @@
   position: relative;
   z-index: 1;
   max-width: 640px;
-  margin-top: 28px;
+  margin-top: 14px;
+  flex: 1 1 auto;
+  min-height: 0;
 }
 
 .cs-poster-copy h1 {
   margin: 0;
   display: grid;
-  gap: 4px;
-  font-size: clamp(2.2rem, 6vw, 3.8rem);
+  gap: 2px;
+  font-size: clamp(1.6rem, 3.2vw, 3.2rem);
   line-height: 0.98;
   letter-spacing: -0.04em;
   text-transform: uppercase;
@@ -3283,7 +3308,7 @@
 .cs-poster-rule {
   width: 120px;
   height: 3px;
-  margin: 16px 0 18px;
+  margin: 10px 0 12px;
   background: rgba(255, 255, 255, 0.55);
   border-radius: 999px;
 }
@@ -3292,7 +3317,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-bottom: 14px;
+  margin-bottom: 10px;
 }
 
 .cs-poster-demo-icon {
@@ -3350,23 +3375,23 @@
 .cs-poster-cta {
   display: flex;
   align-items: center;
-  gap: 18px;
-  margin-top: 22px;
+  gap: 16px;
+  margin-top: 12px;
   flex-wrap: wrap;
 }
 
 .cs-poster-qr {
-  width: 140px;
-  height: 140px;
-  border-radius: 12px;
+  width: 108px;
+  height: 108px;
+  border-radius: 10px;
   background: #fff;
-  padding: 8px;
+  padding: 6px;
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
 }
 
 .cs-poster-cta p {
-  margin: 0 0 10px;
-  font-size: 1.35rem;
+  margin: 0 0 8px;
+  font-size: 1.15rem;
   font-weight: 850;
   letter-spacing: 0.02em;
   text-transform: uppercase;
@@ -3382,8 +3407,8 @@
 }
 
 .cs-poster-url {
-  margin-top: 12px !important;
-  font-size: 13px !important;
+  margin-top: 8px !important;
+  font-size: 12px !important;
   font-weight: 650 !important;
   letter-spacing: 0.06em;
   opacity: 0.85;
@@ -3394,23 +3419,24 @@
   position: relative;
   z-index: 1;
   list-style: none;
-  margin: 28px 0 0;
+  margin: 12px 0 0;
   padding: 0;
   border-top: 0;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
+  gap: 8px;
+  flex-shrink: 0;
 }
 
 .cs-poster-features li {
   display: grid;
-  gap: 10px;
+  gap: 8px;
   justify-items: start;
   align-content: start;
-  padding: 16px 14px;
+  padding: 12px 12px;
   border-right: 0;
   border: 1px solid rgba(255, 255, 255, 0.18);
-  min-height: 118px;
+  min-height: 0;
 }
 
 .cs-poster-features li.is-shade-1 {
@@ -3454,26 +3480,47 @@
   .cs-poster-scroll-hint,
   .cs-poster-viewport {
     width: calc(100% - 24px);
+    max-height: none;
+    aspect-ratio: 1920 / 650;
   }
 
   .cs-poster-inner {
-    padding: 22px 18px 18px;
+    padding: 14px 14px 10px;
   }
 
   .cs-poster-features {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
   }
 
   .cs-poster-features li {
     border-right: 0;
-    padding: 14px;
+    padding: 8px;
     border-bottom: 0;
     min-height: 0;
   }
 
+  .cs-poster-features strong {
+    font-size: 9px;
+  }
+
+  .cs-poster-feature-icon {
+    width: 22px;
+    height: 22px;
+  }
+
+  .cs-poster-qr {
+    width: 72px;
+    height: 72px;
+  }
+
   .cs-poster-mark {
-    width: 70vw;
+    width: 42vw;
     opacity: 0.1;
+  }
+
+  .cs-poster-hello {
+    display: none;
   }
 }
 
