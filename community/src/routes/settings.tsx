@@ -18,6 +18,7 @@ import {
   Users,
 } from "lucide-react";
 import { MobileShell, MobileHeader } from "@/components/mobile-shell";
+import { trackMetaPixel } from "@/components/meta-pixel";
 import { useDensity } from "@/lib/density";
 import {
   IdentityAvatar,
@@ -613,7 +614,17 @@ function SettingsPage() {
           </div>
           <div className="rounded-2xl border border-hairline p-4">
             <p className="font-medium text-foreground">Need more help?</p>
-            <p className="mt-1">Email support@syncpedia.in with your Syncpedia ID.</p>
+            <p className="mt-1">
+              Email{" "}
+              <a
+                href="mailto:support@syncpedia.in"
+                className="text-foreground underline"
+                onClick={() => trackMetaPixel("Contact", { content_name: "support_email" })}
+              >
+                support@syncpedia.in
+              </a>{" "}
+              with your Syncpedia ID.
+            </p>
           </div>
         </section>
       ) : null}

@@ -4,8 +4,10 @@ import {
   Briefcase,
   Clock,
   Globe,
+  GraduationCap,
   Layers,
 } from "lucide-react";
+import { useState } from "react";
 import type { DbCourse, CourseEnrollment } from "@/lib/communities.functions";
 import { certificationMeta } from "@/lib/certification-meta";
 
@@ -74,14 +76,14 @@ export function CertificationDetailView({
           {isConfirmed
             ? "You're enrolled — open the course to start learning"
             : isFree
-              ? "Free program — enroll to access all classes"
-              : `₹${course.price.toLocaleString("en-IN")} — pay to unlock all classes`}
+              ? `Free program — enroll to access all classes · +${course.coins} coins`
+              : `₹${course.price.toLocaleString("en-IN")} — pay to unlock all classes · +${course.coins} coins`}
         </p>
       </section>
 
       <section className="relative z-10 -mt-5 px-5">
         <div className="overflow-hidden rounded-[20px] border border-hairline bg-surface shadow-[0_20px_50px_-20px_rgba(30,30,30,0.14)]">
-          {meta.previewUrl ? (
+          {meta.previewUrl || isConfirmed ? (
             isConfirmed ? (
               <button
                 type="button"
@@ -89,23 +91,23 @@ export function CertificationDetailView({
                 className="relative block w-full overflow-hidden"
                 aria-label="Course preview"
               >
-                <img src={meta.previewUrl} alt="" className="h-44 w-full object-cover" />
+                <CoursePoster src={meta.previewUrl} />
                 <span className="absolute inset-0 grid place-items-center bg-black/25">
                   <span className="rounded-full bg-surface/95 px-4 py-2 text-[13px] font-semibold text-foreground">
                     Enrolled · tap Open course below
                   </span>
                 </span>
               </button>
-            ) : (
+            ) : meta.previewUrl ? (
               <div className="relative block w-full overflow-hidden">
-                <img src={meta.previewUrl} alt="" className="h-44 w-full object-cover" />
+                <CoursePoster src={meta.previewUrl} />
                 <span className="absolute inset-0 grid place-items-center bg-black/50 px-6 text-center">
                   <span className="rounded-full bg-surface/95 px-4 py-2 text-[13px] font-semibold text-foreground">
                     Enroll to unlock classes
                   </span>
                 </span>
               </div>
-            )
+            ) : null
           ) : null}
 
           {hasStats ? (
@@ -129,11 +131,30 @@ export function CertificationDetailView({
         <section className="mx-5 mt-6 rounded-[20px] border border-orange/30 bg-orange/5 p-4">
           <p className="text-[14px] font-semibold">Payment pending</p>
           <p className="mt-1 text-[13px] text-ink-muted">
-            Pay ₹{enrollment.price_snapshot.toLocaleString("en-IN")}, then tap confirm to unlock all class links.
+            Pay ₹{enrollment.price_snapshot.toLocaleString("en-IN")} with Razorpay to unlock all class links.
           </p>
         </section>
       ) : null}
     </div>
+  );
+}
+
+function CoursePoster({ src }: { src: string }) {
+  const [broken, setBroken] = useState(!src);
+  if (broken) {
+    return (
+      <div className="flex h-44 items-center justify-center bg-gradient-to-br from-[#eef2ff] via-[#fce7f3] to-[#eef5ff] text-primary">
+        <GraduationCap strokeWidth={1.5} className="h-12 w-12 opacity-90" />
+      </div>
+    );
+  }
+  return (
+    <img
+      src={src}
+      alt=""
+      className="h-44 w-full bg-surface object-cover"
+      onError={() => setBroken(true)}
+    />
   );
 }
 

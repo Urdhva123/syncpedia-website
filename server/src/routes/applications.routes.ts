@@ -65,6 +65,7 @@ function validateApplication(data: Record<string, unknown>): string | null {
   const dob = clean(data.dob, 20);
   if (!dob || !isAdult(dob)) return "You must be at least 18 years old for this role";
   if (!clean(data.qualification, 80)) return "Select your highest qualification";
+  if (clean(data.college, 160).length < 2) return "Please enter your college name";
   if (!clean(data.experienceLevel, 40)) return "Select your work experience";
   const salesBd = data.salesBd === true || data.salesBd === "yes" || data.salesBd === "true";
   if (data.salesBd !== true && data.salesBd !== false && data.salesBd !== "yes" && data.salesBd !== "no") {
@@ -149,7 +150,7 @@ applicationsRoutes.post("/applications", rateLimiters.applications, requireTurns
       dob: sealField(clean(data.dob, 20)),
       gender: clean(data.gender, 40),
       qualification: clean(data.qualification, 80),
-      college: "",
+      college: clean(data.college, 160),
       year: "",
       availableFrom: "",
       durationPref: "",
@@ -202,6 +203,31 @@ applicationsRoutes.post("/applications", rateLimiters.applications, requireTurns
       userAgent: clean(data.userAgent, 300),
       createdAt: record.createdAt,
     });
+
+    try {
+      const { trackMetaCapi } = await import("../services/meta-capi.js");
+      trackMetaCapi({
+        eventName: "job_apply",
+        eventId: clean(data.eventId || record.id, 100),
+        eventSourceUrl: clean(
+          data.eventSourceUrl || data.sourcePage || "https://www.syncpedia.in/students",
+          1000,
+        ),
+        clientUserAgent: clean(data.userAgent || req.headers["user-agent"], 300),
+        clientIp: ip,
+        email: record.email,
+        phone,
+        fbp: clean(data.fbp, 200),
+        fbc: clean(data.fbc, 200),
+        customData: {
+          content_name: record.jobTitle,
+          content_ids: [record.jobId],
+          content_category: "job",
+        },
+      });
+    } catch (err) {
+      console.error("[Syncpedia] application meta-capi", err);
+    }
 
     res.status(201).json({ ok: true, id: record.id, status: record.status });
   } catch (err) {

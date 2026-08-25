@@ -22,6 +22,7 @@ import {
 } from "@/lib/communities.functions";
 import { useIdentity } from "@/lib/identity";
 import { pageHead } from "@/lib/seo";
+import { trackMetaPixel } from "@/components/meta-pixel";
 
 const DEVICE_KEY = "syncpedia_device_key";
 
@@ -73,14 +74,27 @@ function InternshipDetailPage() {
       setToast(res.message);
       setFormOpen(false);
       qc.invalidateQueries({ queryKey: ["internship-app", id] });
+      const appId = (res as { id?: string }).id;
+      const role = q.data?.role || id;
+      if (appId) {
+        trackMetaPixel(
+          "SubmitApplication",
+          {
+            content_name: role,
+            content_category: "internship",
+          },
+          `app_${appId}`,
+        );
+        trackMetaPixel("Lead", { content_name: role }, `lead_int_${appId}`);
+      }
       void import("@/lib/website-leads").then(({ trackAppLead }) =>
         trackAppLead({
           type: "internship_apply",
           formId: "app-internship-apply",
           name: identity.uniqueId || "",
-          jobTitle: job?.role || "",
+          jobTitle: role,
           intent: "internship",
-          extra: { postingId: id, company: job?.company },
+          extra: { postingId: id, company: q.data?.company },
         }),
       );
     },

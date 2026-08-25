@@ -2,7 +2,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { ArrowLeft, Loader2, Share2 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useDeviceKey } from "@/lib/use-device-key";
 import { CertificationClassroomView } from "@/components/certification-classroom";
 import { CertificationDetailView } from "@/components/certification-detail-view";
@@ -17,6 +17,7 @@ import {
   enrollInCourse,
   getCourse,
   getMyCourseEnrollment,
+  startCourseCheckout,
 } from "@/lib/communities.functions";
 import { useServerProfile, ensureDeviceProfileLinked, readCachedProfileHints } from "@/lib/use-server-profile";
 import { certificationMeta } from "@/lib/certification-meta";
@@ -25,6 +26,9 @@ import { DEVICE_KEY, openOnboarding, readCachedProfile } from "@/lib/session";
 import { getProfileByDevice, resumeProfileSession } from "@/lib/profiles.functions";
 import { useCoinBalance } from "@/lib/use-coin-balance";
 import { pageHead } from "@/lib/seo";
+import { trackMetaPixel } from "@/components/meta-pixel";
+import { triggerCoinBurst } from "@/lib/coin-burst-events";
+import { openRazorpayCheckout, loadRazorpay } from "@/lib/razorpay-checkout";
 
 export const Route = createFileRoute("/courses/$id")({
   head: ({ params }) =>
@@ -54,9 +58,14 @@ function CertificationDetailPage() {
   const fetchProfile = useServerFn(getProfileByDevice);
   const resumeProfile = useServerFn(resumeProfileSession);
   const enroll = useServerFn(enrollInCourse);
+  const startCheckout = useServerFn(startCourseCheckout);
   const confirmPay = useServerFn(confirmCoursePayment);
 
   const { deviceKey, hydrated: deviceHydrated } = useDeviceKey();
+
+  useEffect(() => {
+    void loadRazorpay().catch(() => {});
+  }, []);
 
   const profileQ = useServerProfile();
   const hasServerProfile = !!profileQ.data;
@@ -86,12 +95,14 @@ function CertificationDetailPage() {
 
   const enrollM = useMutation({
     mutationFn: async () => {
-      await ensureDeviceProfileLinked(
-        deviceKey,
-        cachedUid,
-        fetchProfile,
-        resumeProfile,
-      );
+      if (!hasServerProfile) {
+        await ensureDeviceProfileLinked(
+          deviceKey,
+          cachedUid,
+          fetchProfile,
+          resumeProfile,
+        );
+      }
       return enroll({
         data: {
           courseId: id,
@@ -103,14 +114,45 @@ function CertificationDetailPage() {
     },
     onSuccess: async (res) => {
       setToast(res.message);
-      await profileQ.refetch();
       await qc.refetchQueries({ queryKey: ["course-enroll", id] });
       refetchCoins();
+      triggerCoinBurst(Number(res.enrollment?.coins_credited || 0));
       if (!res.alreadyEnrolled) {
+        const regId = res.enrollment?.id;
+        const courseTitle = courseQ.data?.title || id;
+        const price = Number(courseQ.data?.price || 0);
+        if (regId && price > 0) {
+          trackMetaPixel(
+            "InitiateCheckout",
+            {
+              content_ids: [id],
+              content_name: courseTitle,
+              content_type: "product",
+              currency: "INR",
+              value: price,
+            },
+            `checkout_${regId}`,
+          );
+          trackMetaPixel(
+            "AddPaymentInfo",
+            { content_ids: [id], currency: "INR", value: price },
+            `payinfo_${regId}`,
+          );
+        } else if (regId) {
+          trackMetaPixel(
+            "StartTrial",
+            { content_ids: [id], content_name: courseTitle },
+            `enroll_${regId}`,
+          );
+          trackMetaPixel(
+            "ViewContent",
+            { content_name: courseTitle, content_category: "course" },
+            `vc_enroll_${regId}`,
+          );
+        }
         const { trackAppLead } = await import("@/lib/website-leads");
         const name = profileQ.data?.name || profileQ.data?.unique_id || "";
         const phone = profileQ.data?.mobile || "";
-        const courseTitle = courseQ.data?.title || id;
         void trackAppLead({
           type: "course_enroll",
           formId: "app-course-enroll",
@@ -130,14 +172,86 @@ function CertificationDetailPage() {
   });
 
   const payM = useMutation({
-    mutationFn: () => confirmPay({ data: { courseId: id, deviceKey } }),
-    onSuccess: async (res) => {
-      setToast(res.message);
+    mutationFn: async () => {
+      if (!hasServerProfile) {
+        await ensureDeviceProfileLinked(
+          deviceKey,
+          cachedUid,
+          fetchProfile,
+          resumeProfile,
+        );
+      }
+      const start = await startCheckout({
+        data: {
+          courseId: id,
+          deviceKey,
+          uniqueId: cachedUid ?? undefined,
+          gmail: hints.gmail,
+        },
+      });
+      if (start.alreadyPaid) return start;
+      await openRazorpayCheckout({
+        keyId: start.keyId,
+        orderId: start.orderId,
+        amount: start.amount,
+        currency: start.currency,
+        title: start.title,
+        email: start.email,
+        name: start.name,
+        phone: start.phone,
+        onSuccess: async (rz) => {
+          try {
+            const res = await confirmPay({
+              data: {
+                courseId: id,
+                deviceKey,
+                uniqueId: cachedUid ?? undefined,
+                gmail: hints.gmail,
+                razorpay_order_id: rz.razorpay_order_id,
+                razorpay_payment_id: rz.razorpay_payment_id,
+                razorpay_signature: rz.razorpay_signature,
+              },
+            });
+            setToast(res.message);
+            await qc.refetchQueries({ queryKey: ["course-enroll", id] });
+            refetchCoins();
+            triggerCoinBurst(Number(res.enrollment?.coins_credited || 0));
+            const eid = res.enrollment?.id || start.enrollmentId;
+            if (eid) {
+              trackMetaPixel(
+                "Purchase",
+                {
+                  content_ids: [id],
+                  content_name: courseQ.data?.title || id,
+                  content_type: "product",
+                  currency: "INR",
+                  value: Number(courseQ.data?.price || 0),
+                },
+                `purchase_${eid}`,
+              );
+            }
+          } catch (err) {
+            setToast(
+              err instanceof Error
+                ? err.message
+                : "Payment could not be verified. If money was deducted, contact Syncpedia support.",
+            );
+          }
+        },
+        onFailed: () => setToast("Payment failed. Please try again."),
+      });
+      return start;
+    },
+    onSuccess: async (start) => {
       await qc.refetchQueries({ queryKey: ["course-enroll", id] });
-      refetchCoins();
+      if (start.alreadyPaid) {
+        setToast("Playlist already unlocked.");
+        return;
+      }
+      setToast("Complete ₹99 payment in Razorpay to unlock classes.");
     },
     onError: (err) => {
-      setToast(err instanceof Error ? err.message : "Could not confirm payment.");
+      setToast(err instanceof Error ? err.message : "Payment could not be started.");
     },
   });
 
@@ -176,7 +290,7 @@ function CertificationDetailPage() {
 
   if (inClassroom && canOpenClassroom) {
     return (
-      <MobileShell immersive>
+      <MobileShell immersive className="class-room-shell">
         <header className="sticky top-0 z-30 border-b border-hairline bg-background/95 backdrop-blur">
           <div className="flex items-center gap-2 px-3 py-2.5 pt-[max(env(safe-area-inset-top),10px)]">
             <button
@@ -319,31 +433,35 @@ function CertificationDetailPage() {
               type="button"
               disabled={!canOpenClassroom}
               onClick={() => canOpenClassroom && setInClassroom(true)}
-              className="rounded-full bg-orange px-6 py-3 text-[14px] font-semibold text-white disabled:bg-forest/10 disabled:text-forest"
+              className={
+                canOpenClassroom
+                  ? "rounded-full bg-orange px-6 py-3 text-[14px] font-semibold text-white"
+                  : "rounded-full bg-[#243447] px-6 py-3 text-[14px] font-semibold text-white opacity-100"
+              }
             >
-              {canOpenClassroom ? "Open course" : "Enrolled — videos soon"}
+              {canOpenClassroom ? "Open course" : "Enrolled videos soon"}
             </button>
           ) : isPending ? (
             <button
               type="button"
-              disabled={!deviceKey || payM.isPending}
+              disabled={!canTryEnroll || payM.isPending || profileQ.isLoading}
               onClick={() => payM.mutate()}
               className="rounded-full bg-orange px-6 py-3 text-[14px] font-semibold text-white disabled:opacity-40"
             >
-              {payM.isPending ? "…" : "I paid — unlock classes"}
+              {payM.isPending ? "Opening Razorpay…" : `Pay ₹${course.price.toLocaleString("en-IN")} · +${course.coins} coins`}
             </button>
           ) : (
             <button
               type="button"
-              disabled={!canTryEnroll || enrollM.isPending || profileQ.isLoading}
-              onClick={() => enrollM.mutate()}
+              disabled={!canTryEnroll || enrollM.isPending || payM.isPending || profileQ.isLoading}
+              onClick={() => (isFree ? enrollM.mutate() : payM.mutate())}
               className="rounded-full bg-orange px-6 py-3 text-[14px] font-semibold text-white disabled:opacity-40"
             >
-              {enrollM.isPending || profileQ.isLoading
+              {enrollM.isPending || payM.isPending || profileQ.isLoading
                 ? "…"
                 : isFree
-                  ? "Get free access"
-                  : `Pay ₹${course.price.toLocaleString("en-IN")}`}
+                  ? `Get free access · +${course.coins} coins`
+                  : `Pay ₹${course.price.toLocaleString("en-IN")} · +${course.coins} coins`}
             </button>
           )}
         </div>

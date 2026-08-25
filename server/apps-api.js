@@ -46,7 +46,8 @@ const ROOT = path.resolve(__dirname, "..");
 })();
 
 const store = require("./app-store");
-const { amountPaise } = require("./course-prices");
+const { amountPaise, isKnownCourseSlug } = require("./course-prices");
+const { trackMetaCapi, EVENT_MAP } = require("./meta-capi");
 
 const PORT = Number(process.env.APPS_API_PORT || 8790);
 const DATA_DIR = path.join(ROOT, "data", "private");
@@ -289,6 +290,26 @@ const server = http.createServer(async (req, res) => {
       });
       store.writeJson("leads.json", leads.slice(0, 5000));
 
+      trackMetaCapi({
+        eventName: "job_apply",
+        eventId: clean(data.eventId || record.id, 100),
+        eventSourceUrl: clean(
+          data.eventSourceUrl || data.sourcePage || "https://www.syncpedia.in/students",
+          1000,
+        ),
+        clientUserAgent: clean(data.userAgent || req.headers["user-agent"], 300),
+        clientIp: ip,
+        email: record.email,
+        phone: record.phone,
+        fbp: clean(data.fbp, 200),
+        fbc: clean(data.fbc, 200),
+        customData: {
+          content_name: record.jobTitle,
+          content_ids: [record.jobId],
+          content_category: "job",
+        },
+      });
+
       return json(res, 201, { ok: true, id: record.id, status: record.status }, origin);
     }
 
@@ -427,7 +448,7 @@ const server = http.createServer(async (req, res) => {
       }
       const data = await body(req);
       const type = clean(data.type, 40);
-      const allowed = ["signup", "login", "contact", "job_apply", "whatsapp", "call", "troy", "pageview"];
+      const allowed = ["signup", "login", "contact", "job_apply", "whatsapp", "call", "troy", "pageview", "newsletter", "mentor_apply", "purchase", "start_trial", "search", "view_content", "initiate_checkout", "add_payment_info", "course_interest"];
       if (!allowed.includes(type)) return json(res, 400, { ok: false, error: "Invalid lead type" }, origin);
 
       if (type === "pageview") {
@@ -460,6 +481,26 @@ const server = http.createServer(async (req, res) => {
       const leads = store.readJson("leads.json", []);
       leads.unshift(lead);
       store.writeJson("leads.json", leads.slice(0, 5000));
+
+      // Meta Conversions API (server) — maps lead types to standard events
+      if (EVENT_MAP[type]) {
+        const details = data.details && typeof data.details === "object" ? data.details : {};
+        trackMetaCapi({
+          eventName: type,
+          eventId: clean(data.eventId || details.eventId || lead.id, 100),
+          eventSourceUrl: clean(
+            data.eventSourceUrl || details.pageUrl || data.source || "https://www.syncpedia.in",
+            1000,
+          ),
+          clientUserAgent: lead.userAgent || clean(req.headers["user-agent"], 300),
+          clientIp: ip,
+          email: lead.email,
+          phone: lead.phone,
+          fbp: clean(data.fbp || details.fbp, 200),
+          fbc: clean(data.fbc || details.fbc, 200),
+        });
+      }
+
       return json(res, 201, { ok: true, id: lead.id }, origin);
     }
 
@@ -687,11 +728,18 @@ const server = http.createServer(async (req, res) => {
         return json(res, 503, { ok: false, error: "Payment could not be started. Please try again shortly." }, origin);
       }
       const data = await body(req);
-      const slug = clean(data.slug, 120);
-      const title = clean(data.title, 200) || slug;
+      const slug = clean(data.slug, 120).toLowerCase();
+      const title = clean(data.title, 200).replace(/[<>`]/g, "").slice(0, 200) || slug;
       const email = clean(data.email, 120).toLowerCase();
+      const name = clean(data.name, 120).replace(/[<>`\r\n]/g, "").slice(0, 120);
       if (!slug || !email) return json(res, 400, { ok: false, error: "Course and email required" }, origin);
+      if (!isKnownCourseSlug(slug)) {
+        return json(res, 400, { ok: false, error: "Unknown course. Choose a listed Syncpedia course." }, origin);
+      }
       const amount = amountPaise(slug);
+      if (amount == null || !(amount > 0)) {
+        return json(res, 400, { ok: false, error: "Unknown course. Choose a listed Syncpedia course." }, origin);
+      }
       const receipt = `sp_${slug.slice(0, 20)}_${Date.now()}`.slice(0, 40);
       const rzRes = await fetch("https://api.razorpay.com/v1/orders", {
         method: "POST",
@@ -703,7 +751,7 @@ const server = http.createServer(async (req, res) => {
           amount,
           currency: "INR",
           receipt,
-          notes: { slug, title, email, name: clean(data.name, 120), phone: clean(data.phone, 40) }
+          notes: { slug, title, email, name, phone: clean(data.phone, 40) }
         })
       });
       const rz = await rzRes.json();
@@ -711,6 +759,23 @@ const server = http.createServer(async (req, res) => {
         console.error("Razorpay order failed:", rz.error || rz);
         return json(res, 502, { ok: false, error: "Payment could not be started. Please try again shortly." }, origin);
       }
+      trackMetaCapi({
+        eventName: "initiate_checkout",
+        eventId: rz.id,
+        eventSourceUrl: clean(
+          data.eventSourceUrl || "https://www.syncpedia.in/students",
+          1000,
+        ),
+        clientUserAgent: clean(req.headers["user-agent"], 300),
+        clientIp: ip,
+        email,
+        phone: clean(data.phone, 40),
+        fbp: clean(data.fbp, 200),
+        fbc: clean(data.fbc, 200),
+        value: amount / 100,
+        currency: "INR",
+        customData: { content_ids: [slug], content_type: "product", content_name: title },
+      });
       return json(res, 200, {
         ok: true,
         orderId: rz.id,
@@ -730,9 +795,7 @@ const server = http.createServer(async (req, res) => {
       const orderId = clean(data.razorpay_order_id, 80);
       const paymentId = clean(data.razorpay_payment_id, 80);
       const signature = clean(data.razorpay_signature, 200);
-      const email = clean(data.email, 120).toLowerCase();
-      const slug = clean(data.slug, 120);
-      if (!orderId || !paymentId || !signature || !email || !slug) {
+      if (!orderId || !paymentId || !signature) {
         return json(res, 400, { ok: false, error: "Missing payment fields" }, origin);
       }
       const expected = crypto
@@ -745,15 +808,39 @@ const server = http.createServer(async (req, res) => {
         return json(res, 401, { ok: false, error: "Invalid payment signature" }, origin);
       }
       const purchases = readPurchases();
+      const already = purchases.find((p) => p.paymentId === paymentId);
+      if (already) {
+        return json(res, 200, { ok: true, purchase: already }, origin);
+      }
+      // Grant from Razorpay order notes only — never trust client slug/email.
+      const ordRes = await fetch(`https://api.razorpay.com/v1/orders/${encodeURIComponent(orderId)}`, {
+        headers: { Authorization: razorpayAuthHeader() },
+      });
+      const ord = await ordRes.json();
+      if (!ordRes.ok) {
+        return json(res, 502, { ok: false, error: "Payment could not be verified. Please try again shortly." }, origin);
+      }
+      const notes = ord.notes || {};
+      const slug = clean(notes.slug, 120).toLowerCase();
+      const email = clean(notes.email, 120).toLowerCase();
+      const title = clean(notes.title, 200).replace(/[<>`]/g, "").slice(0, 200) || slug;
+      const name = clean(notes.name, 120).replace(/[<>`\r\n]/g, "").slice(0, 120);
+      if (!slug || !email || !isKnownCourseSlug(slug)) {
+        return json(res, 400, { ok: false, error: "Order is missing course or email" }, origin);
+      }
+      const amount = amountPaise(slug);
+      if (amount == null || Number(ord.amount) !== amount) {
+        return json(res, 400, { ok: false, error: "Payment amount mismatch" }, origin);
+      }
       const record = {
         id: store.id(),
         email,
-        name: clean(data.name, 120),
+        name,
         slug,
-        title: clean(data.title, 200) || slug,
+        title,
         orderId,
         paymentId,
-        amount: amountPaise(slug),
+        amount,
         currency: "INR",
         status: "paid",
         createdAt: new Date().toISOString()
@@ -776,6 +863,22 @@ const server = http.createServer(async (req, res) => {
         });
         store.writeJson("leads.json", leads.slice(0, 5000));
       } catch (_) {}
+      trackMetaCapi({
+        eventName: "purchase",
+        eventId: paymentId || record.id,
+        eventSourceUrl: clean(
+          data.eventSourceUrl || "https://www.syncpedia.in/students",
+          1000,
+        ),
+        clientUserAgent: clean(req.headers["user-agent"], 300),
+        clientIp: ip,
+        email,
+        fbp: clean(data.fbp, 200),
+        fbc: clean(data.fbc, 200),
+        value: (record.amount || 0) / 100,
+        currency: "INR",
+        customData: { content_ids: [slug], content_type: "product" },
+      });
       return json(res, 200, { ok: true, purchase: record }, origin);
     }
 

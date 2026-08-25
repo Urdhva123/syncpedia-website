@@ -78,7 +78,7 @@ function isComplete(p: Pick<StudentProfileRecord, "name" | "phone" | "college" |
   return Boolean(
     p.name?.trim() &&
       p.phone?.trim() &&
-      p.college?.trim() &&
+      (p.college?.trim().length ?? 0) >= 2 &&
       p.passoutYear?.trim() &&
       p.degree?.trim() &&
       p.resumeName?.trim(),

@@ -52,13 +52,24 @@ function StatCard({
   value,
   label,
   accent = "orange",
+  onClick,
 }: {
   value: number | string;
   label: string;
   accent?: "orange" | "green" | "ink" | "blue";
+  onClick?: () => void;
 }) {
+  const className = `admin-stat admin-stat--${accent}` + (onClick ? " is-clickable" : "");
+  if (onClick) {
+    return (
+      <button type="button" className={className} onClick={onClick} title="Show related records">
+        <strong>{value}</strong>
+        <span>{label}</span>
+      </button>
+    );
+  }
   return (
-    <div className={`admin-stat admin-stat--${accent}`}>
+    <div className={className}>
       <strong>{value}</strong>
       <span>{label}</span>
     </div>
@@ -109,14 +120,30 @@ export function AdminRoadmapPanel({
   return (
     <section className="app-panel is-active">
       <div className="admin-stats">
-        <StatCard value={data?.summary.enrollments ?? "—"} label="Enrollments" accent="orange" />
-        <StatCard value={data?.summary.uniqueStudents ?? "—"} label="Students on roadmap" accent="green" />
+        <StatCard
+          value={data?.summary.enrollments ?? "—"}
+          label="Enrollments"
+          accent="orange"
+          onClick={() => document.getElementById("roadmap-students")?.scrollIntoView({ behavior: "smooth", block: "start" })}
+        />
+        <StatCard
+          value={data?.summary.uniqueStudents ?? "—"}
+          label="Students on roadmap"
+          accent="green"
+          onClick={() => document.getElementById("roadmap-students")?.scrollIntoView({ behavior: "smooth", block: "start" })}
+        />
         <StatCard
           value={data ? `${data.summary.progressCompletionPct}%` : "—"}
           label="Tasks completed"
           accent="ink"
+          onClick={() => document.getElementById("roadmap-students")?.scrollIntoView({ behavior: "smooth", block: "start" })}
         />
-        <StatCard value={data?.summary.mockAttempts ?? "—"} label="Mock attempts" accent="blue" />
+        <StatCard
+          value={data?.summary.mockAttempts ?? "—"}
+          label="Mock attempts"
+          accent="blue"
+          onClick={() => document.getElementById("roadmap-mocks")?.scrollIntoView({ behavior: "smooth", block: "start" })}
+        />
       </div>
 
       <div className="admin-filters">
@@ -133,7 +160,7 @@ export function AdminRoadmapPanel({
 
       {loading && !data ? <p className="admin-empty">Loading roadmap overview…</p> : null}
 
-      <div className="admin-table-wrap">
+      <div className="admin-table-wrap" id="roadmap-students">
         {filtered.length ? (
           <table className="admin-table">
             <thead>
@@ -211,7 +238,7 @@ export function AdminRoadmapPanel({
       ) : null}
 
       {data?.recentMocks?.length ? (
-        <div className="admin-subpanel">
+        <div className="admin-subpanel" id="roadmap-mocks">
           <h3>Recent mock attempts</h3>
           <div className="admin-table-wrap">
             <table className="admin-table">

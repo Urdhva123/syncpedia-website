@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+
 type PurchaseRow = {
   id: string;
   email: string;
@@ -18,13 +20,29 @@ function StatCard({
   value,
   label,
   accent = "orange",
+  onClick,
+  active = false,
 }: {
   value: number | string;
   label: string;
   accent?: "orange" | "green" | "ink" | "blue";
+  onClick?: () => void;
+  active?: boolean;
 }) {
+  const className =
+    `admin-stat admin-stat--${accent}` +
+    (onClick ? " is-clickable" : "") +
+    (active ? " is-active" : "");
+  if (onClick) {
+    return (
+      <button type="button" className={className} onClick={onClick} aria-pressed={active} title="Show related records">
+        <strong>{value}</strong>
+        <span>{label}</span>
+      </button>
+    );
+  }
   return (
-    <div className={`admin-stat admin-stat--${accent}`}>
+    <div className={className}>
       <strong>{value}</strong>
       <span>{label}</span>
     </div>
@@ -45,24 +63,58 @@ export function AdminPaymentsPanel({
   onQuery: (q: string) => void;
 }) {
   const q = query.trim().toLowerCase();
+  const [kpi, setKpi] = useState<"all" | "paid">("all");
+  const paid = purchases.filter((p) => String(p.status || "paid") === "paid");
+  const revenue = paid.reduce((n, p) => n + Number(p.amount || 0), 0);
   const filtered = purchases.filter((p) => {
+    if (kpi === "paid" && String(p.status || "paid") !== "paid") return false;
     if (!q) return true;
     const hay = `${p.name} ${p.email} ${p.slug} ${p.title} ${p.paymentId} ${p.orderId}`.toLowerCase();
     return hay.includes(q);
   });
-  const paid = purchases.filter((p) => String(p.status || "paid") === "paid");
-  const revenue = paid.reduce((n, p) => n + Number(p.amount || 0), 0);
 
   return (
     <section className="app-panel is-active">
       <div className="admin-stats">
-        <StatCard value={purchases.length} label="Orders" accent="orange" />
-        <StatCard value={paid.length} label="Paid" accent="green" />
-        <StatCard value={formatInr(revenue)} label="Revenue" accent="ink" />
+        <StatCard
+          value={purchases.length}
+          label="Orders"
+          accent="orange"
+          active={kpi === "all"}
+          onClick={() => {
+            setKpi("all");
+            document.getElementById("admin-payments-table")?.scrollIntoView({ behavior: "smooth", block: "start" });
+          }}
+        />
+        <StatCard
+          value={paid.length}
+          label="Paid"
+          accent="green"
+          active={kpi === "paid"}
+          onClick={() => {
+            setKpi("paid");
+            document.getElementById("admin-payments-table")?.scrollIntoView({ behavior: "smooth", block: "start" });
+          }}
+        />
+        <StatCard
+          value={formatInr(revenue)}
+          label="Revenue"
+          accent="ink"
+          active={kpi === "paid"}
+          onClick={() => {
+            setKpi("paid");
+            document.getElementById("admin-payments-table")?.scrollIntoView({ behavior: "smooth", block: "start" });
+          }}
+        />
         <StatCard
           value={new Set(paid.map((p) => p.email)).size}
           label="Paying students"
           accent="blue"
+          active={kpi === "paid"}
+          onClick={() => {
+            setKpi("paid");
+            document.getElementById("admin-payments-table")?.scrollIntoView({ behavior: "smooth", block: "start" });
+          }}
         />
       </div>
       <div className="admin-filters">
@@ -73,7 +125,7 @@ export function AdminPaymentsPanel({
           onChange={(e) => onQuery(e.target.value)}
         />
       </div>
-      <div className="admin-table-wrap">
+      <div className="admin-table-wrap" id="admin-payments-table">
         {filtered.length ? (
           <table className="admin-table">
             <thead>

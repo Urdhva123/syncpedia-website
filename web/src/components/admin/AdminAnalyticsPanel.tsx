@@ -59,7 +59,7 @@ export type AdminAnalytics = {
   funnel: NamedCount[];
 };
 
-export type AnalyticsJumpTab = "leads" | "applications" | "payments" | "students" | "marketing";
+export type AnalyticsJumpTab = "leads" | "applications" | "payments" | "students" | "marketing" | "jobs" | "reels";
 
 function formatInr(n: number) {
   return `₹${Math.round(n).toLocaleString("en-IN")}`;
@@ -94,13 +94,24 @@ function StatCard({
   value,
   label,
   accent = "orange",
+  onClick,
 }: {
   value: number | string;
   label: string;
   accent?: "orange" | "green" | "ink" | "blue";
+  onClick?: () => void;
 }) {
+  const className = `admin-stat admin-stat--${accent}` + (onClick ? " is-clickable" : "");
+  if (onClick) {
+    return (
+      <button type="button" className={className} onClick={onClick} title="Open related records">
+        <strong>{value}</strong>
+        <span>{label}</span>
+      </button>
+    );
+  }
   return (
-    <div className={`admin-stat admin-stat--${accent}`}>
+    <div className={className}>
       <strong>{value}</strong>
       <span>{label}</span>
     </div>
@@ -181,21 +192,57 @@ export function AdminAnalyticsPanel({
       ) : null}
 
       <div className="admin-stats">
-        <StatCard value={formatInr(kpis.revenueInr)} label={`Revenue · ${kpis.purchasesTotal} paid`} accent="orange" />
-        <StatCard value={kpis.leadsTotal} label={`Leads · ${kpis.leads7d} this week`} accent="green" />
-        <StatCard value={kpis.appsTotal} label={`Applications · ${kpis.apps7d} this week`} accent="ink" />
+        <StatCard
+          value={formatInr(kpis.revenueInr)}
+          label={`Revenue · ${kpis.purchasesTotal} paid`}
+          accent="orange"
+          onClick={() => onOpenTab?.("payments")}
+        />
+        <StatCard
+          value={kpis.leadsTotal}
+          label={`Leads · ${kpis.leads7d} this week`}
+          accent="green"
+          onClick={() => onOpenTab?.("leads")}
+        />
+        <StatCard
+          value={kpis.appsTotal}
+          label={`Applications · ${kpis.apps7d} this week`}
+          accent="ink"
+          onClick={() => onOpenTab?.("applications")}
+        />
         <StatCard
           value={`${kpis.studentsComplete}/${kpis.studentsTotal}`}
           label="Profiles complete"
           accent="blue"
+          onClick={() => onOpenTab?.("students")}
         />
       </div>
 
       <div className="admin-stats analytics-stats-second">
-        <StatCard value={formatInr(kpis.revenueWindow)} label={`Revenue in range (${data.rangeDays}d)`} accent="orange" />
-        <StatCard value={kpis.activeJobs} label="Active jobs" accent="green" />
-        <StatCard value={kpis.hired} label="Hired" accent="ink" />
-        <StatCard value={kpis.pageViews} label="Page views (tracked)" accent="blue" />
+        <StatCard
+          value={formatInr(kpis.revenueWindow)}
+          label={`Revenue in range (${data.rangeDays}d)`}
+          accent="orange"
+          onClick={() => onOpenTab?.("payments")}
+        />
+        <StatCard
+          value={kpis.activeJobs}
+          label="Active jobs"
+          accent="green"
+          onClick={() => onOpenTab?.("jobs")}
+        />
+        <StatCard
+          value={kpis.hired}
+          label="Hired"
+          accent="ink"
+          onClick={() => onOpenTab?.("applications")}
+        />
+        <StatCard
+          value={kpis.pageViews}
+          label="Page views (tracked)"
+          accent="blue"
+          onClick={() => onOpenTab?.("marketing")}
+        />
       </div>
 
       <div className="analytics-grid">

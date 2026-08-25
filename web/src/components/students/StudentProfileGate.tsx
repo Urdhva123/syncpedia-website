@@ -116,6 +116,11 @@ export function StudentProfileGate({
     setSaving(true);
     setStatus("Saving your details…");
     try {
+      if (college.trim().length < 2) {
+        setStatus("Please enter your college name.");
+        setSaving(false);
+        return;
+      }
       if (!resumeFile && !existingResume) {
         setStatus("Please upload your resume.");
         setSaving(false);
@@ -192,7 +197,8 @@ export function StudentProfileGate({
         <p className="script-label">Required</p>
         <h2 id="profile-gate-title">Complete your student profile</h2>
         <p className="student-profile-gate-sub">
-          Fill every field below to unlock your dashboard. This takes about a minute.
+          College is required, along with your degree and resume. Fill every field to unlock your
+          dashboard.
         </p>
         <form className="student-profile-form" onSubmit={submit}>
           <label>
@@ -216,13 +222,16 @@ export function StudentProfileGate({
             />
           </label>
           <label>
-            College
+            College / university <span className="apply-required">*</span>
             <input
               value={college}
               onChange={(e) => setCollege(e.target.value)}
               required
+              minLength={2}
               maxLength={160}
               placeholder="Your college / university"
+              autoComplete="organization"
+              aria-required="true"
             />
           </label>
           <div className="student-profile-form-row">

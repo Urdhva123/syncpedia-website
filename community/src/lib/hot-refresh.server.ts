@@ -1,5 +1,10 @@
 import { sql } from "./db.server";
-import { normalizeHotTitle, normalizeHotUrl } from "./hot-dedupe";
+import {
+  hotTitleCore,
+  normalizeHotImage,
+  normalizeHotTitle,
+  normalizeHotUrl,
+} from "./hot-dedupe";
 import { HOT_BUCKETS, HOT_QUERIES, isStudentHotWorthy } from "./hot-topics";
 import { ensureHttpsUrlOrNull } from "./url";
 
@@ -58,17 +63,32 @@ export async function refreshHotCache(): Promise<{ inserted: number; total: numb
     const arts = await fetchQuery(q, 75);
     for (const a of arts) all.push({ a, category });
   }
-  // Dedupe by normalized title (syndicated copies) and URL; prefer entries with images.
-  const map = new Map<string, { a: GdeltArticle; category: string }>();
-  for (const item of all) {
+  // Dedupe like the feed loader: title, title-core, image, URL.
+  const seenTitles = new Set<string>();
+  const seenCores = new Set<string>();
+  const seenImages = new Set<string>();
+  const seenUrls = new Set<string>();
+  const unique: { a: GdeltArticle; category: string }[] = [];
+  // Prefer items with images first so they win conflicts.
+  const ordered = [...all].sort((a, b) => Number(!!b.a.socialimage) - Number(!!a.a.socialimage));
+  for (const item of ordered) {
     const titleKey = normalizeHotTitle(item.a.title);
-    const key = titleKey.length >= 18 ? `t:${titleKey}` : `u:${normalizeHotUrl(item.a.url)}`;
-    const ex = map.get(key);
-    if (!ex || (!ex.a.socialimage && item.a.socialimage)) map.set(key, item);
+    const coreKey = hotTitleCore(item.a.title, 10);
+    const imageKey = normalizeHotImage(item.a.socialimage);
+    const urlKey = normalizeHotUrl(item.a.url);
+    if (urlKey && seenUrls.has(urlKey)) continue;
+    if (imageKey.length >= 24 && seenImages.has(imageKey)) continue;
+    if (titleKey.length >= 16 && seenTitles.has(titleKey)) continue;
+    if (coreKey.length >= 28 && seenCores.has(coreKey)) continue;
+    if (urlKey) seenUrls.add(urlKey);
+    if (imageKey.length >= 24) seenImages.add(imageKey);
+    if (titleKey.length >= 16) seenTitles.add(titleKey);
+    if (coreKey.length >= 28) seenCores.add(coreKey);
+    unique.push(item);
   }
   // Image-first; only a small tail without thumbnails.
-  const withImg = [...map.values()].filter((x) => x.a.socialimage);
-  const withoutImg = [...map.values()].filter((x) => !x.a.socialimage);
+  const withImg = unique.filter((x) => x.a.socialimage);
+  const withoutImg = unique.filter((x) => !x.a.socialimage);
   const items = [...withImg, ...withoutImg.slice(0, Math.max(8, Math.floor(withImg.length * 0.08)))].slice(0, 400);
 
   let inserted = 0;
@@ -99,7 +119,7 @@ export async function refreshHotCache(): Promise<{ inserted: number; total: numb
   return { inserted, total: c };
 }
 
-/** Delete older rows when multiple URLs share the same normalized headline. */
+/** Delete older rows that share title, title-core, or the same social image. */
 async function pruneDuplicateHotTitles() {
   const rows = (await sql()`
     SELECT id::text AS id, title, image_url, published_at
@@ -108,17 +128,26 @@ async function pruneDuplicateHotTitles() {
     LIMIT 2000
   `) as { id: string; title: string; image_url: string | null; published_at: string }[];
 
-  const keep = new Set<string>();
+  const keepTitles = new Set<string>();
+  const keepCores = new Set<string>();
+  const keepImages = new Set<string>();
   const drop: string[] = [];
 
   for (const row of rows) {
-    const key = normalizeHotTitle(row.title);
-    if (key.length < 18) continue;
-    if (keep.has(key)) {
+    const titleKey = normalizeHotTitle(row.title);
+    const coreKey = hotTitleCore(row.title, 10);
+    const imageKey = normalizeHotImage(row.image_url);
+
+    const dupTitle = titleKey.length >= 16 && keepTitles.has(titleKey);
+    const dupCore = coreKey.length >= 28 && keepCores.has(coreKey);
+    const dupImage = imageKey.length >= 24 && keepImages.has(imageKey);
+    if (dupTitle || dupCore || dupImage) {
       drop.push(row.id);
       continue;
     }
-    keep.add(key);
+    if (titleKey.length >= 16) keepTitles.add(titleKey);
+    if (coreKey.length >= 28) keepCores.add(coreKey);
+    if (imageKey.length >= 24) keepImages.add(imageKey);
   }
 
   if (drop.length) {

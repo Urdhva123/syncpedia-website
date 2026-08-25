@@ -4,6 +4,7 @@ import { useState } from "react";
 import { apiPost } from "@/lib/api";
 import { buildLeadAttribution } from "@/lib/lead-attribution";
 import { useTurnstileToken } from "@/components/contact/useTurnstileToken";
+import { newMetaEventId, readMetaCookies, trackMetaPixel } from "@/components/MetaPixel";
 
 /**
  * Capture “I’m interested” leads on course / major detail pages.
@@ -61,6 +62,14 @@ export function CourseInterestForm({
       }
     }
 
+    const eventId = newMetaEventId();
+    const cookies = readMetaCookies();
+    trackMetaPixel(
+      "Lead",
+      { content_name: courseTitle || courseSlug, content_category: "course" },
+      eventId,
+    );
+
     const result = await apiPost<{ ok?: boolean; id?: string }>("/api/leads", {
       type: "course_interest",
       name,
@@ -72,11 +81,16 @@ export function CourseInterestForm({
       referrer: attr.referrer,
       userAgent: attr.userAgent,
       utm: attr.utm,
+      eventId,
+      eventSourceUrl: typeof window !== "undefined" ? window.location.href : "https://www.syncpedia.in",
+      fbp: cookies.fbp,
+      fbc: cookies.fbc,
       details: {
         ...attr.details,
         courseSlug,
         courseTitle,
         urgent: true,
+        eventId,
         message: `Interested in ${courseTitle || courseSlug} — please call.`,
       },
       ...(turnstileToken ? { turnstileToken } : {}),

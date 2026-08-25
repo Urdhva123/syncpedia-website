@@ -11,6 +11,7 @@ import {
 } from "@/components/courses/MajorProgramLearners";
 import { DetailLeadCtas } from "@/components/courses/DetailLeadCtas";
 import { CourseInterestForm } from "@/components/courses/CourseInterestForm";
+import { CourseViewContent } from "@/components/courses/CourseViewContent";
 import { MentorFace } from "@/components/site/MentorFace";
 import type { Course } from "@/data/courses";
 import type { MajorCurriculum, MajorProgram, MajorWeek } from "@/data/major-programs";
@@ -258,6 +259,10 @@ export function MajorProgramDetailView({
 
   return (
     <>
+      <CourseViewContent
+        slug={selected.paymentSlug || program.slug}
+        title={`${program.title} · ${selected.label}`}
+      />
       <nav className="major-subnav" aria-label="Program location">
         <div className="major-subnav-inner">
           <ol className="major-subnav-crumbs">

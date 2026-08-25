@@ -176,6 +176,16 @@ export function ensureSchema() {
     `;
     await s`CREATE INDEX IF NOT EXISTS quiz_attempts_quiz_idx ON quiz_attempts(quiz_id)`;
     await s`CREATE INDEX IF NOT EXISTS quiz_attempts_score_idx ON quiz_attempts(quiz_id, score DESC)`;
+    await s`ALTER TABLE quiz_attempts ADD COLUMN IF NOT EXISTS drawn_json text DEFAULT '[]'`;
+    await s`
+      CREATE TABLE IF NOT EXISTS quiz_draws (
+        quiz_id text NOT NULL,
+        user_unique_id text NOT NULL,
+        questions_json text NOT NULL,
+        created_at timestamptz DEFAULT now(),
+        PRIMARY KEY (quiz_id, user_unique_id)
+      )
+    `;
 
     try {
       const { seedQuizBank } = await import("./quiz.functions");
@@ -258,6 +268,10 @@ export function ensureSchema() {
       )
     `;
     await s`CREATE INDEX IF NOT EXISTS course_enrollments_course_idx ON course_enrollments(course_id)`;
+    await s`ALTER TABLE course_enrollments ADD COLUMN IF NOT EXISTS razorpay_order_id text DEFAULT ''`;
+    await s`ALTER TABLE course_enrollments ADD COLUMN IF NOT EXISTS payment_id text DEFAULT ''`;
+    await s`ALTER TABLE course_enrollments ADD COLUMN IF NOT EXISTS payer_email text DEFAULT ''`;
+    await s`UPDATE courses SET price = 99 WHERE COALESCE(price, 0) <> 99`;
 
     // -------- Internship applications (student submissions) --------
     await s`
@@ -286,6 +300,7 @@ export function ensureSchema() {
     await s`ALTER TABLE internship_applications ADD COLUMN IF NOT EXISTS college text DEFAULT ''`;
     await s`ALTER TABLE internship_applications ADD COLUMN IF NOT EXISTS year text DEFAULT ''`;
     await s`ALTER TABLE internship_applications ADD COLUMN IF NOT EXISTS branch text DEFAULT ''`;
+    await s`ALTER TABLE internship_applications ADD COLUMN IF NOT EXISTS passing_year text DEFAULT ''`;
     await s`ALTER TABLE internship_applications ADD COLUMN IF NOT EXISTS linkedin text DEFAULT ''`;
     await s`ALTER TABLE internship_applications ADD COLUMN IF NOT EXISTS resume_name text DEFAULT ''`;
     await s`ALTER TABLE internship_applications ADD COLUMN IF NOT EXISTS resume_data text DEFAULT ''`;
@@ -322,6 +337,27 @@ export function ensureSchema() {
     try {
       await s`CREATE UNIQUE INDEX IF NOT EXISTS profiles_google_sub_uniq ON profiles (google_sub) WHERE google_sub IS NOT NULL AND google_sub <> ''`;
     } catch {}
+
+    try {
+      const { ensureActivityRetentionSchema } = await import("./activity-retention.server");
+      await ensureActivityRetentionSchema(s);
+    } catch (e) {
+      console.error("activity retention schema:", e);
+    }
+
+    try {
+      const { ensureReferralClaimsSchema } = await import("./coins.server");
+      await ensureReferralClaimsSchema(s, true);
+    } catch (e) {
+      console.error("referral claims schema:", e);
+    }
+
+    try {
+      const { ensureCommunityMembershipsSchema } = await import("./community-membership.functions");
+      await ensureCommunityMembershipsSchema(s);
+    } catch (e) {
+      console.error("community memberships schema:", e);
+    }
 
     // -------- Question like / dislike counters --------
     await s`ALTER TABLE questions ADD COLUMN IF NOT EXISTS dislikes integer DEFAULT 0`;

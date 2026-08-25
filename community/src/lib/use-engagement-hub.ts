@@ -7,6 +7,7 @@ import { readCachedEngagementHub, writeCachedEngagementHub, optimisticEngagement
 import { useResolvedUniqueId } from "@/lib/identity";
 import { DEVICE_KEY } from "@/lib/session";
 import { useHydrated } from "@/lib/use-hydrated";
+import { triggerCoinBurst } from "@/lib/coin-burst-events";
 
 export function useEngagementHub() {
   const hydrated = useHydrated();
@@ -28,8 +29,8 @@ export function useEngagementHub() {
     },
     enabled: !!uid && hydrated,
     initialData: () => (hydrated && uid ? readCachedEngagementHub(uid) : undefined),
-    staleTime: 60_000,
-    refetchOnWindowFocus: false,
+    staleTime: 30_000,
+    refetchOnWindowFocus: true,
     placeholderData: (prev) => prev,
   });
 
@@ -52,6 +53,30 @@ export function useEngagementHub() {
     return () => window.clearTimeout(timer);
   }, [uid, hubQ.isFetching, hubQ.refetch, syncFn]);
 
+  // Re-sync missions when user returns (quiz / ask / event completed elsewhere)
+  useEffect(() => {
+    if (!uid || !hydrated) return;
+    const onFocus = () => {
+      const deviceKey = localStorage.getItem(DEVICE_KEY) ?? "";
+      if (!deviceKey) return;
+      syncFn({ data: { deviceKey } })
+        .then(() => void hubQ.refetch())
+        .catch(() => void hubQ.refetch());
+    };
+    const onVis = () => {
+      if (document.visibilityState === "visible") onFocus();
+    };
+    window.addEventListener("focus", onFocus);
+    document.addEventListener("visibilitychange", onVis);
+    return () => {
+      window.removeEventListener("focus", onFocus);
+      document.removeEventListener("visibilitychange", onVis);
+    };
+  }, [uid, hydrated, syncFn, hubQ]);
+
+  const hub =
+    hubQ.data ?? (uid ? readCachedEngagementHub(uid) : undefined) ?? optimisticEngagementHub();
+
   const claimM = useMutation({
     mutationFn: () => {
       const deviceKey = typeof window !== "undefined" ? localStorage.getItem(DEVICE_KEY) ?? "" : "";
@@ -62,6 +87,8 @@ export function useEngagementHub() {
         const extra = res.levelUp ? ` · Level ${res.newLevel}` : "";
         setCelebration(`${res.message}${extra}`);
         setTimeout(() => setCelebration(null), 3500);
+        const amount = Number(res.coins) || 0;
+        if (amount > 0) triggerCoinBurst(amount);
       } else {
         setCelebration(res.message);
         setTimeout(() => setCelebration(null), 2000);
@@ -73,8 +100,6 @@ export function useEngagementHub() {
     },
   });
 
-  const hub =
-    hubQ.data ?? (uid ? readCachedEngagementHub(uid) : undefined) ?? optimisticEngagementHub();
   const hubRefreshing = hubQ.isFetching && !hubQ.data;
 
   return { uid, hub, hubRefreshing, celebration, claimM };

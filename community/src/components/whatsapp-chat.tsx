@@ -326,7 +326,7 @@ export function WhatsAppChat({ threadId, otherId, me, deviceKey, onBack }: Props
           params={{ id: title }}
           className="flex min-w-0 flex-1 items-center gap-2.5"
         >
-          <UserAvatar uniqueId={title} className="h-9 w-9 ring-1 ring-hairline" lite />
+          <UserAvatar uniqueId={title} className="h-9 w-9 ring-1 ring-hairline" />
           <span className="min-w-0">
             <span className="block truncate text-[15px] font-semibold tracking-tight leading-tight">
               {title}

@@ -7,7 +7,7 @@ export function SiteFooter() {
     <footer className="site-footer">
       <div className="footer-grid">
         <div className="footer-brand">
-          <Image src="/assets/syncpedia-logo.png" alt="Syncpedia" width={158} height={42} />
+          <Image src="/assets/brand/lockup-orange-dark.png" alt="Syncpedia" width={180} height={52} />
           <p>
             Ideas become skills here. Learn with expert-led courses and a community ready to grow
             together.

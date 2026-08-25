@@ -22,9 +22,13 @@ export function loadDotEnv(): void {
       ) {
         val = val.slice(1, -1);
       }
-      // Prefer .env for CORS so shared/.env updates apply after pm2 restart
+      // Prefer .env for CORS / Meta so shared/.env updates apply after pm2 restart
       // even when an older value is baked into the PM2 process dump.
-      if (process.env[key] === undefined || key === "APPS_CORS_ORIGIN") {
+      if (
+        process.env[key] === undefined ||
+        key === "APPS_CORS_ORIGIN" ||
+        key.startsWith("META_")
+      ) {
         process.env[key] = val;
       }
     }
@@ -85,6 +89,15 @@ const envSchema = z.object({
     .string()
     .default("true")
     .transform((v) => !(v === "0" || v.toLowerCase() === "false")),
+  /** Meta Pixel (public) + Conversions API token (secret) */
+  META_PIXEL_ID: z.string().default("2321403888602996"),
+  META_CAPI_ACCESS_TOKEN: z.string().default(""),
+  META_CAPI_TEST_EVENT_CODE: z.string().default(""),
+  META_CAPI_API_VERSION: z.string().default("v21.0"),
+  /** Public read key for community gigs feed */
+  GIGS_PUBLIC_API_KEY: z.string().default("pkly_gigs_6f9265a8c9722d94167aa2ada4e9458454ec0136daf5eb2b"),
+  /** Shared secret for trusted server→API payment creates (community app). */
+  PAYMENTS_INTERNAL_KEY: z.string().default(""),
 });
 
 export type Env = z.infer<typeof envSchema> & {

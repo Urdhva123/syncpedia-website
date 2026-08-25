@@ -1,0 +1,1802 @@
+[
+{
+"id": "q001",
+"type": "mcq",
+"prompt": "Which statement best matches the NIST idea of cloud computing?",
+"options": [
+"A single physical server that may host only one operating system for one tenant",
+"An office LAN that never connects to any external network",
+"A dedicated mainframe leased for a multi-year term and used by only one process",
+"A model for on-demand network access to a shared pool of configurable computing resources that can be rapidly provisioned and released"
+],
+"answer": 3
+},
+{
+"id": "q002",
+"type": "mcq",
+"prompt": "On-demand self-service in cloud computing means that a consumer can:",
+"options": [
+"Open a change ticket and wait for a provider engineer to click every launch button",
+"Increase capacity only during a scheduled quarterly maintenance window",
+"Provision computing capabilities automatically without requiring human interaction with each service provider",
+"Use resources only after purchasing and racking physical servers"
+],
+"answer": 2
+},
+{
+"id": "q003",
+"type": "mcq",
+"prompt": "Resource pooling in a public cloud primarily refers to:",
+"options": [
+"Requiring customers to ship their own servers into the provider's facility",
+"Storing all customer data in one unencrypted shared spreadsheet",
+"Multitenant sharing of provider resources that are dynamically assigned according to demand",
+"Giving each customer a physically isolated rack that no other tenant can ever share"
+],
+"answer": 2
+},
+{
+"id": "q004",
+"type": "mcq",
+"prompt": "Measured service in cloud computing means that:",
+"options": [
+"Only network bandwidth is metered; compute and storage are unlimited and free",
+"You pay one fixed fee and receive no usage metrics of any kind",
+"Resource usage is monitored, reported, and typically billed according to consumption",
+"The provider never tracks how much compute or storage you use"
+],
+"answer": 2
+},
+{
+"id": "q005",
+"type": "mcq",
+"prompt": "Compared with a traditional on-premises data center, a typical public cloud:",
+"options": [
+"Requires you to purchase servers before you can run a small proof of concept",
+"Eliminates the need for any security, identity, or compliance controls",
+"Makes the customer responsible for physical facility power and cooling",
+"Shifts much infrastructure spend from buying hardware (CAPEX) to paying for usage (OPEX)"
+],
+"answer": 3
+},
+{
+"id": "q006",
+"type": "mcq",
+"prompt": "A common drawback of remaining fully on-premises for spiky workloads is that you often:",
+"options": [
+"Over-provision hardware for peak load, leaving capacity idle off-peak",
+"Never pay for unused capacity because hardware magically matches demand",
+"Automatically receive global regions without building them",
+"Cannot keep any data inside your own facility even if you want to"
+],
+"answer": 0
+},
+{
+"id": "q007",
+"type": "mcq",
+"prompt": "Time to provision a new virtual server is generally:",
+"options": [
+"Instant on-premises and impossible in any public cloud",
+"Minutes in a public cloud versus days or weeks when procuring on-premises hardware",
+"Identical in all environments because virtualization always includes spare racks",
+"Weeks of procurement in a public cloud and minutes on-premises"
+],
+"answer": 1
+},
+{
+"id": "q008",
+"type": "mcq",
+"prompt": "Infrastructure as a Service (IaaS) primarily offers:",
+"options": [
+"Only a hosted source-code editor with no virtual machines or disks",
+"A complete end-user application such as email, with no OS or runtime access",
+"Physical security guards billed by the hour as a microservice",
+"Virtualized compute, storage, and networking, with the customer typically managing the guest OS and above"
+],
+"answer": 3
+},
+{
+"id": "q009",
+"type": "mcq",
+"prompt": "Platform as a Service (PaaS) is best described as:",
+"options": [
+"Raw virtual machines where you patch the hypervisor yourself",
+"A colocation cage, a power circuit, and nothing else",
+"A managed runtime and related platform services so you deploy application code without managing the underlying OS",
+"Desktop software installed from physical media in a server room"
+],
+"answer": 2
+},
+{
+"id": "q010",
+"type": "mcq",
+"prompt": "Software as a Service (SaaS) typically means:",
+"options": [
+"You consume a finished application over the network while the provider manages the stack beneath it",
+"You must compile the vendor's source code before every login",
+"You install, patch, and scale the application servers yourself on IaaS VMs",
+"You only rent bare-metal servers and bring your own hypervisor"
+],
+"answer": 0
+},
+{
+"id": "q011",
+"type": "mcq",
+"prompt": "Amazon EC2, Azure Virtual Machines, and Google Compute Engine are primarily examples of:",
+"options": [
+"Identity providers that cannot run workloads",
+"CDN products with no compute API",
+"IaaS virtual-machine compute",
+"SaaS productivity suites"
+],
+"answer": 2
+},
+{
+"id": "q012",
+"type": "mcq",
+"prompt": "Google App Engine, Azure App Service, and AWS Elastic Beanstalk are closest to:",
+"options": [
+"IaaS block-storage volumes",
+"PaaS application platforms",
+"Physical cross-connects in a meet-me room",
+"Hardware security modules sold only as rack appliances"
+],
+"answer": 1
+},
+{
+"id": "q013",
+"type": "mcq",
+"prompt": "Microsoft 365, Salesforce, and Google Workspace are examples of:",
+"options": [
+"Bare-metal hosting",
+"IaaS",
+"Type-1 hypervisors",
+"SaaS"
+],
+"answer": 3
+},
+{
+"id": "q014",
+"type": "mcq",
+"prompt": "In IaaS, who typically patches the guest operating system?",
+"options": [
+"The domain name registrar listed on the WHOIS record",
+"The internet backbone operator for every tenant",
+"The customer, unless a managed-OS offering is used",
+"The cloud provider exclusively, with no customer access to the OS"
+],
+"answer": 2
+},
+{
+"id": "q015",
+"type": "mcq",
+"prompt": "A public cloud is characterized by:",
+"options": [
+"Infrastructure dedicated to one organization and run only on that organization's premises",
+"A requirement that every customer own a private fiber ring",
+"Services offered over the internet to many tenants from the provider's shared facilities",
+"The complete absence of identity or access controls"
+],
+"answer": 2
+},
+{
+"id": "q016",
+"type": "mcq",
+"prompt": "A private cloud is best described as:",
+"options": [
+"Any laptop that has a Type-2 hypervisor installed",
+"Cloud-style pooled resources dedicated to a single organization, hosted on-premises or by a provider",
+"Always cheaper than a public cloud for every workload and team size",
+"A public region that has no availability zones"
+],
+"answer": 1
+},
+{
+"id": "q017",
+"type": "mcq",
+"prompt": "Hybrid cloud most accurately means:",
+"options": [
+"Combining private or on-premises environments with public cloud, typically with integration between them",
+"Running only containers and never virtual machines",
+"Encrypting data at rest but never replicating it",
+"Using two public providers with no private infrastructure of any kind"
+],
+"answer": 0
+},
+{
+"id": "q018",
+"type": "mcq",
+"prompt": "Multi-cloud typically means:",
+"options": [
+"Replacing DNS with a spreadsheet of IP addresses",
+"Using services from more than one public cloud provider",
+"A private cloud that has no external network path",
+"Using one virtual machine in a single region of one provider"
+],
+"answer": 1
+},
+{
+"id": "q019",
+"type": "mcq",
+"prompt": "Which statement correctly contrasts hybrid cloud and multi-cloud?",
+"options": [
+"Multi-cloud forbids private data centers, and hybrid forbids public APIs",
+"The two terms are exact synonyms in every architecture document",
+"Hybrid mixes private/on-premises with public cloud; multi-cloud uses multiple public providers (and may also include private)",
+"Hybrid requires Kubernetes, and multi-cloud forbids orchestration"
+],
+"answer": 2
+},
+{
+"id": "q020",
+"type": "mcq",
+"prompt": "A cloud region is best described as:",
+"options": [
+"A geographic area that typically contains multiple isolated availability zones",
+"A CDN cache node that never offers regional compute APIs",
+"A single rack in one building with no redundancy",
+"A customer's office subnet or Wi-Fi SSID"
+],
+"answer": 0
+},
+{
+"id": "q021",
+"type": "mcq",
+"prompt": "An Availability Zone (AZ) is typically:",
+"options": [
+"One or more discrete data centers with independent power, cooling, and networking within a region",
+"A single virtual-machine host name",
+"A marketing name for an entire continent",
+"A DNS time-to-live value"
+],
+"answer": 0
+},
+{
+"id": "q022",
+"type": "mcq",
+"prompt": "Deploying a database with synchronous replication across two AZs in one region mainly improves:",
+"options": [
+"The legal incorporation of the cloud provider",
+"Resilience to a single data-center (AZ) failure in that region",
+"The CPU clock speed of each database instance",
+"Protection against a disaster that destroys every region on the planet"
+],
+"answer": 1
+},
+{
+"id": "q023",
+"type": "mcq",
+"prompt": "Choosing a region closest to your users primarily reduces:",
+"options": [
+"Object-storage durability guarantees",
+"Hypervisor licensing fees paid by the provider",
+"Network latency",
+"The need to use identity and access management"
+],
+"answer": 2
+},
+{
+"id": "q024",
+"type": "mcq",
+"prompt": "Data-residency or data-sovereignty rules most often influence:",
+"options": [
+"The color theme of the cloud console",
+"Whether TCP or UDP is allowed anywhere on the internet",
+"The choice of programming language for a microservice",
+"Which region (and sometimes which provider) may store regulated data"
+],
+"answer": 3
+},
+{
+"id": "q025",
+"type": "mcq",
+"prompt": "Elasticity in cloud computing is the ability to:",
+"options": [
+"Rename a virtual machine without rebooting it",
+"Increase capacity only once per fiscal year after a budget meeting",
+"Freeze instance counts forever after the first launch",
+"Change capacity quickly (including scaling in) so supply tracks current demand"
+],
+"answer": 3
+},
+{
+"id": "q026",
+"type": "mcq",
+"prompt": "Scalability is best described as:",
+"options": [
+"Turning off encryption in order to go faster",
+"Deleting all backups in order to save money",
+"Using only one oversized server forever with no growth path",
+"The system's ability to handle growth in load by adding resources (vertically or horizontally)"
+],
+"answer": 3
+},
+{
+"id": "q027",
+"type": "mcq",
+"prompt": "Horizontal scaling (scale out) means:",
+"options": [
+"Changing the hypervisor vendor on a running guest",
+"Adding more instances or nodes to share the load",
+"Adding more RAM and CPU to one existing instance only",
+"Reducing provisioned disk IOPS to save cost under load"
+],
+"answer": 1
+},
+{
+"id": "q028",
+"type": "mcq",
+"prompt": "Vertical scaling (scale up) means:",
+"options": [
+"Deploying an identical stack to a second continent",
+"Enabling multi-factor authentication on an IAM user",
+"Adding more machines behind a load balancer",
+"Increasing the size of an existing instance (CPU, memory, or similar)"
+],
+"answer": 3
+},
+{
+"id": "q029",
+"type": "mcq",
+"prompt": "A useful distinction is that elasticity emphasizes matching capacity to demand over time, while scalability emphasizes:",
+"options": [
+"Whether the architecture can grow (or be grown) to support more load",
+"The paint color of racks in the data center",
+"Only the brand name of the load balancer",
+"Whether the provider offers a consumer email product"
+],
+"answer": 0
+},
+{
+"id": "q030",
+"type": "mcq",
+"prompt": "CAPEX in an IT context typically includes:",
+"options": [
+"A monthly cloud invoice for consumed vCPU-hours",
+"A small support fee for a password reset",
+"Per-request charges for a serverless function",
+"Upfront purchase of servers, storage arrays, and data-center equipment"
+],
+"answer": 3
+},
+{
+"id": "q031",
+"type": "mcq",
+"prompt": "OPEX in a public-cloud context typically includes:",
+"options": [
+"Buying a building to host your own racks",
+"Purchasing a generator as a long-lived facility asset",
+"Pay-as-you-go charges for compute, storage, and data transfer",
+"Capital depreciation of a mainframe purchased years ago"
+],
+"answer": 2
+},
+{
+"id": "q032",
+"type": "mcq",
+"prompt": "Moving from owned hardware to public cloud often:",
+"options": [
+"Eliminates every operating cost including people and software",
+"Requires the customer to buy voting shares in the provider",
+"Converts much infrastructure spend from CAPEX to OPEX",
+"Converts all employee salaries into capital assets"
+],
+"answer": 2
+},
+{
+"id": "q033",
+"type": "mcq",
+"prompt": "In the shared responsibility model for IaaS, the provider typically is responsible for:",
+"options": [
+"The contents of every object the customer uploads to object storage",
+"Security of the cloud: facilities, hardware, network, and hypervisor (the global infrastructure)",
+"Choosing passwords for every application user the customer creates",
+"Classifying the customer's business documents and emails"
+],
+"answer": 1
+},
+{
+"id": "q034",
+"type": "mcq",
+"prompt": "In IaaS, the customer is typically responsible for:",
+"options": [
+"Fire suppression systems in the provider's data hall",
+"Physical destruction of decommissioned disks inside the provider's region",
+"Guest OS patching, application security, network controls they configure, and identity in their accounts",
+"Repairing the provider's global backbone fiber"
+],
+"answer": 2
+},
+{
+"id": "q035",
+"type": "mcq",
+"prompt": "For a SaaS email product, the customer is still usually responsible for:",
+"options": [
+"Identity hygiene, sharing settings, and what data they put in mailboxes",
+"Hypervisor firmware updates in the region",
+"Patching the provider's mail-server operating systems",
+"Replacing failed disks in the provider's storage arrays"
+],
+"answer": 0
+},
+{
+"id": "q036",
+"type": "mcq",
+"prompt": "Physical security of major public-cloud data centers is:",
+"options": [
+"Unused because public clouds have no physical facilities",
+"The customer's duty to staff with their own on-site guards",
+"Handled only by the customer's local ISP",
+"Generally the provider's responsibility"
+],
+"answer": 3
+},
+{
+"id": "q037",
+"type": "mcq",
+"prompt": "Encrypting sensitive data you store in object storage is:",
+"options": [
+"A customer responsibility, often using provider key-management services",
+"By itself proof that the whole application is secure",
+"Only the undersea-cable operator's job",
+"Forbidden by all major cloud providers"
+],
+"answer": 0
+},
+{
+"id": "q038",
+"type": "mcq",
+"prompt": "Hardware virtualization allows:",
+"options": [
+"Disks to ignore all file systems and block protocols",
+"Networks to function without packets or addressing",
+"Only one operating system per data center",
+"Multiple virtual machines, each with a guest OS, to share one physical host"
+],
+"answer": 3
+},
+{
+"id": "q039",
+"type": "mcq",
+"prompt": "A hypervisor is:",
+"options": [
+"A CDN point of presence",
+"Software or firmware that creates and runs virtual machines",
+"A type of object-storage bucket",
+"An IAM user that has MFA enabled"
+],
+"answer": 1
+},
+{
+"id": "q040",
+"type": "mcq",
+"prompt": "A Type 1 (bare-metal) hypervisor typically:",
+"options": [
+"Is another name for a container runtime with no VM support",
+"Runs only as an application on a desktop host operating system",
+"Replaces TCP with named pipes for all tenant traffic",
+"Runs directly on hardware to host guest virtual machines"
+],
+"answer": 3
+},
+{
+"id": "q041",
+"type": "mcq",
+"prompt": "Edge computing primarily means:",
+"options": [
+"Replacing IAM with anonymous internet access",
+"Placing compute and data closer to users or devices instead of only in distant centralized regions",
+"Moving every database into a single mega-region for simpler operations",
+"Turning off CDNs so all requests hit the origin"
+],
+"answer": 1
+},
+{
+"id": "q042",
+"type": "mcq",
+"prompt": "Compared with a virtual machine, a container typically:",
+"options": [
+"Includes a full guest operating-system kernel per container",
+"Cannot be used on any public cloud",
+"Always requires a dedicated physical server per container",
+"Shares the host kernel and packages the application plus user-space dependencies"
+],
+"answer": 3
+},
+{
+"id": "q043",
+"type": "mcq",
+"prompt": "A virtual machine provides isolation primarily by:",
+"options": [
+"Sharing a single process namespace with every other tenant by default",
+"Disabling all networking on the host",
+"Using only environment variables as a security boundary",
+"Virtualizing hardware and running a guest operating system"
+],
+"answer": 3
+},
+{
+"id": "q044",
+"type": "mcq",
+"prompt": "Serverless compute (Functions as a Service) is characterized by:",
+"options": [
+"Reserving an entire rack before you can deploy a function",
+"Deploying functions that the platform runs on demand, typically billed by invocation and duration",
+"Having no identity model and no permission boundaries",
+"Managing guest OS patches on dedicated VMs you keep running around the clock"
+],
+"answer": 1
+},
+{
+"id": "q045",
+"type": "mcq",
+"prompt": "A cold start in serverless compute refers to:",
+"options": [
+"The extra latency when the platform initializes a new execution environment for a function",
+"Turning off a region's power grid for maintenance",
+"A hypervisor reboot of every tenant in an AZ",
+"DNS cache poisoning on a resolver"
+],
+"answer": 0
+},
+{
+"id": "q046",
+"type": "mcq",
+"prompt": "Virtual machines are often preferred over containers when you need:",
+"options": [
+"To avoid using an operating system of any kind",
+"A different kernel, a full guest OS, or stronger isolation than a shared-kernel model",
+"To run a 50-millisecond function twice a day with no idle servers",
+"The smallest possible image and fastest boot for many microservices"
+],
+"answer": 1
+},
+{
+"id": "q047",
+"type": "mcq",
+"prompt": "Containers are often preferred over VMs when you want:",
+"options": [
+"Lightweight, portable packaging and denser packing of microservices on a shared kernel",
+"To satisfy a policy that forbids shared kernels in all cases",
+"To emulate an entire guest kernel for a different OS family on every replica",
+"A dedicated InfiniBand fabric for a single container as the default"
+],
+"answer": 0
+},
+{
+"id": "q048",
+"type": "mcq",
+"prompt": "Amazon S3, Azure Blob Storage, and Google Cloud Storage are primarily:",
+"options": [
+"Physical tape robots that customers rack themselves",
+"Block volumes attached as operating-system disks",
+"Object storage services",
+"In-memory caches with no durability design"
+],
+"answer": 2
+},
+{
+"id": "q049",
+"type": "mcq",
+"prompt": "The closest Azure and Google Cloud equivalents of Amazon EC2 are:",
+"options": [
+"Microsoft Entra ID and Cloud Identity only",
+"Azure Functions and Cloud Functions only",
+"Azure Blob Storage and Cloud Storage",
+"Azure Virtual Machines and Google Compute Engine"
+],
+"answer": 3
+},
+{
+"id": "q050",
+"type": "mcq",
+"prompt": "AWS IAM, Microsoft Entra ID (Azure AD), and Google Cloud IAM all primarily address:",
+"options": [
+"Identity and access management",
+"Object lifecycle transitions to cold storage",
+"Bare-metal colocation contracts",
+"Content delivery to edge locations"
+],
+"answer": 0
+},
+{
+"id": "q051",
+"type": "mcq",
+"prompt": "Amazon VPC, Azure Virtual Network (VNet), and Google Cloud VPC are used to:",
+"options": [
+"Bill only for human support seats",
+"Replace TLS certificates without using DNS",
+"Provide isolated virtual networks for cloud resources",
+"Send marketing email campaigns"
+],
+"answer": 2
+},
+{
+"id": "q052",
+"type": "mcq",
+"prompt": "Amazon CloudFront, Azure Front Door or Azure CDN, and Cloud CDN are primarily:",
+"options": [
+"Managed relational databases",
+"Type-1 hypervisors",
+"Content delivery and edge distribution services",
+"Secrets-management products only"
+],
+"answer": 2
+},
+{
+"id": "q053",
+"type": "mcq",
+"prompt": "Amazon RDS, Azure SQL Database, and Cloud SQL are primarily:",
+"options": [
+"Managed relational database services",
+"Network load balancers",
+"IAM policy languages",
+"Object stores for unstructured blobs"
+],
+"answer": 0
+},
+{
+"id": "q054",
+"type": "mcq",
+"prompt": "AWS Lambda, Azure Functions, and Google Cloud Functions are:",
+"options": [
+"Serverless function platforms (FaaS)",
+"File-share protocols such as NFS and SMB",
+"Customer-premises BGP routers",
+"IaaS virtual machines you patch yourself"
+],
+"answer": 0
+},
+{
+"id": "q055",
+"type": "mcq",
+"prompt": "Object storage is a good fit for:",
+"options": [
+"A clustered database that needs POSIX locks on every small write",
+"Unstructured objects such as images, backups, and data-lake files accessed via APIs",
+"Replacing DRAM for in-process variables",
+"A boot volume that must support random block I/O as an OS disk"
+],
+"answer": 1
+},
+{
+"id": "q056",
+"type": "mcq",
+"prompt": "Block storage in the cloud (for example EBS, Azure Disk, Persistent Disk) is typically:",
+"options": [
+"An email gateway appliance",
+"A global DNS anycast service",
+"A REST API that returns an entire image object over HTTP as the only access method",
+"A volume presented as a disk to a virtual machine"
+],
+"answer": 3
+},
+{
+"id": "q057",
+"type": "mcq",
+"prompt": "File storage in the cloud (for example EFS, Azure Files, Filestore) typically provides:",
+"options": [
+"Only immutable blobs with no directories or file locks",
+"A shared file system (often NFS or SMB) that multiple clients can mount",
+"IAM role assumption for users",
+"GPU passthrough to a single VM"
+],
+"answer": 1
+},
+{
+"id": "q058",
+"type": "mcq",
+"prompt": "Durability in object storage usually means:",
+"options": [
+"The designed probability that stored objects remain intact over time (often extremely high)",
+"How fast the first byte is served to a client",
+"The number of IAM users in the account",
+"CPU credits on a burstable virtual machine"
+],
+"answer": 0
+},
+{
+"id": "q059",
+"type": "mcq",
+"prompt": "You should generally not use object storage as:",
+"options": [
+"A target for database dump backups",
+"The boot disk of a running operating system that expects a block device",
+"Origin storage for static website assets in front of a CDN",
+"A landing zone for a data lake"
+],
+"answer": 1
+},
+{
+"id": "q060",
+"type": "mcq",
+"prompt": "A content delivery network (CDN) improves performance mainly by:",
+"options": [
+"Disabling TLS on all public endpoints",
+"Caching content at edge locations closer to users",
+"Moving the origin database onto every user's laptop",
+"Increasing origin CPU automatically with no caching"
+],
+"answer": 1
+},
+{
+"id": "q061",
+"type": "mcq",
+"prompt": "In a CDN architecture, the origin is:",
+"options": [
+"A hypervisor host in a single rack",
+"An Availability Zone identifier string",
+"The source of truth from which the CDN fetches content on a cache miss",
+"The edge POP that only issues HTTP 301 redirects"
+],
+"answer": 2
+},
+{
+"id": "q062",
+"type": "mcq",
+"prompt": "Cache TTL on a CDN mainly controls:",
+"options": [
+"How long objects may be served from cache before revalidation or refetch",
+"The size of a VPC CIDR block",
+"The recovery point objective of a database",
+"IAM session duration for console users"
+],
+"answer": 0
+},
+{
+"id": "q063",
+"type": "mcq",
+"prompt": "A CDN is a weak sole strategy when:",
+"options": [
+"Content is static and popular worldwide",
+"Images can be cached for 24 hours",
+"Software downloads are identical for all users",
+"Every response is unique, uncacheable, and must hit the origin"
+],
+"answer": 3
+},
+{
+"id": "q064",
+"type": "mcq",
+"prompt": "DNS in the cloud is primarily used to:",
+"options": [
+"Resolve names to addresses (and related records) so clients can find services",
+"Allocate GPUs to training jobs",
+"Patch guest operating systems",
+"Encrypt disks at rest"
+],
+"answer": 0
+},
+{
+"id": "q065",
+"type": "mcq",
+"prompt": "Latency-based or geolocation DNS routing is used to:",
+"options": [
+"Direct users toward a healthy, nearby endpoint",
+"Replace IAM policies",
+"Compress PNG files at the DNS layer",
+"Increase object-storage durability nines"
+],
+"answer": 0
+},
+{
+"id": "q066",
+"type": "mcq",
+"prompt": "The 12-Factor idea of treating logs as event streams means applications should:",
+"options": [
+"Store production logs exclusively in the git repository",
+"Write logs to stdout/stderr and let the environment aggregate them, rather than managing log files on the instance",
+"Disable logging to reduce cost and attack surface to zero",
+"SSH into each VM nightly to rotate handwritten log files only"
+],
+"answer": 1
+},
+{
+"id": "q067",
+"type": "mcq",
+"prompt": "Health-checked DNS failover can:",
+"options": [
+"Encrypt data at rest in object storage",
+"Resize a VM's vCPU count",
+"Automatically patch application code on the instance",
+"Stop resolving a name to an endpoint that fails health checks"
+],
+"answer": 3
+},
+{
+"id": "q068",
+"type": "mcq",
+"prompt": "Autoscaling is designed to:",
+"options": [
+"Disable load balancers at peak traffic",
+"Add or remove capacity based on metrics, schedules, or similar policies",
+"Keep instance count fixed regardless of load",
+"Delete IAM policies whenever CPU is high"
+],
+"answer": 1
+},
+{
+"id": "q069",
+"type": "mcq",
+"prompt": "A typical edge pattern in cloud architectures is:",
+"options": [
+"Storing all secrets in client-side JavaScript",
+"Turning off caching so the origin sees every byte",
+"Forcing every IoT device to round-trip to a single distant region for each sensor reading",
+"Running latency-sensitive logic at CDN/edge locations or on device/gateway hardware near users"
+],
+"answer": 3
+},
+{
+"id": "q070",
+"type": "mcq",
+"prompt": "Min, desired, and max capacity in an autoscaling group define:",
+"options": [
+"Bounds and the current target number of instances",
+"IAM password complexity rules",
+"DNS TTL values for the service name",
+"The object-storage storage class"
+],
+"answer": 0
+},
+{
+"id": "q071",
+"type": "mcq",
+"prompt": "A load balancer distributes:",
+"options": [
+"Incoming traffic across multiple healthy targets",
+"Physical disks across AZs by forklift",
+"Encryption keys onto the public internet",
+"IAM roles to random human users"
+],
+"answer": 0
+},
+{
+"id": "q072",
+"type": "mcq",
+"prompt": "A Layer 7 (application) load balancer can:",
+"options": [
+"Only hash packets with no HTTP awareness",
+"Replace a relational database",
+"Route based on HTTP path, host header, or similar application data",
+"Act as a Type-1 hypervisor"
+],
+"answer": 2
+},
+{
+"id": "q073",
+"type": "mcq",
+"prompt": "Target health checks allow a load balancer to:",
+"options": [
+"Stop sending traffic to instances that fail the check",
+"Rename a cloud region",
+"Issue TLS certificates for SMTP",
+"Increase an instance's RAM automatically"
+],
+"answer": 0
+},
+{
+"id": "q074",
+"type": "mcq",
+"prompt": "The 12-Factor guideline that processes are stateless implies:",
+"options": [
+"Each instance should keep the only copy of user sessions in local RAM forever",
+"Object storage cannot be used as a backing service",
+"You must disable load balancers to preserve affinity",
+"Durable session or user state belongs in backing services, not in one process's memory if you scale out"
+],
+"answer": 3
+},
+{
+"id": "q075",
+"type": "mcq",
+"prompt": "High availability (HA) aims to:",
+"options": [
+"Disable monitoring so failures are quieter",
+"Use a single server as a bottleneck on purpose",
+"Maximize planned and unplanned downtime",
+"Keep the service operating despite component failures"
+],
+"answer": 3
+},
+{
+"id": "q076",
+"type": "mcq",
+"prompt": "A single point of failure is:",
+"options": [
+"A component whose failure would take down the whole service",
+"A redundant pair of load balancers in two AZs",
+"A multi-region active-active design",
+"An availability zone that contains multiple data centers"
+],
+"answer": 0
+},
+{
+"id": "q077",
+"type": "mcq",
+"prompt": "Active-active high availability typically means:",
+"options": [
+"Multiple instances or sites serve production traffic at the same time",
+"DNS is disabled during incidents",
+"Only one site handles traffic while the other is powered off",
+"Backups exist but are never restored"
+],
+"answer": 0
+},
+{
+"id": "q078",
+"type": "mcq",
+"prompt": "Spreading load-balanced instances across availability zones mainly helps you:",
+"options": [
+"Guarantee zero RPO across every continent",
+"Survive failure of a single AZ",
+"Remove the need for any backups",
+"Make encryption unnecessary"
+],
+"answer": 1
+},
+{
+"id": "q079",
+"type": "mcq",
+"prompt": "Recovery Point Objective (RPO) measures:",
+"options": [
+"Peak CPU utilization of the fleet",
+"The maximum acceptable amount of data loss, usually expressed as a time window",
+"The number of IAM roles in the account",
+"How long restoration of service may take"
+],
+"answer": 1
+},
+{
+"id": "q080",
+"type": "mcq",
+"prompt": "Recovery Time Objective (RTO) measures:",
+"options": [
+"Object-storage durability nines",
+"The maximum acceptable time to restore service after a disruption",
+"CDN cache TTL",
+"How much data you can afford to lose"
+],
+"answer": 1
+},
+{
+"id": "q081",
+"type": "mcq",
+"prompt": "Asynchronous cross-region replication typically:",
+"options": [
+"Replaces the need for identity and access controls",
+"Is identical to a local disk snapshot taken once a year",
+"Guarantees zero data loss if the primary fails at any instant",
+"Can have a non-zero RPO equal to replication lag"
+],
+"answer": 3
+},
+{
+"id": "q082",
+"type": "mcq",
+"prompt": "A pilot-light disaster-recovery strategy generally:",
+"options": [
+"Runs a full production-scale replica 24/7 in the DR region",
+"Uses only a single instance in a single AZ",
+"Keeps a minimal critical core running in the DR region and scales out when disaster strikes",
+"Stores no backups of any kind"
+],
+"answer": 2
+},
+{
+"id": "q083",
+"type": "mcq",
+"prompt": "A service level agreement (SLA) in cloud typically:",
+"options": [
+"Transfers all liability for customer data misuse to the provider unconditionally",
+"Is only a slogan with no numeric target",
+"States a measurable service target (for example monthly uptime) and often offers service credits if it is missed",
+"Guarantees that outages will never occur"
+],
+"answer": 2
+},
+{
+"id": "q084",
+"type": "mcq",
+"prompt": "A 99.9% monthly uptime SLA allows about how much downtime in a 30-day month?",
+"options": [
+"Zero seconds",
+"About 10 days",
+"Roughly 43 minutes",
+"About 12 hours every day"
+],
+"answer": 2
+},
+{
+"id": "q085",
+"type": "mcq",
+"prompt": "Service credits in a typical cloud SLA usually:",
+"options": [
+"Patch the customer's application code",
+"Provide a billing credit; they do not undo the outage or restore lost data by themselves",
+"Automatically restore all lost customer data",
+"Extend the region's physical security perimeter"
+],
+"answer": 1
+},
+{
+"id": "q086",
+"type": "mcq",
+"prompt": "Vendor lock-in refers to:",
+"options": [
+"Publishing DNS records in a standard zone file",
+"Using a portable Linux distribution on VMs",
+"Difficulty switching providers because of proprietary APIs, data formats, or unique managed services",
+"Applying least-privilege IAM policies"
+],
+"answer": 2
+},
+{
+"id": "q087",
+"type": "mcq",
+"prompt": "A practical way to reduce vendor lock-in is to:",
+"options": [
+"Disable backups so migration is simpler",
+"Store all data in a format only one vendor can export",
+"Prefer portable patterns (containers, open APIs, IaC that can target multiple clouds) where the risk matters",
+"Use only the provider's most proprietary PaaS with no abstraction layer"
+],
+"answer": 2
+},
+{
+"id": "q088",
+"type": "mcq",
+"prompt": "Encryption in transit typically uses:",
+"options": [
+"TLS (for example HTTPS) to protect data moving over the network",
+"IAM user names placed in plaintext query strings as the only control",
+"Disk passwords that apply only when drives are powered off and unmounted",
+"CDN cache TTL values"
+],
+"answer": 0
+},
+{
+"id": "q089",
+"type": "mcq",
+"prompt": "Encryption at rest typically protects:",
+"options": [
+"Data stored on disk or in object storage, often using a cloud key-management service",
+"Only DNS UDP queries",
+"Packets on the public internet and nothing on disk",
+"Only BGP sessions between routers"
+],
+"answer": 0
+},
+{
+"id": "q090",
+"type": "mcq",
+"prompt": "A customer-managed key in a cloud KMS generally means:",
+"options": [
+"TLS is disabled on all public endpoints",
+"The provider is forbidden from offering any encryption",
+"Data is stored in plaintext by design",
+"You control key lifecycle (and often rotation and policy) more tightly than with a fully provider-owned key"
+],
+"answer": 3
+},
+{
+"id": "q091",
+"type": "mcq",
+"prompt": "Encryption is not a substitute for access control because:",
+"options": [
+"Major providers forbid combining IAM with encryption",
+"Ciphertext cannot be stored in object storage",
+"Identities that are allowed to use the keys can still read the data",
+"TLS makes IAM obsolete"
+],
+"answer": 2
+},
+{
+"id": "q092",
+"type": "mcq",
+"prompt": "An IAM user is typically:",
+"options": [
+"A load-balancer listener port",
+"A long-lived identity for a person or application with credentials in the account",
+"A VPC subnet CIDR",
+"An Availability Zone name"
+],
+"answer": 1
+},
+{
+"id": "q093",
+"type": "mcq",
+"prompt": "An IAM role is typically:",
+"options": [
+"An assumable identity with permissions, often used by services or federated users, without a long-lived password",
+"A CDN cache behavior",
+"A Linux /etc/passwd entry only",
+"A block-storage volume"
+],
+"answer": 0
+},
+{
+"id": "q094",
+"type": "mcq",
+"prompt": "An IAM policy is:",
+"options": [
+"A hypervisor installation ISO",
+"A document (often JSON) that allows or denies actions on resources",
+"A DNS SOA serial number",
+"A physical security badge for a data hall"
+],
+"answer": 1
+},
+{
+"id": "q095",
+"type": "mcq",
+"prompt": "Least privilege means:",
+"options": [
+"Sharing one access key in a chat channel",
+"Granting full administrator rights to every intern on day one",
+"Disabling MFA to reduce login friction",
+"Granting only the permissions required to perform a task"
+],
+"answer": 3
+},
+{
+"id": "q096",
+"type": "mcq",
+"prompt": "A common least-privilege practice for applications is:",
+"options": [
+"Reusing one IAM user for all microservices and humans",
+"Committing root credentials to a git repository",
+"Opening SSH from 0.0.0.0/0 to every instance",
+"Using roles or instance/service identities instead of embedding long-lived user access keys"
+],
+"answer": 3
+},
+{
+"id": "q097",
+"type": "mcq",
+"prompt": "A VPC (or Azure VNet) is:",
+"options": [
+"A Type-2 hypervisor for laptops",
+"A logically isolated virtual network in the cloud",
+"A SaaS spreadsheet product",
+"An object-lifecycle rule"
+],
+"answer": 1
+},
+{
+"id": "q098",
+"type": "mcq",
+"prompt": "A public subnet typically:",
+"options": [
+"Stores IAM policies instead of routes",
+"Has a route to an internet gateway (or equivalent) for resources that need direct internet access",
+"Can never be assigned an IP address",
+"Is identical to a subnet with no path to an internet gateway"
+],
+"answer": 1
+},
+{
+"id": "q099",
+"type": "mcq",
+"prompt": "A private subnet typically:",
+"options": [
+"Replaces security groups entirely",
+"Must have a public IPv4 address on every network interface",
+"Hosts resources without a direct public-internet route; outbound may use NAT if required",
+"Cannot contain databases by definition"
+],
+"answer": 2
+},
+{
+"id": "q100",
+"type": "mcq",
+"prompt": "A security group is typically:",
+"options": [
+"A CDN cache policy",
+"A stateless subnet-level ACL only",
+"An RPO numeric target",
+"A stateful virtual firewall associated with instances or network interfaces"
+],
+"answer": 3
+},
+{
+"id": "q101",
+"type": "mcq",
+"prompt": "A network ACL (NACL) is typically:",
+"options": [
+"An IAM identity type",
+"A Kubernetes Deployment object",
+"A stateless subnet-level allow/deny list",
+"A stateful instance-level firewall"
+],
+"answer": 2
+},
+{
+"id": "q102",
+"type": "mcq",
+"prompt": "Because security groups are stateful:",
+"options": [
+"They cannot filter TCP at all",
+"You must always write a matching inbound deny for every outbound allow",
+"Return traffic for an allowed connection is automatically allowed",
+"They replace the need for encryption in transit"
+],
+"answer": 2
+},
+{
+"id": "q103",
+"type": "mcq",
+"prompt": "A benefit of serverless compute is:",
+"options": [
+"Automatic scaling and no guest-OS management for the function runtime",
+"Guaranteed zero cold starts for every invocation",
+"Always controlling the exact guest kernel and patch window",
+"Never depending on a provider API"
+],
+"answer": 0
+},
+{
+"id": "q104",
+"type": "mcq",
+"prompt": "A drawback of serverless compute is:",
+"options": [
+"Cold starts, maximum execution time, and platform-specific limits or lock-in",
+"It is always more expensive than an idle large VM for rare, spiky jobs",
+"You must rack physical servers before each deploy",
+"It cannot integrate with IAM"
+],
+"answer": 0
+},
+{
+"id": "q105",
+"type": "mcq",
+"prompt": "Serverless functions are often a poor fit when you need:",
+"options": [
+"To pay primarily per request instead of for idle VMs",
+"Long-running specialized processes, unusual runtimes, or hardware the platform does not expose",
+"Short, event-driven work with highly variable traffic",
+"Tight integration with object-storage events"
+],
+"answer": 1
+},
+{
+"id": "q106",
+"type": "mcq",
+"prompt": "Kubernetes is primarily:",
+"options": [
+"A content delivery network",
+"An orchestrator for deploying, scaling, and managing containers",
+"A relational database engine",
+"A public cloud provider"
+],
+"answer": 1
+},
+{
+"id": "q107",
+"type": "mcq",
+"prompt": "A Kubernetes Pod is:",
+"options": [
+"A physical data center building",
+"An object-storage storage class",
+"The smallest deployable unit: one or more containers sharing a network namespace",
+"An IAM policy document"
+],
+"answer": 2
+},
+{
+"id": "q108",
+"type": "mcq",
+"prompt": "A Kubernetes Service is commonly used to:",
+"options": [
+"Purchase reserved VM capacity",
+"Encrypt managed-disk volumes in a cloud account",
+"Replace public DNS for the entire internet",
+"Provide a stable network endpoint in front of a set of pods"
+],
+"answer": 3
+},
+{
+"id": "q109",
+"type": "mcq",
+"prompt": "Infrastructure as Code (IaC) means:",
+"options": [
+"Defining infrastructure in machine-readable files that can be versioned and applied repeatedly",
+"Clicking in a console with no record of what changed",
+"SSHing to each VM to install packages from memory",
+"Writing only application business logic"
+],
+"answer": 0
+},
+{
+"id": "q110",
+"type": "mcq",
+"prompt": "Terraform is:",
+"options": [
+"A Type-1 hypervisor",
+"A container runtime such as containerd",
+"A widely used IaC tool that provisions resources through providers (AWS, Azure, GCP, and others)",
+"A CDN point of presence"
+],
+"answer": 2
+},
+{
+"id": "q111",
+"type": "mcq",
+"prompt": "A benefit of Infrastructure as Code is:",
+"options": [
+"Making encryption of data illegal",
+"Eliminating the need for IAM",
+"Configuration drift becoming impossible with no process at all",
+"Repeatable environments, reviewable changes, and fewer snowflake servers"
+],
+"answer": 3
+},
+{
+"id": "q112",
+"type": "mcq",
+"prompt": "Amazon CloudWatch (and analogs such as Azure Monitor and Cloud Monitoring) is used to:",
+"options": [
+"Register domain names only",
+"Collect metrics, logs, and alarms for resources and applications",
+"Provision VPCs as a primary feature",
+"Terminate TLS instead of using certificates"
+],
+"answer": 1
+},
+{
+"id": "q113",
+"type": "mcq",
+"prompt": "A metric alarm that pages on-call when error rate is high is an example of:",
+"options": [
+"Object versioning",
+"Monitoring and alerting",
+"Terraform state locking syntax",
+"The least-privilege principle by itself"
+],
+"answer": 1
+},
+{
+"id": "q114",
+"type": "mcq",
+"prompt": "Centralized logging in the cloud is valuable because:",
+"options": [
+"CDNs are forbidden from caching once logs exist",
+"IAM users can never be disabled afterward",
+"SSH becomes faster when logs are centralized",
+"Logs on a terminated instance disappear unless they were shipped to a durable store"
+],
+"answer": 3
+},
+{
+"id": "q115",
+"type": "mcq",
+"prompt": "Rightsizing means:",
+"options": [
+"Using on-demand pricing forever with no reviews",
+"Matching instance or database size to actual utilization so you are not paying for idle capacity",
+"Always picking the largest instance family available",
+"Deleting all monitoring to reduce overhead"
+],
+"answer": 1
+},
+{
+"id": "q116",
+"type": "mcq",
+"prompt": "Compared with on-demand pricing, reserved instances or committed-use discounts typically:",
+"options": [
+"Cost more per hour and require no commitment",
+"Apply only to CDN egress",
+"Lower the unit price in exchange for a term commitment",
+"Are identical to spot or preemptible capacity with no differences"
+],
+"answer": 2
+},
+{
+"id": "q117",
+"type": "mcq",
+"prompt": "Spot or preemptible virtual machines typically:",
+"options": [
+"Are the only supported way to run managed relational databases",
+"Are cheaper than on-demand but can be reclaimed with little notice",
+"Always include a dedicated physical host",
+"Cannot be interrupted and cost more than on-demand"
+],
+"answer": 1
+},
+{
+"id": "q118",
+"type": "mcq",
+"prompt": "A sound cost-optimization habit is:",
+"options": [
+"Stopping or deleting idle resources and using lifecycle policies for cold data",
+"Deploying NAT gateways in unused AZs with no traffic",
+"Leaving unused disks and idle load balancers attached indefinitely",
+"Disabling billing alerts and budgets"
+],
+"answer": 0
+},
+{
+"id": "q119",
+"type": "mcq",
+"prompt": "The 12-Factor guideline for configuration says you should:",
+"options": [
+"Store config in the environment, not bake secrets and environment-specific values into the codebase",
+"Commit production passwords into the same repo as the application",
+"Use a different codebase for every environment instead of config",
+"Hard-code region names and API keys in source files for simplicity"
+],
+"answer": 0
+},
+{
+"id": "q120",
+"type": "mcq",
+"prompt": "In 12-Factor terms, a backing service is: Section B — True or False Questions 121–180  ·  Mark True or False",
+"options": [
+"The hypervisor firmware in the AZ",
+"A Type-2 hypervisor on a laptop",
+"The customer's on-site diesel generator",
+"An attached resource such as a database, queue, or object store accessed via URL or credentials"
+],
+"answer": 3
+},
+{
+"id": "q121",
+"type": "true_false",
+"prompt": "NIST cloud characteristics include on-demand self-service, resource pooling, rapid elasticity, and measured service.",
+"answer": true
+},
+{
+"id": "q122",
+"type": "true_false",
+"prompt": "On-premises hardware is billed purely as OPEX with no capital outlay for servers you purchase.",
+"answer": false
+},
+{
+"id": "q123",
+"type": "true_false",
+"prompt": "In a public cloud, the customer typically still owns classification and access control of their data.",
+"answer": true
+},
+{
+"id": "q124",
+"type": "true_false",
+"prompt": "IaaS, PaaS, and SaaS differ mainly in how much of the stack the provider manages for you.",
+"answer": true
+},
+{
+"id": "q125",
+"type": "true_false",
+"prompt": "In SaaS, the customer is expected to patch the provider's hypervisor each week.",
+"answer": false
+},
+{
+"id": "q126",
+"type": "true_false",
+"prompt": "A private cloud can be hosted in a provider facility and still be dedicated to one organization.",
+"answer": true
+},
+{
+"id": "q127",
+"type": "true_false",
+"prompt": "Hybrid cloud and multi-cloud are identical: both require exactly two public providers and no private data center.",
+"answer": false
+},
+{
+"id": "q128",
+"type": "true_false",
+"prompt": "An Availability Zone is designed to be isolated from failures in other AZs in the same region.",
+"answer": true
+},
+{
+"id": "q129",
+"type": "true_false",
+"prompt": "All cloud regions contain only a single data center and a single power source.",
+"answer": false
+},
+{
+"id": "q130",
+"type": "true_false",
+"prompt": "Elasticity includes scaling in (releasing capacity) when demand drops, not only scaling out.",
+"answer": true
+},
+{
+"id": "q131",
+"type": "true_false",
+"prompt": "Vertical scaling and horizontal scaling are the same operation with different marketing names.",
+"answer": false
+},
+{
+"id": "q132",
+"type": "true_false",
+"prompt": "Under shared responsibility, the provider is responsible for the contents of every file you store.",
+"answer": false
+},
+{
+"id": "q133",
+"type": "true_false",
+"prompt": "In IaaS, physical security of the data center is generally the provider's responsibility.",
+"answer": true
+},
+{
+"id": "q134",
+"type": "true_false",
+"prompt": "Containers virtualize hardware and each include a complete guest kernel.",
+"answer": false
+},
+{
+"id": "q135",
+"type": "true_false",
+"prompt": "Serverless platforms still run on servers; 'serverless' means you do not manage those servers.",
+"answer": true
+},
+{
+"id": "q136",
+"type": "true_false",
+"prompt": "Cloud SQL, Azure SQL Database, and Amazon RDS are primarily object-storage products.",
+"answer": false
+},
+{
+"id": "q137",
+"type": "true_false",
+"prompt": "Block storage is typically attached to a VM as a disk; object storage is accessed via APIs as objects.",
+"answer": true
+},
+{
+"id": "q138",
+"type": "true_false",
+"prompt": "Cloud file services that speak NFS or SMB are limited to a single client mount; a second VM cannot share the namespace.",
+"answer": false
+},
+{
+"id": "q139",
+"type": "true_false",
+"prompt": "Object storage is the usual choice for a database's primary low-latency data files that need SCSI-style block I/O.",
+"answer": false
+},
+{
+"id": "q140",
+"type": "true_false",
+"prompt": "DNS cannot be used for failover or latency-based routing in cloud architectures.",
+"answer": false
+},
+{
+"id": "q141",
+"type": "true_false",
+"prompt": "A Layer-4 load balancer makes routing decisions using HTTP paths and host headers.",
+"answer": false
+},
+{
+"id": "q142",
+"type": "true_false",
+"prompt": "High availability designs avoid single points of failure, for example by using multiple AZs.",
+"answer": true
+},
+{
+"id": "q143",
+"type": "true_false",
+"prompt": "Active-passive HA means both sites serve equal production traffic at all times.",
+"answer": false
+},
+{
+"id": "q144",
+"type": "true_false",
+"prompt": "RPO describes how much data you can afford to lose; RTO describes how long recovery may take.",
+"answer": true
+},
+{
+"id": "q145",
+"type": "true_false",
+"prompt": "Synchronous replication to a distant region always has zero latency impact on writes.",
+"answer": false
+},
+{
+"id": "q146",
+"type": "true_false",
+"prompt": "A warm-standby DR design keeps a scaled-down but running copy of the environment in another region.",
+"answer": true
+},
+{
+"id": "q147",
+"type": "true_false",
+"prompt": "An SLA credit after an outage means the outage did not happen.",
+"answer": false
+},
+{
+"id": "q148",
+"type": "true_false",
+"prompt": "A 99.9% monthly uptime SLA allows less downtime than a 99.99% monthly uptime SLA.",
+"answer": false
+},
+{
+"id": "q149",
+"type": "true_false",
+"prompt": "Proprietary managed APIs and unique data formats can increase vendor lock-in.",
+"answer": true
+},
+{
+"id": "q150",
+"type": "true_false",
+"prompt": "Using containers and Infrastructure as Code can make workloads easier to port between clouds.",
+"answer": true
+},
+{
+"id": "q151",
+"type": "true_false",
+"prompt": "TLS is the usual control for encryption in transit on public HTTPS endpoints.",
+"answer": true
+},
+{
+"id": "q152",
+"type": "true_false",
+"prompt": "Encryption at rest without access control is enough, because ciphertext can never be decrypted by authorized roles.",
+"answer": false
+},
+{
+"id": "q153",
+"type": "true_false",
+"prompt": "IAM roles are commonly assumed by compute services so applications need not embed long-lived user keys.",
+"answer": true
+},
+{
+"id": "q154",
+"type": "true_false",
+"prompt": "Least privilege encourages granting AdministratorAccess to every automation user 'just in case'.",
+"answer": false
+},
+{
+"id": "q155",
+"type": "true_false",
+"prompt": "A VPC (or VNet) lets you define isolated address space, subnets, and routing for cloud resources.",
+"answer": true
+},
+{
+"id": "q156",
+"type": "true_false",
+"prompt": "Resources in a private subnet typically do not have a direct route to an internet gateway.",
+"answer": true
+},
+{
+"id": "q157",
+"type": "true_false",
+"prompt": "Security groups are stateful; network ACLs are typically stateless.",
+"answer": true
+},
+{
+"id": "q158",
+"type": "true_false",
+"prompt": "A network ACL deny rule is evaluated only on the instance's OS firewall, never at the subnet.",
+"answer": false
+},
+{
+"id": "q159",
+"type": "true_false",
+"prompt": "Cold starts can add latency the first time a serverless function runs after being idle.",
+"answer": true
+},
+{
+"id": "q160",
+"type": "true_false",
+"prompt": "Serverless functions have no maximum execution timeout on major public clouds.",
+"answer": false
+},
+{
+"id": "q161",
+"type": "true_false",
+"prompt": "Kubernetes schedules pods onto nodes and can restart them according to desired state.",
+"answer": true
+},
+{
+"id": "q162",
+"type": "true_false",
+"prompt": "A Kubernetes Deployment is the same thing as a cloud IAM policy.",
+"answer": false
+},
+{
+"id": "q163",
+"type": "true_false",
+"prompt": "Terraform state records which real-world resources a configuration currently manages.",
+"answer": true
+},
+{
+"id": "q164",
+"type": "true_false",
+"prompt": "Infrastructure as Code should be stored only in a console click-history and never in version control.",
+"answer": false
+},
+{
+"id": "q165",
+"type": "true_false",
+"prompt": "CloudWatch, Azure Monitor, and Cloud Monitoring can raise alarms from metrics and ingest logs.",
+"answer": true
+},
+{
+"id": "q166",
+"type": "true_false",
+"prompt": "After an autoscaling event terminates an instance, logs left only on that instance's disk are usually gone.",
+"answer": true
+},
+{
+"id": "q167",
+"type": "true_false",
+"prompt": "Rightsizing is the practice of paying for the largest instance family regardless of utilization.",
+"answer": false
+},
+{
+"id": "q168",
+"type": "true_false",
+"prompt": "Reserved or committed-use pricing usually trades a time commitment for a lower unit rate than on-demand.",
+"answer": true
+},
+{
+"id": "q169",
+"type": "true_false",
+"prompt": "Spot/preemptible VMs can be interrupted, so they are a poor sole strategy for an uncheckpointed primary database.",
+"answer": true
+},
+{
+"id": "q170",
+"type": "true_false",
+"prompt": "Edge computing always replaces the need for a centralized cloud region.",
+"answer": false
+},
+{
+"id": "q171",
+"type": "true_false",
+"prompt": "The 12-Factor App approach treats backing services as attached resources and keeps processes disposable.",
+"answer": true
+},
+{
+"id": "q172",
+"type": "true_false",
+"prompt": "12-Factor config in the environment means baking production secrets into the container image at build time.",
+"answer": false
+},
+{
+"id": "q173",
+"type": "true_false",
+"prompt": "Build, release, run in 12-Factor means you strictly separate the pipeline stages rather than mutating a running build.",
+"answer": true
+},
+{
+"id": "q174",
+"type": "true_false",
+"prompt": "Dev/prod parity in 12-Factor encourages large gaps between local and production backing services.",
+"answer": false
+},
+{
+"id": "q175",
+"type": "true_false",
+"prompt": "A multi-AZ load-balanced fleet can still fail if a regional control-plane or region-wide event occurs.",
+"answer": true
+},
+{
+"id": "q176",
+"type": "true_false",
+"prompt": "Object versioning makes backups unnecessary because no principal can ever delete or overwrite an object.",
+"answer": false
+},
+{
+"id": "q177",
+"type": "true_false",
+"prompt": "Opening 0.0.0.0/0 to SSH on a security group is consistent with least privilege.",
+"answer": false
+},
+{
+"id": "q178",
+"type": "true_false",
+"prompt": "IAM policies can only grant access to an entire account; they cannot name a specific resource.",
+"answer": false
+},
+{
+"id": "q179",
+"type": "true_false",
+"prompt": "A NAT gateway is used to assign public inbound IPv4 addresses so the internet can initiate connections to private-subnet instances.",
+"answer": false
+},
+{
+"id": "q180",
+"type": "true_false",
+"prompt": "RTO and RPO targets should drive backup frequency, replication design, and failover runbooks.",
+"answer": true
+}
+]

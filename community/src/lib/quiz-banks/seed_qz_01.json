@@ -1,0 +1,1802 @@
+[
+{
+"id": "q001",
+"type": "mcq",
+"prompt": "What does CPU stand for?",
+"options": [
+"Central Processing Unit",
+"Computer Personal Unit",
+"Central Program Utility",
+"Control Process Unit"
+],
+"answer": 0
+},
+{
+"id": "q002",
+"type": "mcq",
+"prompt": "What is the main job of a CPU?",
+"options": [
+"Store photos forever",
+"Print documents",
+"Perform calculations and run program instructions",
+"Connect only to WiFi"
+],
+"answer": 2
+},
+{
+"id": "q003",
+"type": "mcq",
+"prompt": "What does RAM stand for?",
+"options": [
+"Readily Available Memory",
+"Random Access Memory",
+"Rapid Application Module",
+"Read Always Memory"
+],
+"answer": 1
+},
+{
+"id": "q004",
+"type": "mcq",
+"prompt": "RAM is best described as:",
+"options": [
+"Permanent storage for all files",
+"A type of printer",
+"A web browser",
+"Temporary working memory used while programs run"
+],
+"answer": 3
+},
+{
+"id": "q005",
+"type": "mcq",
+"prompt": "Which storage device is typically the fastest for everyday use?",
+"options": [
+"A CD-ROM disc",
+"A floppy disk",
+"A spinning hard disk drive (HDD)",
+"A solid state drive (SSD)"
+],
+"answer": 3
+},
+{
+"id": "q006",
+"type": "mcq",
+"prompt": "How does a traditional hard disk drive (HDD) store data?",
+"options": [
+"On spinning magnetic platters",
+"Only in the cloud",
+"Using paper punch cards inside the case",
+"Only as light in a fiber cable"
+],
+"answer": 0
+},
+{
+"id": "q007",
+"type": "mcq",
+"prompt": "What does GPU stand for?",
+"options": [
+"General Processing Utility",
+"Global Program Unit",
+"Graphics Processing Unit",
+"Graphic Print Utility"
+],
+"answer": 2
+},
+{
+"id": "q008",
+"type": "mcq",
+"prompt": "A GPU is especially helpful for:",
+"options": [
+"Cooling the power supply",
+"Typing faster",
+"Sending email",
+"Displaying graphics, games, and video"
+],
+"answer": 3
+},
+{
+"id": "q009",
+"type": "mcq",
+"prompt": "What is a motherboard?",
+"options": [
+"A type of computer monitor",
+"The main circuit board that connects computer parts",
+"A backup battery pack",
+"An email program"
+],
+"answer": 1
+},
+{
+"id": "q010",
+"type": "mcq",
+"prompt": "What does a PSU (power supply unit) do?",
+"options": [
+"Convert wall power into power the computer can use",
+"Cool the CPU with liquid only",
+"Store files long term",
+"Browse the web"
+],
+"answer": 0
+},
+{
+"id": "q011",
+"type": "mcq",
+"prompt": "BIOS is firmware that:",
+"options": [
+"Edits photos",
+"Replaces the keyboard",
+"Helps start the computer before the operating system loads",
+"Is a type of printer"
+],
+"answer": 2
+},
+{
+"id": "q012",
+"type": "mcq",
+"prompt": "UEFI is a modern replacement for:",
+"options": [
+"USB flash drives",
+"BIOS",
+"HDMI cables",
+"WiFi routers"
+],
+"answer": 1
+},
+{
+"id": "q013",
+"type": "mcq",
+"prompt": "A USB port is commonly used to:",
+"options": [
+"Replace the CPU",
+"Cool the computer case",
+"Encrypt only emails",
+"Connect devices such as keyboards, mice, and flash drives"
+],
+"answer": 3
+},
+{
+"id": "q014",
+"type": "mcq",
+"prompt": "An HDMI cable is mainly used to:",
+"options": [
+"Carry video and audio to a display",
+"Charge only AA batteries",
+"Store files inside the cable",
+"Replace RAM"
+],
+"answer": 0
+},
+{
+"id": "q015",
+"type": "mcq",
+"prompt": "Which of these is an input device?",
+"options": [
+"Speaker",
+"Monitor",
+"Keyboard",
+"Printer"
+],
+"answer": 2
+},
+{
+"id": "q016",
+"type": "mcq",
+"prompt": "Which of these is an output device?",
+"options": [
+"Microphone",
+"Computer monitor",
+"Mouse",
+"Scanner"
+],
+"answer": 1
+},
+{
+"id": "q017",
+"type": "mcq",
+"prompt": "A computer mouse is used to:",
+"options": [
+"Cool the motherboard",
+"Supply power to the PSU",
+"Print on both sides of paper",
+"Point, click, and move items on the screen"
+],
+"answer": 3
+},
+{
+"id": "q018",
+"type": "mcq",
+"prompt": "A printer is used to:",
+"options": [
+"Create paper copies of digital documents",
+"Capture video of the user",
+"Store RAM permanently",
+"Assign IP addresses"
+],
+"answer": 0
+},
+{
+"id": "q019",
+"type": "mcq",
+"prompt": "A webcam is mainly used to:",
+"options": [
+"Print photos",
+"Increase RAM size",
+"Capture video of the person or scene in front of it",
+"Replace the power supply"
+],
+"answer": 2
+},
+{
+"id": "q020",
+"type": "mcq",
+"prompt": "Computer speakers are used to:",
+"options": [
+"Scan paper into a file",
+"Play sound from the computer",
+"Type capital letters",
+"Store cloud backups"
+],
+"answer": 1
+},
+{
+"id": "q021",
+"type": "mcq",
+"prompt": "A touchscreen lets you:",
+"options": [
+"Control the device by touching the display",
+"Replace the need for any storage",
+"Turn RAM into an SSD",
+"Create HDMI signals from USB only"
+],
+"answer": 0
+},
+{
+"id": "q022",
+"type": "mcq",
+"prompt": "Compared with a typical desktop PC, a laptop is:",
+"options": [
+"Unable to connect to WiFi",
+"Always faster than any desktop",
+"Unable to use a keyboard",
+"Portable, with a built-in screen, keyboard, and battery"
+],
+"answer": 3
+},
+{
+"id": "q023",
+"type": "mcq",
+"prompt": "Which port is commonly used for a wired internet cable?",
+"options": [
+"HDMI",
+"Headphone jack",
+"Ethernet",
+"VGA only on phones"
+],
+"answer": 2
+},
+{
+"id": "q024",
+"type": "mcq",
+"prompt": "Computer case fans mainly:",
+"options": [
+"Store extra files",
+"Move air to help keep parts cool",
+"Increase screen resolution",
+"Assign email addresses"
+],
+"answer": 1
+},
+{
+"id": "q025",
+"type": "mcq",
+"prompt": "A USB flash drive is:",
+"options": [
+"A small portable storage device you can plug in and carry",
+"A type of computer monitor",
+"A wireless printer",
+"A search engine"
+],
+"answer": 0
+},
+{
+"id": "q026",
+"type": "mcq",
+"prompt": "Bluetooth is typically used to:",
+"options": [
+"Replace the operating system",
+"Cool the CPU",
+"Print without any power",
+"Connect nearby wireless devices such as headphones or a mouse"
+],
+"answer": 3
+},
+{
+"id": "q027",
+"type": "mcq",
+"prompt": "Software is:",
+"options": [
+"Only the metal parts of a PC",
+"Only the power cable",
+"The programs and instructions a computer runs",
+"Only the computer case"
+],
+"answer": 2
+},
+{
+"id": "q028",
+"type": "mcq",
+"prompt": "Hardware is:",
+"options": [
+"A list of saved passwords",
+"The physical parts of a computer you can touch",
+"Only files stored in the cloud",
+"A type of web browser"
+],
+"answer": 1
+},
+{
+"id": "q029",
+"type": "mcq",
+"prompt": "Which of these is an example of application software?",
+"options": [
+"A word processor",
+"A RAM chip",
+"A power supply fan",
+"An HDMI cable"
+],
+"answer": 0
+},
+{
+"id": "q030",
+"type": "mcq",
+"prompt": "An operating system is:",
+"options": [
+"A type of USB port",
+"A printer driver cable",
+"A computer desk",
+"Software that manages hardware and lets you run programs"
+],
+"answer": 3
+},
+{
+"id": "q031",
+"type": "mcq",
+"prompt": "Which of these is an operating system?",
+"options": [
+"Microsoft Excel",
+"Google Chrome",
+"Microsoft Windows",
+"USB 3.0"
+],
+"answer": 2
+},
+{
+"id": "q032",
+"type": "mcq",
+"prompt": "macOS is the operating system used on many:",
+"options": [
+"Android TVs only",
+"Apple Mac computers",
+"Inkjet printers",
+"Ethernet cables"
+],
+"answer": 1
+},
+{
+"id": "q033",
+"type": "mcq",
+"prompt": "Linux is:",
+"options": [
+"An operating system that is often free and open source",
+"A type of computer mouse",
+"A brand of HDMI cable",
+"A printer paper size"
+],
+"answer": 0
+},
+{
+"id": "q034",
+"type": "mcq",
+"prompt": "A file is:",
+"options": [
+"A cooling fan",
+"A power outlet",
+"A type of keyboard key",
+"A named collection of data stored on a computer"
+],
+"answer": 3
+},
+{
+"id": "q035",
+"type": "mcq",
+"prompt": "A folder (also called a directory) is:",
+"options": [
+"A CPU core",
+"A WiFi password",
+"A container used to organize files",
+"A type of monitor cable"
+],
+"answer": 2
+},
+{
+"id": "q036",
+"type": "mcq",
+"prompt": "A file extension such as .jpg usually tells you:",
+"options": [
+"The computer brand",
+"The type or format of the file",
+"The WiFi signal strength",
+"The battery percentage"
+],
+"answer": 1
+},
+{
+"id": "q037",
+"type": "mcq",
+"prompt": "Which file extension is commonly used for a plain text file?",
+"options": [
+".txt",
+".mp4",
+".exe only on phones",
+".jpg"
+],
+"answer": 0
+},
+{
+"id": "q038",
+"type": "mcq",
+"prompt": "Which file extension is commonly used for photos?",
+"options": [
+".mp3",
+".xlsx",
+".exe",
+".jpg"
+],
+"answer": 3
+},
+{
+"id": "q039",
+"type": "mcq",
+"prompt": "Which file extension is commonly used for music?",
+"options": [
+".docx",
+".png",
+".mp3",
+".pdf"
+],
+"answer": 2
+},
+{
+"id": "q040",
+"type": "mcq",
+"prompt": "Which file extension is commonly used for videos?",
+"options": [
+".txt",
+".mp4",
+".csv",
+".ini"
+],
+"answer": 1
+},
+{
+"id": "q041",
+"type": "mcq",
+"prompt": "A PDF file is typically used to:",
+"options": [
+"Share documents that look similar on different devices",
+"Replace the operating system",
+"Increase RAM speed",
+"Assign Bluetooth names only"
+],
+"answer": 0
+},
+{
+"id": "q042",
+"type": "mcq",
+"prompt": "A ZIP file is commonly used to:",
+"options": [
+"Play DVD movies",
+"Cool the laptop battery",
+"Browse privately",
+"Compress one or more files into a smaller package"
+],
+"answer": 3
+},
+{
+"id": "q043",
+"type": "mcq",
+"prompt": "A word processor is best for:",
+"options": [
+"Editing raw video timelines only",
+"Managing DNS servers",
+"Writing letters, essays, and reports",
+"Supplying power to USB ports"
+],
+"answer": 2
+},
+{
+"id": "q044",
+"type": "mcq",
+"prompt": "A spreadsheet program is best for:",
+"options": [
+"Recording a podcast only",
+"Tables of numbers, lists, and calculations",
+"Replacing HDMI cables",
+"Scanning fingerprints on a mouse"
+],
+"answer": 1
+},
+{
+"id": "q045",
+"type": "mcq",
+"prompt": "Presentation software is best for:",
+"options": [
+"Creating slideshows for talks or classes",
+"Formatting a hard drive as RAM",
+"Assigning IP addresses to printers",
+"Charging a laptop"
+],
+"answer": 0
+},
+{
+"id": "q046",
+"type": "mcq",
+"prompt": "The smallest unit of digital data is a:",
+"options": [
+"Gigabyte",
+"Folder",
+"Terabyte",
+"Bit"
+],
+"answer": 3
+},
+{
+"id": "q047",
+"type": "mcq",
+"prompt": "A bit can have which values?",
+"options": [
+"Only A or B",
+"Only red or blue",
+"0 or 1",
+"Only 10 or 100"
+],
+"answer": 2
+},
+{
+"id": "q048",
+"type": "mcq",
+"prompt": "How many bits make one byte?",
+"options": [
+"2",
+"8",
+"100",
+"1024"
+],
+"answer": 1
+},
+{
+"id": "q049",
+"type": "mcq",
+"prompt": "KB usually stands for:",
+"options": [
+"Kilobyte",
+"Keyboard Button",
+"Known Browser",
+"Kilo Battery"
+],
+"answer": 0
+},
+{
+"id": "q050",
+"type": "mcq",
+"prompt": "Which storage unit is larger?",
+"options": [
+"Bit",
+"Byte",
+"Kilobyte",
+"Gigabyte"
+],
+"answer": 3
+},
+{
+"id": "q051",
+"type": "mcq",
+"prompt": "TB stands for:",
+"options": [
+"Tiny Bit",
+"Text Box",
+"Terabyte",
+"Transfer Button"
+],
+"answer": 2
+},
+{
+"id": "q052",
+"type": "mcq",
+"prompt": "Which of these is the largest unit?",
+"options": [
+"Megabyte (MB)",
+"Terabyte (TB)",
+"Kilobyte (KB)",
+"Byte"
+],
+"answer": 1
+},
+{
+"id": "q053",
+"type": "mcq",
+"prompt": "About 1,024 kilobytes make:",
+"options": [
+"One megabyte (MB)",
+"One bit",
+"One terabyte (TB)",
+"One file extension"
+],
+"answer": 0
+},
+{
+"id": "q054",
+"type": "mcq",
+"prompt": "A web browser is a program used to:",
+"options": [
+"Cool the GPU",
+"Replace the PSU",
+"Format RAM",
+"View websites"
+],
+"answer": 3
+},
+{
+"id": "q055",
+"type": "mcq",
+"prompt": "What does URL stand for?",
+"options": [
+"Universal RAM Link",
+"User Registered Laptop",
+"Uniform Resource Locator",
+"Unlocked Router List"
+],
+"answer": 2
+},
+{
+"id": "q056",
+"type": "mcq",
+"prompt": "A URL is:",
+"options": [
+"A type of computer fan",
+"The address of a web page",
+"A printer ink color",
+"A battery charging standard"
+],
+"answer": 1
+},
+{
+"id": "q057",
+"type": "mcq",
+"prompt": "HTTPS is generally safer than HTTP because it:",
+"options": [
+"Encrypts data between your browser and the website",
+"Always makes pages load in black and white",
+"Deletes your keyboard",
+"Turns off the monitor"
+],
+"answer": 0
+},
+{
+"id": "q058",
+"type": "mcq",
+"prompt": "WiFi lets a device:",
+"options": [
+"Print without paper",
+"Replace its CPU",
+"Charge without a cable in every case",
+"Connect to a network without an Ethernet cable"
+],
+"answer": 3
+},
+{
+"id": "q059",
+"type": "mcq",
+"prompt": "An IP address is:",
+"options": [
+"A password for Caps Lock",
+"A type of file extension",
+"A numeric label that identifies a device on a network",
+"A screenshot shortcut"
+],
+"answer": 2
+},
+{
+"id": "q060",
+"type": "mcq",
+"prompt": "DNS helps your computer:",
+"options": [
+"Increase screen brightness",
+"Turn a website name into an IP address",
+"Empty the Recycle Bin",
+"Charge the battery faster"
+],
+"answer": 1
+},
+{
+"id": "q061",
+"type": "mcq",
+"prompt": "Email is used to:",
+"options": [
+"Send electronic messages over the internet",
+"Cool a desktop PC",
+"Replace HDMI with USB",
+"Defragment a mouse"
+],
+"answer": 0
+},
+{
+"id": "q062",
+"type": "mcq",
+"prompt": "A search engine is used to:",
+"options": [
+"Install RAM chips",
+"Draw power from a PSU",
+"Scan paper into PDF only",
+"Find information on the web by typing keywords"
+],
+"answer": 3
+},
+{
+"id": "q063",
+"type": "mcq",
+"prompt": "Downloading usually means:",
+"options": [
+"Sending a file from your device to the internet",
+"Turning off WiFi",
+"Copying a file from the internet onto your device",
+"Increasing screen resolution"
+],
+"answer": 2
+},
+{
+"id": "q064",
+"type": "mcq",
+"prompt": "Uploading usually means:",
+"options": [
+"Copying a website into RAM only",
+"Sending a file from your device to the internet or another computer",
+"Printing a document twice",
+"Locking the keyboard"
+],
+"answer": 1
+},
+{
+"id": "q065",
+"type": "mcq",
+"prompt": "Bandwidth, in simple terms, is:",
+"options": [
+"How much data can be sent over a connection in a given time",
+"The width of your monitor in inches only",
+"The number of USB ports",
+"The size of the Recycle Bin"
+],
+"answer": 0
+},
+{
+"id": "q066",
+"type": "mcq",
+"prompt": "Browser cookies, in simple terms, are:",
+"options": [
+"Programs that replace the operating system",
+"Hardware chips on the motherboard",
+"Printer paper sizes",
+"Small pieces of data a website stores to remember information about your visit"
+],
+"answer": 3
+},
+{
+"id": "q067",
+"type": "mcq",
+"prompt": "Cloud storage means:",
+"options": [
+"Saving files only on a floppy disk",
+"Printing files to paper for backup",
+"Saving files on internet servers you can often access from many devices",
+"Storing files inside an HDMI cable"
+],
+"answer": 2
+},
+{
+"id": "q068",
+"type": "mcq",
+"prompt": "Local storage means:",
+"options": [
+"Saving files only in a search engine",
+"Saving files on your own computer, phone, or drive",
+"Always saving files on someone else's website",
+"Storing files in the clipboard forever"
+],
+"answer": 1
+},
+{
+"id": "q069",
+"type": "mcq",
+"prompt": "One advantage of cloud storage is that you can often:",
+"options": [
+"Access the same files from more than one device",
+"Avoid using any password ever",
+"Make RAM permanent",
+"Turn a monitor into a CPU"
+],
+"answer": 0
+},
+{
+"id": "q070",
+"type": "mcq",
+"prompt": "A strong password should be:",
+"options": [
+"Your first name only",
+"The word password",
+"1234",
+"Long and hard for others to guess"
+],
+"answer": 3
+},
+{
+"id": "q071",
+"type": "mcq",
+"prompt": "Phishing is:",
+"options": [
+"A way to cool a laptop",
+"A type of HDMI port",
+"Trying to trick you into giving personal information, often with a fake email or site",
+"A keyboard shortcut for paste"
+],
+"answer": 2
+},
+{
+"id": "q072",
+"type": "mcq",
+"prompt": "If an unexpected email asks you to enter your password on a strange website, you should:",
+"options": [
+"Reply with your password immediately",
+"Not click the link and treat the message as suspicious",
+"Forward it to everyone you know with your login",
+"Call the sender using the phone number inside the email only"
+],
+"answer": 1
+},
+{
+"id": "q073",
+"type": "mcq",
+"prompt": "You should keep passwords:",
+"options": [
+"Private and not share them with others",
+"Written on a sticky note on a public monitor",
+"The same as your username always",
+"Posted in a group chat"
+],
+"answer": 0
+},
+{
+"id": "q074",
+"type": "mcq",
+"prompt": "On Windows, Ctrl+C usually:",
+"options": [
+"Pastes an item",
+"Saves a file",
+"Prints a page",
+"Copies the selected text or item"
+],
+"answer": 3
+},
+{
+"id": "q075",
+"type": "mcq",
+"prompt": "On Windows, Ctrl+V usually:",
+"options": [
+"Cuts the selection",
+"Undoes the last action",
+"Pastes the copied or cut item",
+"Closes the window"
+],
+"answer": 2
+},
+{
+"id": "q076",
+"type": "mcq",
+"prompt": "On Windows, Ctrl+X usually:",
+"options": [
+"Saves the document",
+"Cuts the selected item so you can paste it elsewhere",
+"Refreshes a web page",
+"Takes a screenshot"
+],
+"answer": 1
+},
+{
+"id": "q077",
+"type": "mcq",
+"prompt": "On Windows, Ctrl+Z usually:",
+"options": [
+"Undoes the last action",
+"Selects all items",
+"Opens a new tab",
+"Shuts down the PC"
+],
+"answer": 0
+},
+{
+"id": "q078",
+"type": "mcq",
+"prompt": "On Windows, Ctrl+S usually:",
+"options": [
+"Copies a file",
+"Pastes a file",
+"Switches apps",
+"Saves the current file"
+],
+"answer": 3
+},
+{
+"id": "q079",
+"type": "mcq",
+"prompt": "On Windows, Ctrl+A usually:",
+"options": [
+"Aligns a printer",
+"Adds a new user",
+"Selects all items in the current view",
+"Opens airplane mode"
+],
+"answer": 2
+},
+{
+"id": "q080",
+"type": "mcq",
+"prompt": "On Windows, Ctrl+P usually:",
+"options": [
+"Pauses the CPU",
+"Opens the print dialog",
+"Pastes twice",
+"Pins a folder to RAM"
+],
+"answer": 1
+},
+{
+"id": "q081",
+"type": "mcq",
+"prompt": "On Windows, Alt+Tab usually:",
+"options": [
+"Switches between open apps or windows",
+"Deletes the Recycle Bin",
+"Formats a drive",
+"Turns off the webcam forever"
+],
+"answer": 0
+},
+{
+"id": "q082",
+"type": "mcq",
+"prompt": "On Windows, Ctrl+F usually:",
+"options": [
+"Forces a shutdown",
+"Creates a new folder named F",
+"Flips the screen upside down",
+"Finds text on the page or in a document"
+],
+"answer": 3
+},
+{
+"id": "q083",
+"type": "mcq",
+"prompt": "On many Windows PCs, PrtScn or Windows+Shift+S is used to:",
+"options": [
+"Empty the clipboard forever",
+"Restart in BIOS",
+"Take a screenshot",
+"Increase RAM"
+],
+"answer": 2
+},
+{
+"id": "q084",
+"type": "mcq",
+"prompt": "The clipboard temporarily:",
+"options": [
+"Stores your operating system",
+"Holds items you copy or cut",
+"Replaces the hard drive",
+"Assigns IP addresses"
+],
+"answer": 1
+},
+{
+"id": "q085",
+"type": "mcq",
+"prompt": "Binary is a number system that uses:",
+"options": [
+"Only the digits 0 and 1",
+"Digits 0 through 9 only as letters",
+"Only the letters A and B",
+"Only fractions"
+],
+"answer": 0
+},
+{
+"id": "q086",
+"type": "mcq",
+"prompt": "The decimal number system uses digits:",
+"options": [
+"0 and 1 only",
+"A through F only",
+"1 through 5 only",
+"0 through 9"
+],
+"answer": 3
+},
+{
+"id": "q087",
+"type": "mcq",
+"prompt": "A device driver is:",
+"options": [
+"A person who delivers computers",
+"A type of HDMI splitter",
+"Software that helps the operating system talk to a hardware device",
+"A spare laptop battery"
+],
+"answer": 2
+},
+{
+"id": "q088",
+"type": "mcq",
+"prompt": "Firmware is:",
+"options": [
+"A wireless mouse brand",
+"Software stored on a hardware device to help control it",
+"A cloud folder name",
+"A screenshot format"
+],
+"answer": 1
+},
+{
+"id": "q089",
+"type": "mcq",
+"prompt": "Cache, in simple terms, is:",
+"options": [
+"A temporary store of data that can help things load faster",
+"A type of printer ink",
+"A permanent replacement for backups",
+"A keyboard layout"
+],
+"answer": 0
+},
+{
+"id": "q090",
+"type": "mcq",
+"prompt": "If a program freezes and will not respond, a good first step is often to:",
+"options": [
+"Throw away the computer",
+"Remove the CPU",
+"Cut the power cable while files are saving",
+"Close the program or restart the computer"
+],
+"answer": 3
+},
+{
+"id": "q091",
+"type": "mcq",
+"prompt": "If a monitor stays blank, a useful check is to:",
+"options": [
+"Install a new operating system immediately",
+"Delete System32",
+"Make sure the power and video cables are plugged in",
+"Change the file extension of every document"
+],
+"answer": 2
+},
+{
+"id": "q092",
+"type": "mcq",
+"prompt": "Software updates often:",
+"options": [
+"Remove the need for a password forever",
+"Fix problems and improve security",
+"Turn RAM into an HDD",
+"Replace HDMI with paper"
+],
+"answer": 1
+},
+{
+"id": "q093",
+"type": "mcq",
+"prompt": "An administrator (admin) account can usually:",
+"options": [
+"Change system settings and install software for the computer",
+"Only view the desktop wallpaper",
+"Never connect to WiFi",
+"Only use Notepad"
+],
+"answer": 0
+},
+{
+"id": "q094",
+"type": "mcq",
+"prompt": "A standard user account typically:",
+"options": [
+"Has more power than the admin account",
+"Can format the motherboard",
+"Replaces BIOS",
+"Has fewer permissions than an admin account"
+],
+"answer": 3
+},
+{
+"id": "q095",
+"type": "mcq",
+"prompt": "Screen resolution refers to:",
+"options": [
+"How loud the speakers are",
+"How hot the CPU is",
+"How many pixels make up the display image",
+"How many USB ports you have"
+],
+"answer": 2
+},
+{
+"id": "q096",
+"type": "mcq",
+"prompt": "A higher screen resolution generally means:",
+"options": [
+"A dimmer picture always",
+"A sharper picture",
+"Less RAM",
+"A slower SSD"
+],
+"answer": 1
+},
+{
+"id": "q097",
+"type": "mcq",
+"prompt": "Screen brightness controls:",
+"options": [
+"How light or dark the display looks",
+"The file type of a PDF",
+"The IP address of a printer",
+"The size of a zip file"
+],
+"answer": 0
+},
+{
+"id": "q098",
+"type": "mcq",
+"prompt": "A laptop battery is used to:",
+"options": [
+"Increase Ethernet speed",
+"Replace the GPU",
+"Store documents in the cloud",
+"Provide power when the laptop is not plugged into a wall outlet"
+],
+"answer": 3
+},
+{
+"id": "q099",
+"type": "mcq",
+"prompt": "Closing unused apps can help a laptop:",
+"options": [
+"Gain extra USB ports",
+"Change file extensions automatically",
+"Make the battery last longer",
+"Turn HDMI into WiFi"
+],
+"answer": 2
+},
+{
+"id": "q100",
+"type": "mcq",
+"prompt": "A smartphone is:",
+"options": [
+"A desktop tower without a monitor",
+"A portable phone that can run apps and connect to the internet",
+"A type of Ethernet cable",
+"A printer driver"
+],
+"answer": 1
+},
+{
+"id": "q101",
+"type": "mcq",
+"prompt": "A typical desktop computer:",
+"options": [
+"Stays in one place and often uses a separate monitor and keyboard",
+"Fits in a pocket like a SIM card",
+"Cannot use a mouse",
+"Has no operating system ever"
+],
+"answer": 0
+},
+{
+"id": "q102",
+"type": "mcq",
+"prompt": "The Recycle Bin (or Trash) is used to:",
+"options": [
+"Speed up the GPU",
+"Assign DNS names",
+"Charge USB devices",
+"Temporarily hold files you deleted"
+],
+"answer": 3
+},
+{
+"id": "q103",
+"type": "mcq",
+"prompt": "Copying a file:",
+"options": [
+"Deletes the original immediately",
+"Formats the drive",
+"Makes a duplicate while leaving the original in place",
+"Changes the file into RAM"
+],
+"answer": 2
+},
+{
+"id": "q104",
+"type": "mcq",
+"prompt": "Moving a file to another folder usually:",
+"options": [
+"Prints the file",
+"Places it in the new location so it is not left in the old one",
+"Emails it automatically",
+"Converts it to a PDF"
+],
+"answer": 1
+},
+{
+"id": "q105",
+"type": "mcq",
+"prompt": "Renaming a file:",
+"options": [
+"Changes its name but usually keeps the same contents",
+"Always deletes the contents",
+"Always uploads it to the cloud",
+"Always prints it"
+],
+"answer": 0
+},
+{
+"id": "q106",
+"type": "mcq",
+"prompt": "A hyperlink is:",
+"options": [
+"A cooling pipe",
+"A type of RAM",
+"A power brick",
+"Clickable text or an image that opens another page or file"
+],
+"answer": 3
+},
+{
+"id": "q107",
+"type": "mcq",
+"prompt": "What does HTTP stand for?",
+"options": [
+"Hyper Transfer Text Program",
+"Home Tool Transfer Protocol",
+"HyperText Transfer Protocol",
+"High Tech Transfer Process"
+],
+"answer": 2
+},
+{
+"id": "q108",
+"type": "mcq",
+"prompt": "A home router typically:",
+"options": [
+"Prints documents",
+"Directs network traffic between your devices and the internet",
+"Stores the BIOS password on paper",
+"Replaces the computer mouse"
+],
+"answer": 1
+},
+{
+"id": "q109",
+"type": "mcq",
+"prompt": "A modem typically:",
+"options": [
+"Connects your home network to your internet service",
+"Cools the SSD",
+"Is a type of spreadsheet",
+"Takes screenshots"
+],
+"answer": 0
+},
+{
+"id": "q110",
+"type": "mcq",
+"prompt": "Headphones are:",
+"options": [
+"An input device for scanning paper",
+"A type of cloud server",
+"Used only to charge phones",
+"An output device that plays sound for the listener"
+],
+"answer": 3
+},
+{
+"id": "q111",
+"type": "mcq",
+"prompt": "A microphone is:",
+"options": [
+"An output device for showing video",
+"A type of file extension",
+"An input device that captures sound",
+"A search engine"
+],
+"answer": 2
+},
+{
+"id": "q112",
+"type": "mcq",
+"prompt": "A scanner is a device that:",
+"options": [
+"Plays music through WiFi only",
+"Turns paper documents or photos into digital files",
+"Increases battery wattage",
+"Replaces DNS"
+],
+"answer": 1
+},
+{
+"id": "q113",
+"type": "mcq",
+"prompt": "An external hard drive is useful for:",
+"options": [
+"Backing up or carrying extra files",
+"Replacing a keyboard's letters",
+"Assigning email passwords",
+"Changing screen brightness automatically from Ethernet"
+],
+"answer": 0
+},
+{
+"id": "q114",
+"type": "mcq",
+"prompt": "A DVD stores data:",
+"options": [
+"Only in RAM",
+"Only as a cloud cookie",
+"Inside an Ethernet port",
+"On a round disc that a laser can read"
+],
+"answer": 3
+},
+{
+"id": "q115",
+"type": "mcq",
+"prompt": "The taskbar (Windows) or Dock (Mac) is used to:",
+"options": [
+"Cool the PSU",
+"Format USB drives only",
+"Open and switch between programs",
+"Increase terabytes of RAM"
+],
+"answer": 2
+},
+{
+"id": "q116",
+"type": "mcq",
+"prompt": "Sleep mode is designed to:",
+"options": [
+"Erase the hard drive",
+"Save power while keeping your work ready to resume",
+"Install a new CPU",
+"Turn the computer into a printer"
+],
+"answer": 1
+},
+{
+"id": "q117",
+"type": "mcq",
+"prompt": "Shutting down a computer:",
+"options": [
+"Turns it off completely",
+"Only mutes the speakers",
+"Always uploads all files",
+"Removes the motherboard"
+],
+"answer": 0
+},
+{
+"id": "q118",
+"type": "mcq",
+"prompt": "Private or Incognito browsing mainly:",
+"options": [
+"Makes your computer faster forever",
+"Hides you from the websites you visit in every way",
+"Deletes the operating system",
+"Avoids saving your browsing history on that device"
+],
+"answer": 3
+},
+{
+"id": "q119",
+"type": "mcq",
+"prompt": "Airplane mode typically:",
+"options": [
+"Increases screen resolution",
+"Installs printer drivers",
+"Turns off wireless radios such as WiFi and cellular",
+"Converts files to ZIP automatically"
+],
+"answer": 2
+},
+{
+"id": "q120",
+"type": "mcq",
+"prompt": "A bookmark (or favorite) in a browser is used to: Section B — True or False Questions 121–180  ·  Mark True or False",
+"options": [
+"Compress videos into MP3 files",
+"Save a web page address so you can open it again later",
+"Replace the clipboard",
+"Charge a laptop"
+],
+"answer": 1
+},
+{
+"id": "q121",
+"type": "true_false",
+"prompt": "RAM is a type of permanent storage.",
+"answer": false
+},
+{
+"id": "q122",
+"type": "true_false",
+"prompt": "A typical SSD has no spinning disks inside.",
+"answer": true
+},
+{
+"id": "q123",
+"type": "true_false",
+"prompt": "A keyboard is an output device.",
+"answer": false
+},
+{
+"id": "q124",
+"type": "true_false",
+"prompt": "Windows, macOS, and Linux are operating systems.",
+"answer": true
+},
+{
+"id": "q125",
+"type": "true_false",
+"prompt": "A byte is smaller than a bit.",
+"answer": false
+},
+{
+"id": "q126",
+"type": "true_false",
+"prompt": "HTTPS is more secure than HTTP because it encrypts the connection.",
+"answer": true
+},
+{
+"id": "q127",
+"type": "true_false",
+"prompt": "Cloud storage keeps files only on your laptop's internal drive.",
+"answer": false
+},
+{
+"id": "q128",
+"type": "true_false",
+"prompt": "Phishing tries to trick people into giving away personal information.",
+"answer": true
+},
+{
+"id": "q129",
+"type": "true_false",
+"prompt": "On Windows, Ctrl+V is commonly used to copy.",
+"answer": false
+},
+{
+"id": "q130",
+"type": "true_false",
+"prompt": "Binary uses only the digits 0 and 1.",
+"answer": true
+},
+{
+"id": "q131",
+"type": "true_false",
+"prompt": "A GPU is mainly used for printing documents.",
+"answer": false
+},
+{
+"id": "q132",
+"type": "true_false",
+"prompt": "The motherboard connects many of a computer's components.",
+"answer": true
+},
+{
+"id": "q133",
+"type": "true_false",
+"prompt": "Firmware is a type of physical cable.",
+"answer": false
+},
+{
+"id": "q134",
+"type": "true_false",
+"prompt": "A driver helps the operating system communicate with hardware.",
+"answer": true
+},
+{
+"id": "q135",
+"type": "true_false",
+"prompt": "Uploading means copying a file from a website into your Downloads folder.",
+"answer": false
+},
+{
+"id": "q136",
+"type": "true_false",
+"prompt": "A PDF is often used so a document looks similar on different devices.",
+"answer": true
+},
+{
+"id": "q137",
+"type": "true_false",
+"prompt": "A zip file always makes files larger.",
+"answer": false
+},
+{
+"id": "q138",
+"type": "true_false",
+"prompt": "Restarting a frozen computer is a common first troubleshooting step.",
+"answer": true
+},
+{
+"id": "q139",
+"type": "true_false",
+"prompt": "A standard user can usually change every system-wide setting.",
+"answer": false
+},
+{
+"id": "q140",
+"type": "true_false",
+"prompt": "Screen resolution is measured in pixels.",
+"answer": true
+},
+{
+"id": "q141",
+"type": "true_false",
+"prompt": "A desktop computer is generally more portable than a laptop.",
+"answer": false
+},
+{
+"id": "q142",
+"type": "true_false",
+"prompt": "WiFi lets devices connect to a network without an Ethernet cable.",
+"answer": true
+},
+{
+"id": "q143",
+"type": "true_false",
+"prompt": "DNS is a type of computer mouse.",
+"answer": false
+},
+{
+"id": "q144",
+"type": "true_false",
+"prompt": "Cookies are small pieces of data websites can store in your browser.",
+"answer": true
+},
+{
+"id": "q145",
+"type": "true_false",
+"prompt": "You should share your password with anyone who emails you.",
+"answer": false
+},
+{
+"id": "q146",
+"type": "true_false",
+"prompt": "A webcam is used to capture video.",
+"answer": true
+},
+{
+"id": "q147",
+"type": "true_false",
+"prompt": "Speakers are an input device.",
+"answer": false
+},
+{
+"id": "q148",
+"type": "true_false",
+"prompt": "A touchscreen can both display information and receive touch input.",
+"answer": true
+},
+{
+"id": "q149",
+"type": "true_false",
+"prompt": "The Recycle Bin permanently erases files the instant you delete them.",
+"answer": false
+},
+{
+"id": "q150",
+"type": "true_false",
+"prompt": "Copying a file leaves the original in place.",
+"answer": true
+},
+{
+"id": "q151",
+"type": "true_false",
+"prompt": "A search engine is the same thing as a web browser.",
+"answer": false
+},
+{
+"id": "q152",
+"type": "true_false",
+"prompt": "Google Chrome and Mozilla Firefox are web browsers.",
+"answer": true
+},
+{
+"id": "q153",
+"type": "true_false",
+"prompt": "Bandwidth is the color of your desktop wallpaper.",
+"answer": false
+},
+{
+"id": "q154",
+"type": "true_false",
+"prompt": "Cache can help pages load faster by storing temporary data.",
+"answer": true
+},
+{
+"id": "q155",
+"type": "true_false",
+"prompt": "The clipboard stores copied items forever after you shut down.",
+"answer": false
+},
+{
+"id": "q156",
+"type": "true_false",
+"prompt": "Caps Lock makes typed letters appear in uppercase.",
+"answer": true
+},
+{
+"id": "q157",
+"type": "true_false",
+"prompt": "A printer is an input device.",
+"answer": false
+},
+{
+"id": "q158",
+"type": "true_false",
+"prompt": "USB-C is a connector used on many modern phones and laptops.",
+"answer": true
+},
+{
+"id": "q159",
+"type": "true_false",
+"prompt": "Sleep mode uses more power than leaving the computer fully on.",
+"answer": false
+},
+{
+"id": "q160",
+"type": "true_false",
+"prompt": "Updates can include security fixes.",
+"answer": true
+},
+{
+"id": "q161",
+"type": "true_false",
+"prompt": "Admin accounts have fewer permissions than guest accounts.",
+"answer": false
+},
+{
+"id": "q162",
+"type": "true_false",
+"prompt": "Brightness controls how light or dark the screen looks.",
+"answer": true
+},
+{
+"id": "q163",
+"type": "true_false",
+"prompt": "A laptop battery is used only to cool the CPU.",
+"answer": false
+},
+{
+"id": "q164",
+"type": "true_false",
+"prompt": "Local storage means files saved on your own device.",
+"answer": true
+},
+{
+"id": "q165",
+"type": "true_false",
+"prompt": "You cannot send a file along with an email.",
+"answer": false
+},
+{
+"id": "q166",
+"type": "true_false",
+"prompt": "Public WiFi can be riskier for typing passwords than a trusted home network.",
+"answer": true
+},
+{
+"id": "q167",
+"type": "true_false",
+"prompt": "Right-clicking always shuts down the computer.",
+"answer": false
+},
+{
+"id": "q168",
+"type": "true_false",
+"prompt": "Drag and drop can move a file into a folder.",
+"answer": true
+},
+{
+"id": "q169",
+"type": "true_false",
+"prompt": "The Escape key is mainly used to shut down the computer.",
+"answer": false
+},
+{
+"id": "q170",
+"type": "true_false",
+"prompt": "A pixel is a tiny dot that helps make up an image on a screen.",
+"answer": true
+},
+{
+"id": "q171",
+"type": "true_false",
+"prompt": "Streaming a video always saves a permanent copy on your device.",
+"answer": false
+},
+{
+"id": "q172",
+"type": "true_false",
+"prompt": "A QR code can be scanned to open a website or other information.",
+"answer": true
+},
+{
+"id": "q173",
+"type": "true_false",
+"prompt": "You should never use Safely Remove or Eject before unplugging a USB drive.",
+"answer": false
+},
+{
+"id": "q174",
+"type": "true_false",
+"prompt": "Malware is software designed to harm a device or sneak onto it.",
+"answer": true
+},
+{
+"id": "q175",
+"type": "true_false",
+"prompt": "The address bar is used only to change screen brightness.",
+"answer": false
+},
+{
+"id": "q176",
+"type": "true_false",
+"prompt": "A folder can contain files and other folders.",
+"answer": true
+},
+{
+"id": "q177",
+"type": "true_false",
+"prompt": "Spell check always replaces your entire document with a picture.",
+"answer": false
+},
+{
+"id": "q178",
+"type": "true_false",
+"prompt": "Airplane mode typically turns off WiFi and cellular radios.",
+"answer": true
+},
+{
+"id": "q179",
+"type": "true_false",
+"prompt": "A megabyte is larger than a gigabyte.",
+"answer": false
+},
+{
+"id": "q180",
+"type": "true_false",
+"prompt": "Backing up files helps you recover them if a device is lost or breaks.",
+"answer": true
+}
+]

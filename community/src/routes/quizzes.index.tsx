@@ -4,6 +4,12 @@ import { useEffect, useState } from "react";
 import { useHydrated } from "@/lib/use-hydrated";
 import { CoinPill } from "@/components/coin-pill";
 import {
+  CinematicTabIntro,
+  EARN_TAB_BACKGROUNDS,
+  preloadEarnTabBackgrounds,
+} from "@/components/cinematic-tab-intro";
+import { EarnGoldPoster } from "@/components/earn-gold-poster";
+import {
   GigArenaStatsStrip,
   GigEarnHeroBanner,
   GigListCard,
@@ -92,20 +98,24 @@ function EarnPage() {
   const totalGigPay = gigs.reduce((s, g) => s + g.pay, 0);
   const totalGigCoins = gigs.reduce((s, g) => s + g.coins, 0);
 
+  useEffect(() => {
+    preloadEarnTabBackgrounds();
+  }, []);
+
   return (
-    <MobileShell className={tab === "gigs" ? "quiz-arena quiz-arena--gigs" : "quiz-arena"}>
+    <MobileShell className={tab === "gigs" ? "earn-gold quiz-arena quiz-arena--gigs" : "earn-gold quiz-arena"}>
+      <CinematicTabIntro key={tab} tab={tab} backgroundImage={EARN_TAB_BACKGROUNDS[tab]}>
       <MobileHeader
-        theme="arena"
         title={tab === "quizzes" ? "Quizzes" : "Gigs"}
         subtitle={
           tab === "quizzes" ? "Compete · rank · earn" : "Apply · deliver · earn"
         }
-        className="!border-white/[0.08] !bg-[#0c0c0c]/94"
+        className="!border-[rgba(232,197,71,0.16)] !bg-[#0a0a0a]/92"
         left={
           <Link
             to="/"
             aria-label="Back"
-            className="grid h-9 w-9 place-items-center rounded-full bg-white/10 text-white active:scale-95"
+            className="grid h-9 w-9 place-items-center rounded-full border border-[rgba(232,197,71,0.28)] bg-[rgba(232,197,71,0.1)] text-[#e8c547] active:scale-95"
           >
             <ChevronLeft strokeWidth={1.75} className="h-[18px] w-[18px]" />
           </Link>
@@ -113,13 +123,14 @@ function EarnPage() {
         right={<CoinPill amount={coins.headerAmount} mode={coins.mode} />}
       />
 
-      <div className="px-5 pt-4">
+      <div className="cine-tab-switcher relative z-[45] px-5 pt-4">
         <QuizArenaTabs tab={tab} onQuizzes={() => setTab("quizzes")} onGigs={() => setTab("gigs")} />
       </div>
 
       <div className="mt-4 px-5 pb-8">
         {tab === "quizzes" ? (
           <>
+            <EarnGoldPoster variant="quizzes" ctaTo="/daily" ctaLabel="Enter the arena" />
             <QuizEarnHeroBanner
               maxCoins={maxQuizCoins}
               completed={completedCount}
@@ -162,6 +173,7 @@ function EarnPage() {
           </>
         ) : (
           <>
+            <EarnGoldPoster variant="gigs" ctaTo="/coins" ctaLabel="View earnings" />
             <GigEarnHeroBanner
               openCount={gigs.length}
               maxPay={maxGigPay}
@@ -196,6 +208,7 @@ function EarnPage() {
           </>
         )}
       </div>
+      </CinematicTabIntro>
     </MobileShell>
   );
 }

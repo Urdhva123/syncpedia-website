@@ -3,11 +3,22 @@
   const cfg = window.SYNCPEDIA_TRACKING || {};
   const gaReady = typeof window.gtag === "function";
 
+  const newEventId = () => {
+    try {
+      if (typeof crypto !== "undefined" && crypto.randomUUID) return crypto.randomUUID();
+    } catch {
+      /* ignore */
+    }
+    return `sp_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+  };
+
   const track = (eventName: string, params: Record<string, any> = {}) => {
+    const eventId = String(params.eventId || params.eventID || newEventId());
     const payload = {
       ...params,
+      eventId,
       page_path: location.pathname + location.search,
-      page_title: document.title
+      page_title: document.title,
     };
 
     if (gaReady) {
@@ -15,16 +26,22 @@
     }
 
     if (typeof window.fbq === "function") {
-      const map = {
+      const map: Record<string, string> = {
         generate_lead: "Lead",
         sign_up: "CompleteRegistration",
         purchase: "Purchase",
         view_item: "ViewContent",
         begin_checkout: "InitiateCheckout",
-        contact: "Contact"
+        add_payment_info: "AddPaymentInfo",
+        contact: "Contact",
+        search: "Search",
+        start_trial: "StartTrial",
+        submit_application: "SubmitApplication",
       };
-      if (map[eventName]) window.fbq("track", map[eventName], payload);
-      else window.fbq("trackCustom", eventName, payload);
+      const metaName = map[eventName];
+      const { eventId: _e, eventID: _i, ...rest } = payload;
+      if (metaName) window.fbq("track", metaName, rest, { eventID: eventId });
+      else window.fbq("trackCustom", eventName, rest, { eventID: eventId });
     }
 
     window.dataLayer = window.dataLayer || [];

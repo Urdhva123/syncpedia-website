@@ -34,8 +34,8 @@ export const requestWhatsAppOtp = createServerFn({ method: "POST" })
   })
   .handler(async ({ data }) => {
     rateLimitAuth("wa-otp-request");
-    rateLimit(`wa-otp-mobile:${normalizeAuthMobile(data.mobile)}`, 5, 15 * 60_000);
-    rateLimit(`wa-otp-ip:${clientIp()}`, 12, 60_000);
+    rateLimit(`wa-otp-mobile:${normalizeAuthMobile(data.mobile)}`, 3, 15 * 60_000);
+    rateLimit(`wa-otp-ip:${clientIp()}`, 5, 15 * 60_000);
 
     const { getFeatureFlags } = await import("./feature-flags.functions");
     const flags = await getFeatureFlags();
@@ -83,6 +83,12 @@ export const verifyWhatsAppOtp = createServerFn({ method: "POST" })
         WHERE id = ${found.id}
       `;
       await ensureSignupBonus(s, found.unique_id);
+      try {
+        const { recordProfileOpen } = await import("./activity-retention.server");
+        await recordProfileOpen(s, found.unique_id);
+      } catch {
+        /* non-fatal */
+      }
       const rows = (await s`
         SELECT id, device_key, name, mobile, gmail, year, college, role, unique_id, company, experience, branch, department,
                COALESCE(avatar_icon, '') AS avatar_icon, COALESCE(avatar_color, '') AS avatar_color,

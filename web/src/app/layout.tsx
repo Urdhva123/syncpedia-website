@@ -3,6 +3,7 @@ import { Fustat, Just_Me_Again_Down_Here } from "next/font/google";
 import type { CSSProperties } from "react";
 import "@/styles/syncpedia.css";
 import "./globals.css";
+import { MetaPixel } from "@/components/MetaPixel";
 
 const fustat = Fustat({
   subsets: ["latin"],
@@ -53,6 +54,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         }
       >
         {children}
+        <MetaPixel />
       </body>
     </html>
   );

@@ -16,10 +16,10 @@ export function appOrigin(): string {
 }
 
 export const BRAND = {
-  themeColor: "#0c0e1a",
+  themeColor: "#5B6CEB",
   ogImage: `${appOrigin()}/og-image.png`,
   logo: `${appOrigin()}/syncpedia-logo.png`,
-  favicon: `${appOrigin()}/favicon.png`,
+  favicon: `${appOrigin()}/favicon.png?v=mark-orange`,
   twitter: "@Syncpedia",
   tagline: "Learn, earn and connect with your community",
   orgDescription:

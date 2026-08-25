@@ -2,13 +2,27 @@ import type { DbCourse } from "@/lib/communities.functions";
 
 export type ClassLink = { title: string; url: string };
 
+/** GCS console host returns a Google login page; the public object host streams MP4. */
+export function rewritePlayableVideoUrl(url: string): string {
+  try {
+    const u = new URL(url);
+    if (u.hostname === "storage.cloud.google.com") {
+      u.hostname = "storage.googleapis.com";
+      return u.toString();
+    }
+  } catch {
+    /* ignore */
+  }
+  return url;
+}
+
 /** Pull a clean https URL out of messy admin text (`class 1 : https://…mp4`). */
 export function extractMediaUrl(raw: string): string {
   const trimmed = raw.trim();
   if (!trimmed) return "";
   const match = trimmed.match(/https?:\/\/[^\s<>"']+/i);
   if (!match) return trimmed;
-  return match[0].replace(/[),.;]+$/g, "");
+  return rewritePlayableVideoUrl(match[0].replace(/[),.;]+$/g, ""));
 }
 
 export function normalizeClassLink(
@@ -157,7 +171,7 @@ export function formatClassLinksForAdmin(
 }
 
 export function serializeClassLinks(links: ClassLink[]): string {
-  return JSON.stringify(links.slice(0, 50));
+  return JSON.stringify(links.slice(0, 80));
 }
 
 /** Direct MP4 URLs play in the browser; proxy only as fallback from the player. */
@@ -204,6 +218,49 @@ export function isDirectVideo(url: string): boolean {
   return /\.(mp4|webm|ogg)(\?|#|$)/i.test(extractMediaUrl(url));
 }
 
+export function isLikelyImageUrl(raw: string): boolean {
+  const url = extractMediaUrl(raw);
+  if (!url || !/^https?:\/\//i.test(url)) return false;
+  if (isDirectVideo(url)) return false;
+  if (/\/videos\//i.test(url)) return false;
+  if (/\.(mp4|webm|ogg|m3u8)(\?|#|$)/i.test(url)) return false;
+  try {
+    const host = new URL(url).hostname.replace(/^www\./, "");
+    if (
+      host === "youtube.com" ||
+      host === "youtu.be" ||
+      host === "m.youtube.com" ||
+      host === "vimeo.com" ||
+      host === "player.vimeo.com"
+    ) {
+      return false;
+    }
+  } catch {
+    return false;
+  }
+  return true;
+}
+
+export function youtubeThumbFromUrl(raw: string): string {
+  const url = extractMediaUrl(raw);
+  if (!url) return "";
+  try {
+    const u = new URL(url);
+    const host = u.hostname.replace(/^www\./, "");
+    let id = "";
+    if (host === "youtu.be") id = u.pathname.slice(1).split("/")[0] || "";
+    else if (host.includes("youtube.com")) {
+      id = u.searchParams.get("v") || u.pathname.match(/\/(?:embed|shorts)\/([^/?]+)/)?.[1] || "";
+    }
+    if (id && /^[\w-]{6,20}$/.test(id)) return `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+  } catch {
+    /* ignore */
+  }
+  return "";
+}
+
+/** True when URL is an Syncpedia app page (Friends, Learn, etc.) — not a lesson video. */
+
 
 /** True when URL is an Syncpedia app page (Friends, Learn, etc.) — not a lesson video. */
 export function isAppPageUrl(raw: string): boolean {
@@ -230,6 +287,13 @@ export function isAppPageUrl(raw: string): boolean {
 
 /** Only show what admin configured — no fake defaults. */
 export function certificationMeta(course: DbCourse) {
+  const classLinks = parseClassLinks(course);
+  const image = isLikelyImageUrl(course.image_url || "") ? extractMediaUrl(course.image_url) : "";
+  const previewUrl =
+    image ||
+    youtubeThumbFromUrl(course.video_url || "") ||
+    youtubeThumbFromUrl(classLinks[0]?.url || "") ||
+    "";
   return {
     category: (course.category || course.community_slug || "program").toUpperCase(),
     programDuration: course.program_duration?.trim() || "",
@@ -239,7 +303,7 @@ export function certificationMeta(course: DbCourse) {
     language: course.language?.trim() || "",
     level: course.level?.trim() || "",
     projects: course.projects_label?.trim() || "",
-    previewUrl: course.video_url?.trim() || course.image_url?.trim() || "",
-    classLinks: parseClassLinks(course),
+    previewUrl,
+    classLinks,
   };
 }

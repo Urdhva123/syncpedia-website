@@ -13,6 +13,7 @@ import { useIdentity } from "@/lib/identity";
 import { useCoinBalance } from "@/lib/use-coin-balance";
 import { pageHead } from "@/lib/seo";
 import { isEventPast } from "@/lib/event-time";
+import { triggerCoinBurst } from "@/lib/coin-burst-events";
 
 const DEVICE_KEY = "syncpedia_device_key";
 
@@ -25,7 +26,7 @@ export const Route = createFileRoute("/events/$id")({
     }),
   notFoundComponent: () => (
     <MobileShell immersive className="quiz-arena">
-      <div className="px-6 pt-20 text-center text-[#c8cdd8]">Event not found.</div>
+      <div className="px-6 pt-20 text-center text-[#5b6678]">Event not found.</div>
     </MobileShell>
   ),
   component: EventDetailPage,
@@ -61,6 +62,7 @@ function EventDetailPage() {
       setToast(res.message);
       qc.invalidateQueries({ queryKey: ["event-reg", id] });
       refetchCoins();
+      triggerCoinBurst(Number(res.registration?.coins_credited || 0));
     },
     onError: (err) => {
       setToast(err instanceof Error ? err.message : "Could not register.");
@@ -71,7 +73,7 @@ function EventDetailPage() {
   if (eventQ.isLoading) {
     return (
       <MobileShell immersive className="quiz-arena">
-        <div className="grid place-items-center py-24 text-[#c8cdd8]">
+        <div className="grid place-items-center py-24 text-[#5b6678]">
           <Loader2 className="h-6 w-6 animate-spin text-emerald-400" />
         </div>
       </MobileShell>
@@ -89,17 +91,17 @@ function EventDetailPage() {
   const footer = (
     <div className="px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
       {!identity.uniqueId && !ended ? (
-        <p className="mb-2 text-center text-[11px] text-[#c8cdd8]">Sign in to RSVP</p>
+        <p className="mb-2 text-center text-[11px] text-[#5b6678]">Sign in to RSVP</p>
       ) : null}
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#c8cdd8]">Ticket</p>
-          <p className="text-[20px] font-black tracking-tight text-white">
+          <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#5b6678]">Ticket</p>
+          <p className="text-[20px] font-black tracking-tight text-[#243447]">
             {isFree ? "Free" : `₹ ${event.price.toLocaleString("en-IN")}`}
-            {!isFree ? <span className="text-[12px] font-normal text-[#c8cdd8]"> onwards</span> : null}
+            {!isFree ? <span className="text-[12px] font-normal text-[#5b6678]"> onwards</span> : null}
           </p>
           {event.coins > 0 && !ended ? (
-            <p className="mt-0.5 inline-flex items-center gap-1 text-[11px] text-lime-300">
+            <p className="mt-0.5 inline-flex items-center gap-1 text-[11px] text-[#8a6a10]">
               <img src={goldCoin} alt="" className="h-3 w-3 object-contain" />
               +{event.coins} coins {isFree ? "on RSVP" : "after verify"}
             </p>
@@ -109,7 +111,7 @@ function EventDetailPage() {
           <button
             type="button"
             disabled
-            className="shrink-0 rounded-xl border border-white/10 bg-white/8 px-5 py-2.5 text-[13px] font-bold text-[#c8cdd8]"
+            className="shrink-0 rounded-xl border border-[rgba(70,90,140,0.14)] bg-[#e8eef4] px-5 py-2.5 text-[13px] font-bold text-[#5b6678]"
           >
             Event ended
           </button>
@@ -117,7 +119,7 @@ function EventDetailPage() {
           <button
             type="button"
             disabled
-            className="shrink-0 rounded-xl border border-white/10 bg-white/8 px-5 py-2.5 text-[13px] font-bold text-[#c8cdd8]"
+            className="shrink-0 rounded-xl border border-[rgba(70,90,140,0.14)] bg-[#e8eef4] px-5 py-2.5 text-[13px] font-bold text-[#5b6678]"
           >
             {isConfirmed ? "Registered" : "Pending"}
           </button>
@@ -154,7 +156,7 @@ function EventDetailPage() {
                   setToast("Link copied");
                 }
               }}
-              className="grid h-9 w-9 place-items-center rounded-full bg-white/10 text-white"
+              className="grid h-9 w-9 place-items-center rounded-full border border-[rgba(70,90,140,0.14)] bg-white text-[#243447]"
               aria-label="Share"
             >
               <Share2 strokeWidth={1.75} className="h-[16px] w-[16px]" />
@@ -181,24 +183,24 @@ function EventDetailPage() {
 
         <div className="space-y-3 px-4 pb-8">
           {isConfirmed ? (
-            <div className="flex items-start gap-2 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-[13px] text-emerald-200">
-              <BadgeCheck className="mt-0.5 h-4 w-4 shrink-0" />
+            <div className="flex items-start gap-2 rounded-[1.25rem] border border-[#2f7a6e]/25 bg-[#2f7a6e]/10 p-4 text-[13px] text-[#243447]">
+              <BadgeCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#2f7a6e]" />
               <div>
-                <p className="font-bold">You&apos;re registered</p>
+                <p className="font-bold text-[#2f7a6e]">You&apos;re registered</p>
                 {registration.coins_credited > 0 ? (
-                  <p className="mt-0.5">+{registration.coins_credited} coins added.</p>
+                  <p className="mt-0.5 text-[#5b6678]">+{registration.coins_credited} coins added.</p>
                 ) : null}
               </div>
             </div>
           ) : null}
           {isPending ? (
-            <div className="rounded-2xl border border-orange/30 bg-orange/10 p-4 text-[13px] text-orange-100">
-              <p className="font-bold">
+            <div className="rounded-[1.25rem] border border-[#5b6ceb]/25 bg-[#5b6ceb]/10 p-4 text-[13px] text-[#243447]">
+              <p className="font-bold text-[#5b6ceb]">
                 Payment pending — pay ₹{registration.price_snapshot.toLocaleString("en-IN")} to confirm
               </p>
             </div>
           ) : null}
-          {toast ? <p className="text-center text-[12px] text-[#c8cdd8]">{toast}</p> : null}
+          {toast ? <p className="text-center text-[12px] text-[#5b6678]">{toast}</p> : null}
         </div>
       </QuizGamingShell>
     </MobileShell>

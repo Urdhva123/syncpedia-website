@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Bell, Flame, Calendar, MessageCircleQuestion, ArrowUpRight, Bookmark, X, MapPin, Trophy } from "lucide-react";
+import { Bell, Flame, Calendar, MessageCircleQuestion, ArrowUpRight, Bookmark, X, MapPin, Trophy, Plus } from "lucide-react";
 import { useState, useMemo, useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -10,6 +10,7 @@ import { PostCard } from "@/components/post-card";
 import { buildCommunityList, communityDisplayMap } from "@/lib/community-display";
 import { useDensity } from "@/lib/density";
 import { listHot, fetchHotArticle, type HotItem } from "@/lib/hot.functions";
+import { dedupeHotFeed } from "@/lib/hot-dedupe";
 import { hotBucketBadgeClass, hotBucketPlaceholderClass } from "@/lib/hot-topics";
 import { listEvents, listCommunities } from "@/lib/communities.functions";
 import { syncVirtualCommunityFeed } from "@/lib/virtual-community.functions";
@@ -22,6 +23,7 @@ import { IdentityAvatar, useIdentity } from "@/lib/identity";
 import { CoinPill } from "@/components/coin-pill";
 import { useCoinDisplay } from "@/lib/use-coin-display";
 import { useEarningsEnabled } from "@/lib/use-feature-flags";
+import { CyberSyncCohortRail } from "@/components/cybersync-cohort-rail";
 import { DailyEngagementHub } from "@/components/daily-engagement-hub";
 import { EventListCard } from "@/components/quiz-gaming-ui";
 import { SocialCircleStrip, SocialEmptyState, SocialMesh } from "@/components/social-ui";
@@ -29,7 +31,7 @@ import { setHomeTab, type HomeTab } from "@/lib/home-tab";
 import { useHydrated } from "@/lib/use-hydrated";
 import { pageHead } from "@/lib/seo";
 import { isEventUpcoming, sortEventsByStartsAt } from "@/lib/event-time";
-import { listFollowing, getInboxBadge } from "@/lib/social.functions";
+import { listFollowing, getInboxBadge, listCircleTop } from "@/lib/social.functions";
 import { getOrCreateDeviceKey } from "@/lib/session";
 import { captureReferralFromUrl } from "@/lib/referral";
 import { loadBlocked } from "@/lib/blocked";
@@ -87,6 +89,7 @@ function Home() {
   const fCommunities = useServerFn(listCommunities);
   const syncVirtual = useServerFn(syncVirtualCommunityFeed);
   const fFollowing = useServerFn(listFollowing);
+  const fCircleTop = useServerFn(listCircleTop);
   const fInboxBadge = useServerFn(getInboxBadge);
   const hydrated = useHydrated();
   const inboxBadgeQ = useQuery({
@@ -132,6 +135,21 @@ function Home() {
     enabled: hydrated && sort === "following" && !!identity.uniqueId,
     staleTime: 60_000,
     refetchOnWindowFocus: false,
+  });
+
+  const circleTopQ = useQuery({
+    queryKey: ["social", "circle-top", identity.uniqueId],
+    queryFn: () =>
+      fCircleTop({
+        data: {
+          deviceKey: getOrCreateDeviceKey(),
+          meId: identity.uniqueId || undefined,
+          limit: 4,
+        },
+      }),
+    enabled: hydrated && !!identity.uniqueId,
+    staleTime: 60_000,
+    refetchOnWindowFocus: true,
   });
 
   useEffect(() => {
@@ -232,13 +250,10 @@ function Home() {
     !questionsQ.isLoading &&
     !questionsQ.isFetching &&
     !followingLoading;
-  const circleAvatars = useMemo(
-    () =>
-      hydrated
-        ? [...new Set(displayFeed.map((p) => p.unique_id || p.author).filter(Boolean))].slice(0, 4)
-        : [],
-    [displayFeed, hydrated],
-  );
+  const circleAvatars = useMemo(() => {
+    if (!hydrated) return [];
+    return (circleTopQ.data ?? []).map((r) => r.uniqueId).filter(Boolean).slice(0, 4);
+  }, [circleTopQ.data, hydrated]);
   return (
     <MobileShell>
       <SocialMesh>
@@ -303,22 +318,40 @@ function Home() {
 
       <div className={compact ? "px-5 pb-2 pt-3" : "px-5 pb-3 pt-4"}>
         <p
-          className="min-h-[1rem] text-[11px] uppercase tracking-[0.16em] text-ink-muted"
+          className="min-h-[1rem] text-[12px] font-medium text-ink-muted"
           suppressHydrationWarning
         >
           {hydrated ? formatHomeDate() : "—"}
         </p>
         <h1
           className={
-            "mt-1 font-semibold tracking-tight text-foreground " +
-            (compact ? "text-[22px] leading-tight" : "text-[26px] leading-tight")
+            "mt-1.5 flex w-full flex-nowrap items-center gap-x-1.5 font-bold tracking-tight text-foreground " +
+            (compact ? "text-[17px] leading-none" : "text-[19px] leading-none")
           }
         >
-          Syncpedia
+          <span className="min-w-0 truncate">
+            Hello{hydrated && identity.uniqueId ? "," : ""}{" "}
+            <span className="text-primary">
+              {hydrated && identity.uniqueId ? identity.uniqueId.slice(0, 12) : "there"}
+            </span>
+          </span>
+          <span className="shrink-0 select-none text-[16px]" aria-hidden>
+            👋
+          </span>
+          <Link
+            to="/ask"
+            aria-label="Ask a question"
+            className="ml-auto inline-flex h-[34px] shrink-0 items-center gap-1.5 rounded-full bg-primary px-3.5 text-[12.5px] font-semibold tracking-tight text-white shadow-[0_8px_18px_rgba(91,108,235,0.32)] transition-transform active:scale-[0.97]"
+          >
+            <Plus strokeWidth={2.5} className="h-[13px] w-[13px]" />
+            Ask
+          </Link>
         </h1>
-        <p className="mt-1 text-[13px] text-ink-muted">
-          Ask questions, join communities, find jobs.
+        <p className="mt-1.5 text-[14px] leading-relaxed text-ink-muted">
+          Keep learning. Keep growing.
         </p>
+
+        <CyberSyncCohortRail />
       </div>
       </SocialMesh>
 
@@ -328,12 +361,16 @@ function Home() {
         <SocialCircleStrip
           to="/messages"
           title="Your circle"
-          subtitle="Messages & people you know"
+          subtitle={
+            circleAvatars.length > 0
+              ? "Top connections · tap to message"
+              : "Messages & people you know"
+          }
           avatars={circleAvatars}
         />
 
         <div
-          className="rounded-2xl border border-hairline bg-surface p-1.5"
+          className="rounded-[22px] border border-[rgba(70,90,140,0.14)] bg-[#fbfcfe] p-1.5 shadow-[0_12px_28px_rgba(55,70,110,0.12)]"
           role="tablist"
           aria-label="Feed filters"
         >
@@ -341,11 +378,11 @@ function Home() {
             {sorts.map(({ id, label, icon: Icon }) => {
               const active = sort === id;
               const base =
-                "inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-[12.5px] font-medium tracking-tight transition-transform active:scale-[0.97]";
+                "inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2.5 text-[12.5px] font-medium tracking-tight transition-transform active:scale-[0.97]";
               const activeClass =
-                base + " bg-orange font-semibold text-white shadow-[0_4px_14px_rgba(255,102,42,0.28)]";
+                base + " bg-primary font-semibold text-white shadow-[0_8px_18px_rgba(91,108,235,0.32)]";
               const inactiveClass =
-                base + " text-ink-muted";
+                base + " bg-[#e8eef4] text-ink-muted";
 
               return (
                 <button
@@ -368,11 +405,11 @@ function Home() {
       {/* Communities horizontal rail */}
       <section className={compact ? "mt-3" : "mt-5"}>
         <div className={compact ? "flex items-end justify-between px-4" : "flex items-end justify-between px-5"}>
-          <h2 className="text-[13px] font-medium uppercase tracking-[0.14em] text-ink-muted">
+          <h2 className="text-[17px] font-bold tracking-tight text-foreground">
             Your communities
           </h2>
-          <Link to="/communities" className="inline-flex items-center gap-0.5 text-[12px] text-foreground">
-            All <ArrowUpRight strokeWidth={1.75} className="h-3 w-3" />
+          <Link to="/communities" className="inline-flex items-center gap-0.5 text-[13px] font-semibold text-primary">
+            View all <ArrowUpRight strokeWidth={1.75} className="h-3.5 w-3.5" />
           </Link>
         </div>
         <div
@@ -641,13 +678,14 @@ function HotFeed({
   compact: boolean;
 }) {
   const [active, setActive] = useState<HotItem | null>(null);
+  const unique = useMemo(() => dedupeHotFeed(items), [items]);
   if (loading) return <Empty compact={compact}>Loading trending posts…</Empty>;
   if (error) return <Empty compact={compact}>Couldn't reach trending source.</Empty>;
-  if (!items.length) return <Empty compact={compact}>Nothing trending right now.</Empty>;
+  if (!unique.length) return <Empty compact={compact}>Nothing trending right now.</Empty>;
   return (
     <>
       <ul>
-        {items.map((h) => (
+        {unique.map((h) => (
           <HotRow key={h.id} h={h} compact={compact} onOpen={() => setActive(h)} />
         ))}
       </ul>

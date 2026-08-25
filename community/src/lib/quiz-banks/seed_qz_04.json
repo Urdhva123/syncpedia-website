@@ -1,0 +1,1802 @@
+[
+{
+"id": "q001",
+"type": "mcq",
+"prompt": "In CPython 3, what is `type(True)`?",
+"options": [
+"<class 'int'>",
+"<class 'bool'>",
+"<class 'boolean'>",
+"<class 'bit'>"
+],
+"answer": 1
+},
+{
+"id": "q002",
+"type": "mcq",
+"prompt": "What does the expression `7 / 2` evaluate to in Python 3?",
+"options": [
+"3.0",
+"3",
+"4",
+"3.5"
+],
+"answer": 3
+},
+{
+"id": "q003",
+"type": "mcq",
+"prompt": "What does the expression `7 // 2` evaluate to?",
+"options": [
+"3",
+"3.5",
+"4",
+"3.0"
+],
+"answer": 0
+},
+{
+"id": "q004",
+"type": "mcq",
+"prompt": "Which expression creates an empty `set` (not a dict)?",
+"options": [
+"set()",
+"[]",
+"()",
+"{}"
+],
+"answer": 0
+},
+{
+"id": "q005",
+"type": "mcq",
+"prompt": "What is the type of the singleton `None`?",
+"options": [
+"void",
+"NoneType",
+"Undefined",
+"null"
+],
+"answer": 1
+},
+{
+"id": "q006",
+"type": "mcq",
+"prompt": "Which statement about `str` objects is correct?",
+"options": [
+"They are immutable sequences of Unicode code points",
+"They are mutable arrays of bytes",
+"Indexing a string returns a one-character list",
+"They are mutable sequences of Unicode code points"
+],
+"answer": 0
+},
+{
+"id": "q007",
+"type": "mcq",
+"prompt": "What is the difference between `list.append(x)` and `list.extend(x)` when `x` is a list?",
+"options": [
+"append adds x as one element; extend adds each item from x",
+"extend adds x as one element; append iterates x",
+"append returns a new list; extend mutates in place",
+"They are aliases for the same method"
+],
+"answer": 0
+},
+{
+"id": "q008",
+"type": "mcq",
+"prompt": "What does `list.sort()` return?",
+"options": [
+"The original unsorted list",
+"None (it sorts in place)",
+"A tuple of sorted items",
+"A new sorted list"
+],
+"answer": 1
+},
+{
+"id": "q009",
+"type": "mcq",
+"prompt": "After `a = [[0]] * 3` then `a[0][0] = 1`, what is `a`?",
+"options": [
+"[[1], [1], [1]]",
+"[[1], [0], [0]]",
+"[[1, 1, 1]]",
+"[[0], [0], [0]]"
+],
+"answer": 0
+},
+{
+"id": "q010",
+"type": "mcq",
+"prompt": "Which assignment does NOT create a shallow copy of list `a`?",
+"options": [
+"b = a",
+"b = a[:]",
+"b = list(a)",
+"b = a.copy()"
+],
+"answer": 0
+},
+{
+"id": "q011",
+"type": "mcq",
+"prompt": "What is the result of `[1, 2, 3] * 2`?",
+"options": [
+"[[1, 2, 3], [1, 2, 3]]",
+"TypeError",
+"[1, 2, 3, 1, 2, 3]",
+"[2, 4, 6]"
+],
+"answer": 2
+},
+{
+"id": "q012",
+"type": "mcq",
+"prompt": "For `lst = [10, 20, 30]`, what does `lst.pop()` return and leave behind?",
+"options": [
+"Returns 30; lst becomes [10, 20]",
+"Returns [10, 20]; lst becomes [30]",
+"Raises IndexError",
+"Returns 10; lst becomes [20, 30]"
+],
+"answer": 0
+},
+{
+"id": "q013",
+"type": "mcq",
+"prompt": "Which description of tuples is accurate?",
+"options": [
+"Immutable ordered sequences",
+"Unordered collections of unique items",
+"Mutable key-value mappings",
+"Mutable ordered sequences"
+],
+"answer": 0
+},
+{
+"id": "q014",
+"type": "mcq",
+"prompt": "What is `type((1))`?",
+"options": [
+"SyntaxError",
+"list",
+"int",
+"tuple"
+],
+"answer": 2
+},
+{
+"id": "q015",
+"type": "mcq",
+"prompt": "How do you write a one-element tuple containing `1`?",
+"options": [
+"(1)",
+"{1}",
+"(1,)",
+"tuple[1]"
+],
+"answer": 2
+},
+{
+"id": "q016",
+"type": "mcq",
+"prompt": "Can a tuple contain a list, and what does that imply?",
+"options": [
+"Yes; the tuple's identity/length cannot change, but the list can still be mutated",
+"Only when the tuple is used as a dict key",
+"No; tuple elements must all be immutable",
+"Only if the list is empty"
+],
+"answer": 0
+},
+{
+"id": "q017",
+"type": "mcq",
+"prompt": "What is `{1, 2, 2, 3}` equal to?",
+"options": [
+"{1, 2, 3}",
+"[1, 2, 3]",
+"{1, 2, 2, 3}",
+"A dict with keys 1, 2, 3"
+],
+"answer": 0
+},
+{
+"id": "q018",
+"type": "mcq",
+"prompt": "Which operator computes set intersection?",
+"options": [
+"&",
+"^",
+"-",
+"|"
+],
+"answer": 0
+},
+{
+"id": "q019",
+"type": "mcq",
+"prompt": "Which expression is invalid for two sets `s1` and `s2`?",
+"options": [
+"s1 + s2",
+"s1 - s2",
+"s1 & s2",
+"s1 | s2"
+],
+"answer": 0
+},
+{
+"id": "q020",
+"type": "mcq",
+"prompt": "Which of these is hashable and therefore usable as a dict key?",
+"options": [
+"frozenset({1, 2})",
+"{'a': 1}",
+"[1, 2]",
+"{1, 2}"
+],
+"answer": 0
+},
+{
+"id": "q021",
+"type": "mcq",
+"prompt": "If `'k'` is missing, what does `d.get('k', 0)` return?",
+"options": [
+"None",
+"Raises KeyError",
+"0",
+"It inserts 0 into d and returns 0"
+],
+"answer": 2
+},
+{
+"id": "q022",
+"type": "mcq",
+"prompt": "What does `d.pop('missing')` do when the key is absent and no default is given?",
+"options": [
+"Returns 0",
+"Returns False",
+"Returns None",
+"Raises KeyError"
+],
+"answer": 3
+},
+{
+"id": "q023",
+"type": "mcq",
+"prompt": "In Python 3.7+, regular `dict` objects:",
+"options": [
+"Always iterate in sorted value order",
+"Have no defined iteration order",
+"Preserve insertion order",
+"Always iterate in sorted key order"
+],
+"answer": 2
+},
+{
+"id": "q024",
+"type": "mcq",
+"prompt": "For Python 3.9+, what does `d1 | d2` produce?",
+"options": [
+"A new dict that is the merge of d1 and d2, with d2 winning on conflicts",
+"An in-place update of d1",
+"A set of shared keys",
+"SyntaxError"
+],
+"answer": 0
+},
+{
+"id": "q025",
+"type": "mcq",
+"prompt": "What is the pitfall of `dict.fromkeys(['a', 'b'], [])`?",
+"options": [
+"It raises TypeError because lists are unhashable",
+"Both keys share the same list object",
+"Each key gets a distinct new list",
+"It creates a nested dict instead of a list value"
+],
+"answer": 1
+},
+{
+"id": "q026",
+"type": "mcq",
+"prompt": "In Python 3, `d.keys()` returns:",
+"options": [
+"A tuple of keys",
+"A list snapshot of keys",
+"An iterator that is exhausted after one loop and stored as a list",
+"A dynamic view of the dict's keys"
+],
+"answer": 3
+},
+{
+"id": "q027",
+"type": "mcq",
+"prompt": "For `s = 'abcdef'`, what is `s[1:5]`?",
+"options": [
+"'bcdef'",
+"'abcd'",
+"'abcde'",
+"'bcde'"
+],
+"answer": 3
+},
+{
+"id": "q028",
+"type": "mcq",
+"prompt": "What is `'hello'[::-1]`?",
+"options": [
+"'olleh'",
+"'o'",
+"'hello'",
+"TypeError"
+],
+"answer": 0
+},
+{
+"id": "q029",
+"type": "mcq",
+"prompt": "For `nums = [0, 1, 2, 3, 4, 5]`, what is `nums[::2]`?",
+"options": [
+"[0, 2, 4]",
+"[1, 3, 5]",
+"[0, 1, 2]",
+"[2, 4]"
+],
+"answer": 0
+},
+{
+"id": "q030",
+"type": "mcq",
+"prompt": "After `a = [0, 1, 2, 3]` then `a[1:3] = [9, 9, 9]`, what is `a`?",
+"options": [
+"[0, 9, 9, 9, 3]",
+"ValueError because slice length must match",
+"[0, 9, 9, 3]",
+"[9, 9, 9]"
+],
+"answer": 0
+},
+{
+"id": "q031",
+"type": "mcq",
+"prompt": "For a non-empty sequence `a`, what does `a[-1]` refer to?",
+"options": [
+"The last element",
+"The first element",
+"Always IndexError",
+"None"
+],
+"answer": 0
+},
+{
+"id": "q032",
+"type": "mcq",
+"prompt": "What is `[x * x for x in range(4)]`?",
+"options": [
+"[0, 1, 4]",
+"(0, 1, 4, 9)",
+"[0, 1, 4, 9]",
+"[1, 4, 9, 16]"
+],
+"answer": 2
+},
+{
+"id": "q033",
+"type": "mcq",
+"prompt": "What is `[x for x in range(5) if x % 2 == 0]`?",
+"options": [
+"[2, 4]",
+"[0, 1, 2, 3, 4]",
+"[0, 2, 4]",
+"[1, 3]"
+],
+"answer": 2
+},
+{
+"id": "q034",
+"type": "mcq",
+"prompt": "What is `{k: k * 2 for k in range(3)}`?",
+"options": [
+"{0, 1, 2}",
+"{0: 0, 1: 2, 2: 4}",
+"[0, 2, 4]",
+"{1: 2, 2: 4, 3: 6}"
+],
+"answer": 1
+},
+{
+"id": "q035",
+"type": "mcq",
+"prompt": "What does `(x for x in range(3))` create?",
+"options": [
+"A set {0, 1, 2}",
+"A generator iterator",
+"A tuple (0, 1, 2)",
+"A list [0, 1, 2]"
+],
+"answer": 1
+},
+{
+"id": "q036",
+"type": "mcq",
+"prompt": "Which comprehension flattens `nested = [[1, 2], [3, 4]]` into `[1, 2, 3, 4]`?",
+"options": [
+"{y for x in nested for y in x} which is a list",
+"nested.flatten()",
+"[x for x in nested]",
+"[y for x in nested for y in x]"
+],
+"answer": 3
+},
+{
+"id": "q037",
+"type": "mcq",
+"prompt": "When are a function's default argument values evaluated?",
+"options": [
+"Once, at function definition time",
+"On every call",
+"When the module is garbage-collected",
+"Only for keyword-only parameters"
+],
+"answer": 0
+},
+{
+"id": "q038",
+"type": "mcq",
+"prompt": "Inside `def f(*args):`, what is the type of `args`?",
+"options": [
+"set",
+"dict",
+"list",
+"tuple"
+],
+"answer": 3
+},
+{
+"id": "q039",
+"type": "mcq",
+"prompt": "Inside `def f(**kwargs):`, what is `kwargs`?",
+"options": [
+"A tuple of keyword names",
+"A dict mapping parameter names to values",
+"Always an OrderedDict, never a dict",
+"A list of (name, value) pairs"
+],
+"answer": 1
+},
+{
+"id": "q040",
+"type": "mcq",
+"prompt": "Given `def f(a, *, b):`, what happens on `f(1, 2)`?",
+"options": [
+"SyntaxError at the call site",
+"It works with b=2",
+"a becomes the tuple (1, 2)",
+"TypeError: b must be passed as a keyword argument"
+],
+"answer": 3
+},
+{
+"id": "q041",
+"type": "mcq",
+"prompt": "What does `return a, b` actually return?",
+"options": [
+"A list [a, b]",
+"A tuple (a, b)",
+"A dict {0: a, 1: b}",
+"Two independent stack values, as in Lua"
+],
+"answer": 1
+},
+{
+"id": "q042",
+"type": "mcq",
+"prompt": "Given `def add(x, y): return x + y` and `vals = [3, 4]`, what is `add(*vals)`?",
+"options": [
+"add([3, 4])",
+"TypeError",
+"[3, 4]",
+"7"
+],
+"answer": 3
+},
+{
+"id": "q043",
+"type": "mcq",
+"prompt": "Given `def greet(name, title): ...` and `d = {'name': 'Ada', 'title': 'Dr'}`, which call is correct?",
+"options": [
+"greet(*d)",
+"greet(d)",
+"greet(**d)",
+"greet(&d)"
+],
+"answer": 2
+},
+{
+"id": "q044",
+"type": "mcq",
+"prompt": "For `def f(a, /, b):` (Python 3.8+), what happens on `f(a=1, b=2)`?",
+"options": [
+"a is ignored and defaults to None",
+"SyntaxError: / is not valid",
+"It works",
+"TypeError because a is positional-only"
+],
+"answer": 3
+},
+{
+"id": "q045",
+"type": "mcq",
+"prompt": "Which limitation applies to `lambda` in Python?",
+"options": [
+"Lambdas always return None",
+"The body must be a single expression",
+"The body may contain statements such as `for` and `while`",
+"Lambdas cannot take arguments"
+],
+"answer": 1
+},
+{
+"id": "q046",
+"type": "mcq",
+"prompt": "What is `list(map(lambda x: x + 1, [1, 2, 3]))`?",
+"options": [
+"TypeError: map cannot be listed",
+"[1, 2, 3, 1]",
+"[1, 2, 3]",
+"[2, 3, 4]"
+],
+"answer": 3
+},
+{
+"id": "q047",
+"type": "mcq",
+"prompt": "What is `list(filter(lambda x: x > 0, [-1, 0, 2]))`?",
+"options": [
+"[2]",
+"[0, 2]",
+"[-1, 0, 2]",
+"[-1]"
+],
+"answer": 0
+},
+{
+"id": "q048",
+"type": "mcq",
+"prompt": "In Python 3, what does `map(str, [1, 2])` return?",
+"options": [
+"A tuple ('1', '2')",
+"A generator function object",
+"A map iterator (lazy)",
+"['1', '2'] immediately"
+],
+"answer": 2
+},
+{
+"id": "q049",
+"type": "mcq",
+"prompt": "What is `self` in a typical instance method?",
+"options": [
+"Automatically injected even if omitted from the signature",
+"A reserved keyword that cannot be renamed",
+"The conventional first parameter, bound to the instance",
+"Always a reference to the class object, never the instance"
+],
+"answer": 2
+},
+{
+"id": "q050",
+"type": "mcq",
+"prompt": "What should `__init__` return?",
+"options": [
+"A dict of attributes",
+"None (implicitly); returning a non-None value raises TypeError",
+"The class object",
+"self"
+],
+"answer": 1
+},
+{
+"id": "q051",
+"type": "mcq",
+"prompt": "What is the main purpose of `super().__init__(...)` in a subclass?",
+"options": [
+"To call the next `__init__` in the method resolution order",
+"To create a new unrelated class",
+"To release the GIL",
+"To delete the parent class"
+],
+"answer": 0
+},
+{
+"id": "q052",
+"type": "mcq",
+"prompt": "In Python OOP, MRO stands for:",
+"options": [
+"Method Resolution Order",
+"Mutable Return Override",
+"Main Recursive Operator",
+"Module Runtime Object"
+],
+"answer": 0
+},
+{
+"id": "q053",
+"type": "mcq",
+"prompt": "What is the usual distinction between `__str__` and `__repr__`?",
+"options": [
+"`__str__` must return bytes",
+"They must always return identical strings",
+"`__str__` is informal/user-facing; `__repr__` is unambiguous/developer-facing",
+"`__repr__` is used only by `print()`"
+],
+"answer": 2
+},
+{
+"id": "q054",
+"type": "mcq",
+"prompt": "Implementing `__eq__` customizes which comparison?",
+"options": [
+"Equality with `==`",
+"Ordering with `<`",
+"Hashing only",
+"Identity with `is`"
+],
+"answer": 0
+},
+{
+"id": "q055",
+"type": "mcq",
+"prompt": "What is the first argument of a `@classmethod`?",
+"options": [
+"The instance (self)",
+"None",
+"The module",
+"The class (conventionally cls)"
+],
+"answer": 3
+},
+{
+"id": "q056",
+"type": "mcq",
+"prompt": "How does `@staticmethod` differ from a normal instance method?",
+"options": [
+"It has no implicit first argument (neither instance nor class)",
+"It replaces `__init__`",
+"It still receives self automatically",
+"It can only be called on instances"
+],
+"answer": 0
+},
+{
+"id": "q057",
+"type": "mcq",
+"prompt": "What is `@property` typically used for?",
+"options": [
+"Registering a pytest fixture",
+"Freezing a dataclass",
+"Making a class abstract",
+"A computed attribute accessed with normal attribute syntax"
+],
+"answer": 3
+},
+{
+"id": "q058",
+"type": "mcq",
+"prompt": "How does Python resolve the diamond problem in multiple inheritance?",
+"options": [
+"It is a compile-time error",
+"It uses only the first listed parent",
+"C3 linearization (the MRO)",
+"It picks a parent at random"
+],
+"answer": 2
+},
+{
+"id": "q059",
+"type": "mcq",
+"prompt": "If you define `__eq__` on a class, you should usually also:",
+"options": [
+"Define `__del__`",
+"Enable `__slots__`",
+"Define `__hash__` or set `__hash__ = None`",
+"Define `__add__`"
+],
+"answer": 2
+},
+{
+"id": "q060",
+"type": "mcq",
+"prompt": "To check whether `obj` is an instance of `Dog` or any subclass, prefer:",
+"options": [
+"obj == Dog",
+"type(obj) is Dog",
+"isinstance(obj, Dog)",
+"Dog in type(obj)"
+],
+"answer": 2
+},
+{
+"id": "q061",
+"type": "mcq",
+"prompt": "In `try/except/else`, when does the `else` clause run?",
+"options": [
+"When try completed with no exception",
+"When an exception was raised in try",
+"Always, before finally",
+"Only for KeyboardInterrupt"
+],
+"answer": 0
+},
+{
+"id": "q062",
+"type": "mcq",
+"prompt": "When does a `finally` clause run?",
+"options": [
+"Only if try succeeded",
+"Only if an exception occurred",
+"Only if the else clause ran",
+"On the way out of try/except whether or not an exception occurred (unless the process is aborted)"
+],
+"answer": 3
+},
+{
+"id": "q063",
+"type": "mcq",
+"prompt": "What does a bare `except:` catch?",
+"options": [
+"Only Exception",
+"Nothing; it is a syntax error",
+"Only SyntaxError",
+"All BaseException subclasses, including SystemExit and KeyboardInterrupt"
+],
+"answer": 3
+},
+{
+"id": "q064",
+"type": "mcq",
+"prompt": "A user-defined exception class should normally inherit from:",
+"options": [
+"object only",
+"KeyboardInterrupt",
+"BaseException directly",
+"Exception"
+],
+"answer": 3
+},
+{
+"id": "q065",
+"type": "mcq",
+"prompt": "What does `raise ValueError('bad') from e` do?",
+"options": [
+"Converts the error into a warning",
+"Sets explicit exception chaining via `__cause__`",
+"Hides e completely",
+"Is a SyntaxError"
+],
+"answer": 1
+},
+{
+"id": "q066",
+"type": "mcq",
+"prompt": "What does `except (TypeError, ValueError) as err:` catch?",
+"options": [
+"Only an exception that is a tuple",
+"Either TypeError or ValueError",
+"Every exception type",
+"Only TypeError"
+],
+"answer": 1
+},
+{
+"id": "q067",
+"type": "mcq",
+"prompt": "`ModuleNotFoundError` is a subclass of:",
+"options": [
+"ImportError",
+"AttributeError",
+"NameError",
+"OSError"
+],
+"answer": 0
+},
+{
+"id": "q068",
+"type": "mcq",
+"prompt": "When is `if __name__ == '__main__':` true?",
+"options": [
+"Never inside a package",
+"Always, in every module",
+"Whenever the file is imported as a module",
+"When the file is executed as the main program"
+],
+"answer": 3
+},
+{
+"id": "q069",
+"type": "mcq",
+"prompt": "After `from math import pi`, which name is bound in the current namespace?",
+"options": [
+"All public names from math",
+"math.pi only, accessed as an attribute",
+"math",
+"pi"
+],
+"answer": 3
+},
+{
+"id": "q070",
+"type": "mcq",
+"prompt": "A relative import such as `from . import utils` works when:",
+"options": [
+"You use `import *` first",
+"You are on Python 2 only",
+"You run a loose script that is not in a package",
+"The module is part of a package"
+],
+"answer": 3
+},
+{
+"id": "q071",
+"type": "mcq",
+"prompt": "What happens when a regular package's `__init__.py` is present?",
+"options": [
+"It is never executed",
+"It is executed when the package is imported",
+"It must be empty or import fails",
+"It replaces `pyproject.toml`"
+],
+"answer": 1
+},
+{
+"id": "q072",
+"type": "mcq",
+"prompt": "What is the typical role of a module's `__all__` list?",
+"options": [
+"It is required for every module",
+"It lists files to compile",
+"It disables garbage collection",
+"It names the public API advertised by `from module import *`"
+],
+"answer": 3
+},
+{
+"id": "q073",
+"type": "mcq",
+"prompt": "What does `python -m venv .venv` create?",
+"options": [
+"A virtual environment in `.venv`",
+"A wheelhouse",
+"A Docker image",
+"A conda lock file"
+],
+"answer": 0
+},
+{
+"id": "q074",
+"type": "mcq",
+"prompt": "What does `pip freeze` typically output?",
+"options": [
+"It uninstalls every package",
+"Installed distributions in a requirements-style pin list",
+"A new virtual environment",
+"Byte-compiled `.pyc` files"
+],
+"answer": 1
+},
+{
+"id": "q075",
+"type": "mcq",
+"prompt": "What does `pip install -r requirements.txt` do?",
+"options": [
+"Installs the packages listed in the file",
+"Runs the project's unit tests",
+"Creates an empty requirements.txt",
+"Formats all Python files"
+],
+"answer": 0
+},
+{
+"id": "q076",
+"type": "mcq",
+"prompt": "What is `pyproject.toml` primarily used for?",
+"options": [
+"Docker Compose services only",
+"Storing pytest binary caches",
+"Replacing PYTHONPATH at the OS level",
+"PEP 518/621 build-system config and project metadata"
+],
+"answer": 3
+},
+{
+"id": "q077",
+"type": "mcq",
+"prompt": "On Windows PowerShell, which command typically activates a venv in `.venv`?",
+"options": [
+"python --venv-on",
+"source .venv/bin/activate",
+".venv\\Scripts\\Activate.ps1",
+"pip activate .venv"
+],
+"answer": 2
+},
+{
+"id": "q078",
+"type": "mcq",
+"prompt": "Why do many docs recommend `python -m pip install ...` instead of bare `pip`?",
+"options": [
+"Bare `pip` cannot install wheels",
+"It ensures the pip that belongs to that same Python interpreter is used",
+"`python -m pip` skips virtual environments",
+"The `-m` flag disables the GIL"
+],
+"answer": 1
+},
+{
+"id": "q079",
+"type": "mcq",
+"prompt": "What does `open(path, 'r', encoding='utf-8')` open by default?",
+"options": [
+"A locked mmap",
+"An append-only log",
+"A text stream of str",
+"A binary byte stream"
+],
+"answer": 2
+},
+{
+"id": "q080",
+"type": "mcq",
+"prompt": "The main benefit of `with open(path) as f:` is that:",
+"options": [
+"The file stays open for the process lifetime",
+"The file is memory-mapped globally",
+"The file is automatically parsed as JSON",
+"The file is closed when the block exits, even if an exception occurs"
+],
+"answer": 3
+},
+{
+"id": "q081",
+"type": "mcq",
+"prompt": "The mode `'wb'` means:",
+"options": [
+"Read bytes, then rewrite",
+"Write text with UTF-8",
+"Write binary bytes",
+"Write then append text"
+],
+"answer": 2
+},
+{
+"id": "q082",
+"type": "mcq",
+"prompt": "What does `pathlib.Path('a') / 'b'` produce?",
+"options": [
+"TypeError",
+"A Path representing the joined path a/b (OS-aware)",
+"Always the plain str 'a/b'",
+"A list ['a', 'b']"
+],
+"answer": 1
+},
+{
+"id": "q083",
+"type": "mcq",
+"prompt": "What does `Path('f.txt').read_text(encoding='utf-8')` return?",
+"options": [
+"None",
+"str",
+"A file object",
+"bytes"
+],
+"answer": 1
+},
+{
+"id": "q084",
+"type": "mcq",
+"prompt": "How do `json.loads` and `json.load` differ?",
+"options": [
+"loads is only for files on disk",
+"load parses only bytes, never text",
+"They are identical aliases",
+"loads parses a str (or utf-8 bytes); load reads from a file object"
+],
+"answer": 3
+},
+{
+"id": "q085",
+"type": "mcq",
+"prompt": "A function becomes a generator function when its body contains:",
+"options": [
+"Only `async`",
+"A nested `class`",
+"Only `return`",
+"`yield` or `yield from`"
+],
+"answer": 3
+},
+{
+"id": "q086",
+"type": "mcq",
+"prompt": "Calling a generator function (one that uses `yield`) returns:",
+"options": [
+"A list of all remaining values",
+"The first yielded value immediately",
+"A generator iterator object",
+"None"
+],
+"answer": 2
+},
+{
+"id": "q087",
+"type": "mcq",
+"prompt": "What does `yield from subgen` do?",
+"options": [
+"Delegates iteration to the subgenerator `subgen`",
+"Converts `subgen` into a list in-place",
+"Is invalid syntax in Python 3",
+"Starts a new thread"
+],
+"answer": 0
+},
+{
+"id": "q088",
+"type": "mcq",
+"prompt": "The iterator protocol requires:",
+"options": [
+"Only `__len__`",
+"`__iter__` (returning an iterator) and `__next__`",
+"Only `__call__`",
+"A `.reset()` method"
+],
+"answer": 1
+},
+{
+"id": "q089",
+"type": "mcq",
+"prompt": "What does raising `StopIteration` signal?",
+"options": [
+"That the recursion limit was hit",
+"A syntax error in a comprehension",
+"That an iterator is exhausted",
+"A keyboard interrupt"
+],
+"answer": 2
+},
+{
+"id": "q090",
+"type": "mcq",
+"prompt": "In Python 3, `zip([1, 2], [10, 20, 30])` produces pairs up to:",
+"options": [
+"ValueError always",
+"(1, 10), (2, 20)",
+"(1, 10), (2, 20), (None, 30)",
+"(1, 10), (2, 20), (2, 30)"
+],
+"answer": 1
+},
+{
+"id": "q091",
+"type": "mcq",
+"prompt": "The decorator syntax `@f` above `def g(): ...` is equivalent to:",
+"options": [
+"g = f(g)",
+"g = f()",
+"f = g(f)",
+"g = f"
+],
+"answer": 0
+},
+{
+"id": "q092",
+"type": "mcq",
+"prompt": "A decorator with arguments, `@deco(x)` on `def g`, means:",
+"options": [
+"g = deco(x)",
+"g = deco()(x)(g) is required",
+"g = deco(g, x)",
+"g = deco(x)(g)"
+],
+"answer": 3
+},
+{
+"id": "q093",
+"type": "mcq",
+"prompt": "Why do wrappers often use `@functools.wraps(func)`?",
+"options": [
+"To make the function async",
+"To compile the function to C",
+"To copy metadata such as `__name__` and `__doc__` from the wrapped function",
+"To freeze default arguments"
+],
+"answer": 2
+},
+{
+"id": "q094",
+"type": "mcq",
+"prompt": "A class-based context manager must implement:",
+"options": [
+"`__call__` only",
+"`yield` only",
+"`__init__` only",
+"`__enter__` and `__exit__`"
+],
+"answer": 3
+},
+{
+"id": "q095",
+"type": "mcq",
+"prompt": "If `__exit__` returns a true value, Python will:",
+"options": [
+"Close sys.stdout",
+"Suppress the exception that occurred in the `with` block",
+"Treat it as a SyntaxError",
+"Always re-raise after logging"
+],
+"answer": 1
+},
+{
+"id": "q096",
+"type": "mcq",
+"prompt": "`@contextlib.contextmanager` turns a generator that `yield`s once into:",
+"options": [
+"A new OS thread",
+"A context manager",
+"A class decorator only",
+"A frozen dataclass"
+],
+"answer": 1
+},
+{
+"id": "q097",
+"type": "mcq",
+"prompt": "By default in CPython, annotations in `def f(x: int) -> str:` are:",
+"options": [
+"Enforced at runtime; wrong types raise TypeError",
+"Stored (e.g. in `__annotations__`) but not enforced unless you use a checker or runtime library",
+"Legal only in `.pyi` stub files",
+"Erased completely before the function exists"
+],
+"answer": 1
+},
+{
+"id": "q098",
+"type": "mcq",
+"prompt": "In Python 3.9+, `list[int]` in a type hint means:",
+"options": [
+"A list whose elements are intended to be int",
+"A runtime conversion of every item to int",
+"A tuple of ints",
+"A dict mapping int to list"
+],
+"answer": 0
+},
+{
+"id": "q099",
+"type": "mcq",
+"prompt": "`Optional[str]` is equivalent to which 3.10+ hint?",
+"options": [
+"Union[str, int]",
+"str | int",
+"str | None",
+"list[str]"
+],
+"answer": 2
+},
+{
+"id": "q100",
+"type": "mcq",
+"prompt": "What does `@dataclass` primarily generate for you?",
+"options": [
+"An abstract base class",
+"A C extension that releases the GIL",
+"A pytest plugin",
+"Methods such as `__init__`, `__repr__`, and `__eq__` from annotated fields"
+],
+"answer": 3
+},
+{
+"id": "q101",
+"type": "mcq",
+"prompt": "Why use `field(default_factory=list)` instead of `items: list = []` on a dataclass?",
+"options": [
+"Because `list` is not a legal annotation",
+"Because a mutable default would be shared across instances",
+"Because it freezes the dataclass",
+"Because it makes the field required"
+],
+"answer": 1
+},
+{
+"id": "q102",
+"type": "mcq",
+"prompt": "What does `@dataclass(frozen=True)` do?",
+"options": [
+"Always makes the class a tuple subclass",
+"Disables `__init__`",
+"Deletes all methods",
+"Makes instances effectively immutable; assignment raises FrozenInstanceError"
+],
+"answer": 3
+},
+{
+"id": "q103",
+"type": "mcq",
+"prompt": "In an f-string, `{name!r}` formats `name` using:",
+"options": [
+"ascii() only",
+"str()",
+"repr()",
+"bytes()"
+],
+"answer": 2
+},
+{
+"id": "q104",
+"type": "mcq",
+"prompt": "What does `f'{x=}'` (Python 3.8+) produce?",
+"options": [
+"Only the value of x",
+"A debug-style string such as x=<value>",
+"SyntaxError on 3.8",
+"An assignment statement executed at runtime"
+],
+"answer": 1
+},
+{
+"id": "q105",
+"type": "mcq",
+"prompt": "`a is b` tests:",
+"options": [
+"That types are equal, ignoring identity",
+"That hashes are equal, ignoring identity",
+"Object identity (the same object in memory)",
+"Value equality"
+],
+"answer": 2
+},
+{
+"id": "q106",
+"type": "mcq",
+"prompt": "Why does PEP 8 prefer `if x is None` over `if x == None`?",
+"options": [
+"`== None` is a syntax error",
+"None cannot be compared with `==`",
+"None is a singleton; identity is clearer and safer if `__eq__` is overloaded",
+"`is None` is always slower, so it is a style-only rule with no rationale"
+],
+"answer": 2
+},
+{
+"id": "q107",
+"type": "mcq",
+"prompt": "After defining `def f(a=[]): a.append(1); return a`, what does the second call `f()` return?",
+"options": [
+"TypeError",
+"[1]",
+"[1, 1]",
+"[]"
+],
+"answer": 2
+},
+{
+"id": "q108",
+"type": "mcq",
+"prompt": "What does CPython's GIL (Global Interpreter Lock) mean conceptually?",
+"options": [
+"Python forbids threads entirely",
+"C extensions are not allowed",
+"It is a GPU lock",
+"Only one thread executes Python bytecode at a time"
+],
+"answer": 3
+},
+{
+"id": "q109",
+"type": "mcq",
+"prompt": "When is `multiprocessing` generally a better fit than `threading` in CPython?",
+"options": [
+"Waiting on network I/O (where threads or asyncio are often enough)",
+"CPU-bound Python code that should use multiple cores",
+"When you want to avoid serialization of arguments",
+"When you need the lightest possible context switch and shared memory by default"
+],
+"answer": 1
+},
+{
+"id": "q110",
+"type": "mcq",
+"prompt": "Calling an `async def` function returns:",
+"options": [
+"A coroutine object (which must be awaited or scheduled)",
+"A new OS thread that is already running",
+"The function's result immediately",
+"A generator that yields the result"
+],
+"answer": 0
+},
+{
+"id": "q111",
+"type": "mcq",
+"prompt": "Where is `await` legal?",
+"options": [
+"Only inside `__init__`",
+"Only inside lambdas",
+"Inside `async def` (and in async comprehensions / async with / async for)",
+"In any function"
+],
+"answer": 2
+},
+{
+"id": "q112",
+"type": "mcq",
+"prompt": "By default, pytest collects tests from files and functions named like:",
+"options": [
+"`test_*.py` with `test_*` functions or `Test*` classes",
+"Only subclasses of Java-style TestCase, never plain functions",
+"Any function in the repo",
+"Only a `main()` function"
+],
+"answer": 0
+},
+{
+"id": "q113",
+"type": "mcq",
+"prompt": "PEP 8 recommends which naming style for functions and variables?",
+"options": [
+"ALL_CAPS only",
+"camelCase",
+"snake_case",
+"kebab-case"
+],
+"answer": 2
+},
+{
+"id": "q114",
+"type": "mcq",
+"prompt": "What does `datetime.timedelta(days=1)` represent?",
+"options": [
+"A duration",
+"A time zone",
+"A POSIX timestamp int",
+"A naive calendar date only"
+],
+"answer": 0
+},
+{
+"id": "q115",
+"type": "mcq",
+"prompt": "What does `collections.Counter('aaabb').most_common(1)` return?",
+"options": [
+"[('b', 2)]",
+"'a'",
+"[('a', 3)]",
+"{'a': 3}"
+],
+"answer": 2
+},
+{
+"id": "q116",
+"type": "mcq",
+"prompt": "For `d = defaultdict(int)`, what is `d['missing']` on first access?",
+"options": [
+"False",
+"Raises KeyError",
+"0, and the key is inserted",
+"None, without inserting"
+],
+"answer": 2
+},
+{
+"id": "q117",
+"type": "mcq",
+"prompt": "`collections.namedtuple` creates:",
+"options": [
+"A dataclass with frozen=False always",
+"An OrderedDict subclass",
+"A mutable dict with attribute access",
+"A factory for tuple subclasses with named fields (immutable)"
+],
+"answer": 3
+},
+{
+"id": "q118",
+"type": "mcq",
+"prompt": "What does `itertools.product([1, 2], ['a', 'b'])` iterate?",
+"options": [
+"The chain [1, 2, 'a', 'b']",
+"Combinations of length 2 from the first iterable only",
+"The cartesian product: (1, 'a'), (1, 'b'), (2, 'a'), (2, 'b')",
+"Element-wise pairs only: (1, 'a'), (2, 'b')"
+],
+"answer": 2
+},
+{
+"id": "q119",
+"type": "mcq",
+"prompt": "The walrus operator `:=` (Python 3.8+) is used to:",
+"options": [
+"Annotate a variable's type",
+"Unpack a dict into kwargs",
+"Assign to a variable as part of an expression",
+"Declare a constant"
+],
+"answer": 2
+},
+{
+"id": "q120",
+"type": "mcq",
+"prompt": "In `match/case` (Python 3.10+), `case _:` means: Section B — True or False Questions 121–180  ·  Mark True or False",
+"options": [
+"A wildcard / default case (no C-style fall-through from earlier cases)",
+"A syntax error",
+"Repeat the previous case",
+"Match only the name `_` bound in the enclosing scope"
+],
+"answer": 0
+},
+{
+"id": "q121",
+"type": "true_false",
+"prompt": "In Python, `bool` is a subclass of `int`, so `True == 1` evaluates to True.",
+"answer": true
+},
+{
+"id": "q122",
+"type": "true_false",
+"prompt": "The literal `{}` creates an empty set.",
+"answer": false
+},
+{
+"id": "q123",
+"type": "true_false",
+"prompt": "Python `str` objects can be updated in place with `s[0] = 'A'`.",
+"answer": false
+},
+{
+"id": "q124",
+"type": "true_false",
+"prompt": "`list.sort()` returns a new sorted list and leaves the original unchanged.",
+"answer": false
+},
+{
+"id": "q125",
+"type": "true_false",
+"prompt": "A tuple may contain a list; mutating that list does not change the tuple's identity or length.",
+"answer": true
+},
+{
+"id": "q126",
+"type": "true_false",
+"prompt": "A plain `set` is hashable and can be used as a dictionary key.",
+"answer": false
+},
+{
+"id": "q127",
+"type": "true_false",
+"prompt": "Since Python 3.7, the language requires regular dicts to preserve insertion order.",
+"answer": true
+},
+{
+"id": "q128",
+"type": "true_false",
+"prompt": "In slicing, the end index is exclusive: `'abcd'[0:2]` is `'ab'`.",
+"answer": true
+},
+{
+"id": "q129",
+"type": "true_false",
+"prompt": "Parentheses around a comprehension, `(x for x in range(3))`, create a tuple.",
+"answer": false
+},
+{
+"id": "q130",
+"type": "true_false",
+"prompt": "In `def f(*args):`, `args` is a list.",
+"answer": false
+},
+{
+"id": "q131",
+"type": "true_false",
+"prompt": "A `lambda` may contain a `for` statement in its body.",
+"answer": false
+},
+{
+"id": "q132",
+"type": "true_false",
+"prompt": "In Python 3, `map()` returns a list.",
+"answer": false
+},
+{
+"id": "q133",
+"type": "true_false",
+"prompt": "`self` is a reserved keyword and cannot be renamed in a method signature.",
+"answer": false
+},
+{
+"id": "q134",
+"type": "true_false",
+"prompt": "`super()` cooperates with the method resolution order rather than always calling a hardcoded parent class.",
+"answer": true
+},
+{
+"id": "q135",
+"type": "true_false",
+"prompt": "`__str__` must return a `str` (or a `TypeError` is raised when it is used).",
+"answer": true
+},
+{
+"id": "q136",
+"type": "true_false",
+"prompt": "The `else` clause of a `try` statement runs when an exception is raised in `try`.",
+"answer": false
+},
+{
+"id": "q137",
+"type": "true_false",
+"prompt": "A `finally` block still runs if `try` executes a `return`.",
+"answer": true
+},
+{
+"id": "q138",
+"type": "true_false",
+"prompt": "Application-specific exceptions should subclass `BaseException` directly rather than `Exception`.",
+"answer": false
+},
+{
+"id": "q139",
+"type": "true_false",
+"prompt": "`__name__ == '__main__'` is True when another module imports the file.",
+"answer": false
+},
+{
+"id": "q140",
+"type": "true_false",
+"prompt": "PEP 420 namespace packages can exist without an `__init__.py` file.",
+"answer": true
+},
+{
+"id": "q141",
+"type": "true_false",
+"prompt": "`pip freeze` is commonly used to capture pinned installed package versions.",
+"answer": true
+},
+{
+"id": "q142",
+"type": "true_false",
+"prompt": "Every Python project must use `setup.py`; `pyproject.toml` cannot declare project metadata.",
+"answer": false
+},
+{
+"id": "q143",
+"type": "true_false",
+"prompt": "`with open(path) as f:` closes the file even if the block raises an exception.",
+"answer": true
+},
+{
+"id": "q144",
+"type": "true_false",
+"prompt": "`pathlib.Path` supports joining segments with the `/` operator.",
+"answer": true
+},
+{
+"id": "q145",
+"type": "true_false",
+"prompt": "`json.dumps` can serialize a `datetime.datetime` instance using the default encoder.",
+"answer": false
+},
+{
+"id": "q146",
+"type": "true_false",
+"prompt": "Generator objects are iterators: they implement `__iter__` and `__next__`.",
+"answer": true
+},
+{
+"id": "q147",
+"type": "true_false",
+"prompt": "`yield` pauses a generator, preserving its local state until the next value is requested.",
+"answer": true
+},
+{
+"id": "q148",
+"type": "true_false",
+"prompt": "`@decorator` above a function definition is equivalent to rebinding that function to `decorator(func)`.",
+"answer": true
+},
+{
+"id": "q149",
+"type": "true_false",
+"prompt": "CPython enforces type hints at runtime and raises `TypeError` on mismatches by default.",
+"answer": false
+},
+{
+"id": "q150",
+"type": "true_false",
+"prompt": "Instances of a `@dataclass(frozen=True)` class allow normal attribute assignment after creation.",
+"answer": false
+},
+{
+"id": "q151",
+"type": "true_false",
+"prompt": "F-strings are evaluated at runtime, so `f'{x}'` uses the current value of `x`.",
+"answer": true
+},
+{
+"id": "q152",
+"type": "true_false",
+"prompt": "`is` and `==` always produce the same result for all objects.",
+"answer": false
+},
+{
+"id": "q153",
+"type": "true_false",
+"prompt": "A mutable default argument (such as `def f(a=[]):`) is shared across calls that omit that argument.",
+"answer": true
+},
+{
+"id": "q154",
+"type": "true_false",
+"prompt": "CPython's GIL means only one thread runs Python bytecode at a time, which limits CPU-bound threading speedups.",
+"answer": true
+},
+{
+"id": "q155",
+"type": "true_false",
+"prompt": "In CPython, `threading` is generally the best way to parallelize CPU-bound pure-Python loops across cores.",
+"answer": false
+},
+{
+"id": "q156",
+"type": "true_false",
+"prompt": "Calling `async def fetch(): ...` as `fetch()` runs the coroutine body to completion immediately.",
+"answer": false
+},
+{
+"id": "q157",
+"type": "true_false",
+"prompt": "pytest treats a failed `assert` in a test function as a test failure.",
+"answer": true
+},
+{
+"id": "q158",
+"type": "true_false",
+"prompt": "PEP 8 recommends 4 spaces per indentation level.",
+"answer": true
+},
+{
+"id": "q159",
+"type": "true_false",
+"prompt": "`collections.Counter` is a `dict` subclass that counts hashable items.",
+"answer": true
+},
+{
+"id": "q160",
+"type": "true_false",
+"prompt": "`defaultdict(list)` raises `KeyError` on first access of a missing key.",
+"answer": false
+},
+{
+"id": "q161",
+"type": "true_false",
+"prompt": "`namedtuple` instances are mutable: you can assign to fields like `p.x = 3`.",
+"answer": false
+},
+{
+"id": "q162",
+"type": "true_false",
+"prompt": "`itertools.product` computes a cartesian product of input iterables.",
+"answer": true
+},
+{
+"id": "q163",
+"type": "true_false",
+"prompt": "The assignment expression `:=` (walrus operator) was introduced in Python 3.8.",
+"answer": true
+},
+{
+"id": "q164",
+"type": "true_false",
+"prompt": "`match/case` uses C-style fall-through: after a matching `case`, later cases also run unless you `break`.",
+"answer": false
+},
+{
+"id": "q165",
+"type": "true_false",
+"prompt": "`requirements.txt` is executed as Python source by the interpreter.",
+"answer": false
+},
+{
+"id": "q166",
+"type": "true_false",
+"prompt": "A virtual environment isolates a project's installed packages from the system Python (when used correctly).",
+"answer": true
+},
+{
+"id": "q167",
+"type": "true_false",
+"prompt": "If a context manager's `__exit__` returns `True`, the exception from the `with` block is suppressed.",
+"answer": true
+},
+{
+"id": "q168",
+"type": "true_false",
+"prompt": "`enumerate(['a', 'b'])` yields `(0, 'a')` then `(1, 'b')` by default.",
+"answer": true
+},
+{
+"id": "q169",
+"type": "true_false",
+"prompt": "By default, `zip` stops when the shortest iterable is exhausted.",
+"answer": true
+},
+{
+"id": "q170",
+"type": "true_false",
+"prompt": "A `bytes` object and a `str` object can be concatenated with `+` without encoding or decoding.",
+"answer": false
+},
+{
+"id": "q171",
+"type": "true_false",
+"prompt": "`copy.copy(obj)` always recursively copies nested mutable objects (a deep copy).",
+"answer": false
+},
+{
+"id": "q172",
+"type": "true_false",
+"prompt": "A `datetime.datetime` is naive unless it has `tzinfo` set (aware).",
+"answer": true
+},
+{
+"id": "q173",
+"type": "true_false",
+"prompt": "`Path.read_bytes()` returns a `str`.",
+"answer": false
+},
+{
+"id": "q174",
+"type": "true_false",
+"prompt": "In a function signature, `**kwargs` must appear after `*args` (it is last among those catch-all parameters).",
+"answer": true
+},
+{
+"id": "q175",
+"type": "true_false",
+"prompt": "A `@classmethod` receives the class object as its first argument, not the instance.",
+"answer": true
+},
+{
+"id": "q176",
+"type": "true_false",
+"prompt": "A `for` loop over an iterator ends when `__next__` raises `StopIteration`.",
+"answer": true
+},
+{
+"id": "q177",
+"type": "true_false",
+"prompt": "`asyncio.sleep(1)` blocks the OS thread the same way `time.sleep(1)` does, stalling the event loop.",
+"answer": false
+},
+{
+"id": "q178",
+"type": "true_false",
+"prompt": "pytest fixtures can inject setup values into tests via function parameters.",
+"answer": true
+},
+{
+"id": "q179",
+"type": "true_false",
+"prompt": "A `frozenset` can be used as a dictionary key because it is immutable and hashable.",
+"answer": true
+},
+{
+"id": "q180",
+"type": "true_false",
+"prompt": "PEP 8 recommends CapWords (PascalCase) for class names.",
+"answer": true
+}
+]

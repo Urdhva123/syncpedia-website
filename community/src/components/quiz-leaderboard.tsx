@@ -134,23 +134,23 @@ export function QuizLeaderboardList({
         return (
           <li
             key={`${row.user_unique_id}-${row.rank}`}
-            className={"flex items-center gap-3 border-b border-white/[0.06] px-4 py-3 last:border-b-0 " + (isYou ? "bg-red-500/10" : "")}
+            className={"flex items-center gap-3 border-b border-[rgba(70,90,140,0.12)] px-4 py-3 last:border-b-0 " + (isYou ? "bg-red-500/10" : "")}
           >
-            <span className="w-7 shrink-0 text-center text-[14px] font-bold tabular-nums text-[#9ca3b8]">{row.rank}</span>
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/10 text-[11px] font-bold text-white">
+            <span className="w-7 shrink-0 text-center text-[14px] font-bold tabular-nums text-[#5b6678]">{row.rank}</span>
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#5b6ceb]/10 text-[11px] font-bold text-[#243447]">
               {initials(row.display_name)}
             </span>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-[14px] font-semibold text-white">
+              <p className="truncate text-[14px] font-semibold text-[#243447]">
                 {row.display_name}
                 {isYou ? <span className="ml-1 text-[11px] font-bold text-red-400">YOU</span> : null}
               </p>
             </div>
             <div className="text-right">
-              <p className="text-[13px] font-bold tabular-nums text-white">
+              <p className="text-[13px] font-bold tabular-nums text-[#243447]">
                 {row.score}/{row.max_score}
               </p>
-              <p className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-medium text-[#9ca3b8]">{formatDuration(row.duration_sec)}</p>
+              <p className="rounded-full bg-[#5b6ceb]/10 px-2 py-0.5 text-[10px] font-medium text-[#5b6678]">{formatDuration(row.duration_sec)}</p>
             </div>
           </li>
         );
@@ -198,23 +198,23 @@ export function QuizLeaderboardPreview({
           {top.map((row) => {
             const isYou = highlightId === row.user_unique_id;
             const medal =
-              row.rank === 1 ? "text-yellow-400" : row.rank === 2 ? "text-slate-300" : row.rank === 3 ? "text-amber-600" : "text-[#9ca3b8]";
+              row.rank === 1 ? "text-yellow-400" : row.rank === 2 ? "text-slate-300" : row.rank === 3 ? "text-amber-600" : "text-[#5b6678]";
             return (
               <li
                 key={row.user_unique_id}
                 className={
                   "flex items-center gap-3 rounded-xl border px-3 py-2.5 " +
-                  (isYou ? "border-lime-400/30 bg-lime-400/10" : "border-white/[0.08] bg-white/[0.04]")
+                  (isYou ? "border-lime-400/30 bg-lime-400/10" : "border-[rgba(70,90,140,0.14)] bg-[#fbfcfe]")
                 }
               >
-                <span className={"grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white/10 " + medal}>
+                <span className={"grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#5b6ceb]/10 " + medal}>
                   {row.rank <= 3 ? <Trophy className="h-4 w-4" /> : row.rank}
                 </span>
-                <span className="min-w-0 flex-1 truncate text-[13px] font-semibold text-white">
+                <span className="min-w-0 flex-1 truncate text-[13px] font-semibold text-[#243447]">
                   {row.display_name}
                   {isYou ? <span className="text-lime-400"> · you</span> : null}
                 </span>
-                <span className="text-[12px] font-bold tabular-nums text-white">
+                <span className="text-[12px] font-bold tabular-nums text-[#243447]">
                   {row.score}/{row.max_score}
                 </span>
               </li>
@@ -222,14 +222,14 @@ export function QuizLeaderboardPreview({
           })}
         </ul>
       ) : (
-        <p className="rounded-xl border border-white/[0.08] bg-white/[0.04] px-4 py-5 text-center text-[13px] text-[#9ca3b8]">
+        <p className="rounded-xl border border-[rgba(70,90,140,0.14)] bg-[#fbfcfe] px-4 py-5 text-center text-[13px] text-[#5b6678]">
           Be first on the leaderboard — play now!
         </p>
       )}
 
       {userRow && userRow.rank > 3 ? (
-        <p className="text-center text-[12px] text-[#9ca3b8]">
-          Your rank: <span className="font-bold text-white">#{userRow.rank}</span>
+        <p className="text-center text-[12px] text-[#5b6678]">
+          Your rank: <span className="font-bold text-[#243447]">#{userRow.rank}</span>
         </p>
       ) : null}
 

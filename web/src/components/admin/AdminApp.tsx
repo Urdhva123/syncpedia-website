@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useState, type ReactNode, type SVGProps } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode, type SVGProps } from "react";
 import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
 import {
   AdminAnalyticsPanel,
@@ -13,9 +13,11 @@ import {
   type AdminRoadmapOverview,
 } from "@/components/admin/AdminRoadmapPanel";
 import { AdminStudentsPanel } from "@/components/admin/AdminStudentsPanel";
+import { AdminCyberSyncPanel } from "@/components/admin/AdminCyberSyncPanel";
 import { appsApiBase } from "@/lib/api";
 import { openAdminResume } from "@/lib/admin-resume";
 import { SITE } from "@/lib/site";
+import { useDragScroll } from "@/lib/use-drag-scroll";
 import {
   clearAdminSession,
   readAdminSession,
@@ -36,7 +38,8 @@ type Tab =
   | "reels"
   | "marketing"
   | "agents"
-  | "community";
+  | "community"
+  | "cyber";
 
 const TITLES: Record<Tab, [string, string]> = {
   overview: ["Analytics overview", "KPIs · graphs · funnels · revenue bars"],
@@ -45,7 +48,7 @@ const TITLES: Record<Tab, [string, string]> = {
   access: ["Access log", "Logins · logouts · security alerts · IP"],
   students: ["Students", "Profiles · completeness · resumes on file"],
   applications: ["Leads inbox", "CRM · job applications · access audit below"],
-  jobs: ["Jobs board", "Post Syncpedia openings · edit anytime"],
+  jobs: ["Jobs & gigs", "Openings for students · gigs for the community app"],
   payments: ["Payments & revenue", "Course purchases · amounts · payment ids"],
   roadmap: ["Career roadmaps", "Enrollments · progress · mock scores"],
   scrape: ["Job sources & scrape", "Sources · how we scrape · assign to students"],
@@ -53,6 +56,7 @@ const TITLES: Record<Tab, [string, string]> = {
   marketing: ["Marketing pulse", "Traffic hotspots · pages to improve"],
   agents: ["Troy agents", "Syncpedia Master · Career Coach · training pack"],
   community: ["Community app", "Courses · events · gigs · quizzes · Hot news"],
+  cyber: ["CyberSync", "cyber.syncpedia.in · site content · leads · colleges · questions · cycle"],
 };
 
 const TAB_LABELS: Record<Tab, string> = {
@@ -70,6 +74,7 @@ const TAB_LABELS: Record<Tab, string> = {
   marketing: "Marketing",
   agents: "Agents",
   community: "Community",
+  cyber: "CyberSync",
 };
 
 /** Sidebar order — Applications live inside Leads; Access log stays its own page at the bottom. */
@@ -78,6 +83,7 @@ const NAV_ORDER: Tab[] = [
   "leads",
   "mentors",
   "students",
+  "cyber",
   "jobs",
   "payments",
   "roadmap",
@@ -134,14 +140,81 @@ function leadSurface(l: Lead): string {
   return String(d.surface || "").toLowerCase() || "unknown";
 }
 
+function surfaceTone(surface: string): "green" | "orange" | "blue" | "ink" {
+  if (surface === "app") return "green";
+  if (surface === "website") return "orange";
+  if (surface === "cyber") return "blue";
+  if (surface === "students") return "blue";
+  return "ink";
+}
+
 function leadSourceUrl(l: Lead): string {
   const d = leadDetails(l);
   return String(d.sourceUrl || "");
 }
 
+/** Path / label for the Source column — skip duplicated "app · app ·" prefixes. */
+function leadSourceTitle(l: Lead): string {
+  const page = leadFromPage(l).trim();
+  if (page) return page;
+  const surface = leadSurface(l);
+  const raw = String(l.source || "").trim();
+  if (!raw) return "—";
+  const parts = raw
+    .split("·")
+    .map((p) => p.trim())
+    .filter(Boolean);
+  const cleaned: string[] = [];
+  const seen = new Set<string>();
+  for (const p of parts) {
+    const key = p.toLowerCase();
+    if (key === surface || seen.has(key)) continue;
+    seen.add(key);
+    cleaned.push(p);
+  }
+  return cleaned.join(" · ") || surface || "—";
+}
+
 function leadClientIp(l: Lead): string {
   const d = leadDetails(l);
   return String(d.clientIp || "");
+}
+
+/** Human label when CRM click-tracks have empty name/email/phone. */
+function leadDisplayName(l: Lead): string {
+  const named = String(l.name || "").trim();
+  if (named) return named;
+  const type = String(l.type || "").toLowerCase();
+  const form = leadFormId(l);
+  const course = String(l.course || l.jobTitle || l.intent || "").trim();
+  if (type === "whatsapp") {
+    if (course) return `WhatsApp · ${course}`;
+    if (form.includes("course")) return "WhatsApp · course page";
+    return "WhatsApp click";
+  }
+  if (type === "call") {
+    if (course) return `Call · ${course}`;
+    return "Call click";
+  }
+  if (form) {
+    return form
+      .replace(/[-_]+/g, " ")
+      .replace(/\b\w/g, (c) => c.toUpperCase());
+  }
+  const page = leadFromPage(l);
+  if (page) return page;
+  return "Anonymous lead";
+}
+
+function leadContactLine(l: Lead): string {
+  const bits = [l.email, l.phone].map((x) => String(x || "").trim()).filter(Boolean);
+  if (bits.length) return bits.join(" · ");
+  const form = leadFormId(l);
+  const page = leadFromPage(l);
+  if (form && page) return `${form} · ${page}`;
+  if (form) return form;
+  if (page) return page;
+  return "No contact submitted";
 }
 
 function leadEditHistory(l: Lead): Array<Record<string, unknown>> {
@@ -192,7 +265,7 @@ function leadDetailHtml(l: Lead): string {
     ["Type", String(l.type || "-")],
     ["Surface", leadSurface(l)],
     ["Form ID", leadFormId(l) || "-"],
-    ["Source", String(l.source || "-")],
+    ["Source", leadSourceTitle(l)],
     ["Source URL", sourceUrl || "-"],
     ["IP address", leadClientIp(l) || "-"],
     ["Hostname", String(d.hostname || "-")],
@@ -244,7 +317,7 @@ function leadDetailHtml(l: Lead): string {
           })
           .join("")}</ul>`
       : "";
-  return `<p class="script-label">${escapeHtml(l.type || "")}</p><h2>${escapeHtml(l.name || "Lead")}</h2><dl class="admin-dl">${dl}</dl>${hist}`;
+  return `<p class="script-label">${escapeHtml(l.type || "")}</p><h2>${escapeHtml(leadDisplayName(l))}</h2><dl class="admin-dl">${dl}</dl>${hist}`;
 }
 
 type App = {
@@ -285,13 +358,75 @@ type Job = {
   [key: string]: unknown;
 };
 
+type Gig = {
+  id: string;
+  title: string;
+  poster?: string;
+  location?: string;
+  duration?: string;
+  pay?: number;
+  coins?: number;
+  active?: boolean;
+};
+
 type Reel = {
   id: string;
   name: string;
   handle?: string;
   url?: string;
   thumbnail?: string;
+  updatedAt?: string;
 };
+
+function igReelCode(url: string): string {
+  const m = String(url || "").match(/instagram\.com\/(?:share\/)?(?:reel|reels|p|tv)\/([A-Za-z0-9_-]+)/i);
+  return m ? m[1] : "";
+}
+
+function canonicalizeInstagramUrl(url: string): string {
+  const code = igReelCode(url);
+  if (code) return `https://www.instagram.com/reel/${code}/`;
+  return String(url || "").trim().split("#")[0].split("?")[0];
+}
+
+function latestReelThumbnail(list: Reel[], excludeId = ""): string {
+  const rows = list
+    .filter((r) => r.id !== excludeId && String(r.thumbnail || "").trim())
+    .slice()
+    .sort((a, b) => String(b.updatedAt || "").localeCompare(String(a.updatedAt || "")));
+  return String(rows[0]?.thumbnail || "").trim();
+}
+
+function autofillReelThumbnail(url: string, list: Reel[], excludeId = ""): string {
+  const code = igReelCode(url);
+  if (code) return "";
+  return latestReelThumbnail(list, excludeId);
+}
+
+function adminReelCover(url?: string, thumbnail?: string): string {
+  const code = igReelCode(url || "");
+  if (code) return `/assets/reels/${encodeURIComponent(code)}.jpg`;
+  const raw = String(thumbnail || "").trim();
+  if (raw && !/syncpedia-logo|syncpedia-brand-logo/i.test(raw)) {
+    return raw.startsWith("http") || raw.startsWith("/") ? raw : `/${raw}`;
+  }
+  return "";
+}
+
+function igMediaThumb(url?: string): string {
+  const code = igReelCode(url || "");
+  return code ? `https://www.instagram.com/p/${encodeURIComponent(code)}/media/?size=l` : "";
+}
+
+function reelUrlKey(url: string): string {
+  return igReelCode(url) || String(url || "").trim().toLowerCase();
+}
+
+function findDuplicateReel(list: Reel[], url: string, excludeId = ""): Reel | undefined {
+  const key = reelUrlKey(url);
+  if (!key) return undefined;
+  return list.find((r) => r.id !== excludeId && reelUrlKey(r.url || "") === key);
+}
 
 const SAFE = "Something went wrong. Please try again shortly.";
 
@@ -431,19 +566,93 @@ const NAV_ICONS: Record<Tab, ReactNode> = {
       <path d="M12 8v8" />
     </Icon>
   ),
+  cyber: (
+    <Icon>
+      <path d="M12 3l7 4v5c0 5-3 8-7 9-4-1-7-4-7-9V7l7-4z" />
+      <path d="M9.5 12.5l2 2 3.5-4" />
+    </Icon>
+  ),
 };
+
+function reveal(id: string) {
+  window.setTimeout(() => {
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, 40);
+}
+
+function LeadSourceSwitch({
+  value,
+  onChange,
+  counts,
+}: {
+  value: string;
+  onChange: (next: string) => void;
+  counts: { all: number; app: number; website: number };
+}) {
+  const items = [
+    { id: "app", label: "App", count: counts.app },
+    { id: "website", label: "Website", count: counts.website },
+    { id: "", label: "All", count: counts.all },
+  ] as const;
+  const idx = items.findIndex((item) => item.id === value);
+  return (
+    <div className="admin-source-switch" role="tablist" aria-label="App or website leads">
+      {idx >= 0 ? (
+        <span
+          className="admin-source-switch-thumb"
+          style={{ transform: `translateX(${idx * 100}%)` }}
+        />
+      ) : null}
+      {items.map((item) => (
+        <button
+          key={item.id || "all"}
+          type="button"
+          role="tab"
+          aria-selected={value === item.id}
+          className={value === item.id ? "is-on" : ""}
+          onClick={() => onChange(item.id)}
+        >
+          {item.label}
+          <em>{item.count}</em>
+        </button>
+      ))}
+    </div>
+  );
+}
 
 function StatCard({
   value,
   label,
   accent = "orange",
+  onClick,
+  active = false,
 }: {
   value: number | string;
   label: string;
   accent?: "orange" | "green" | "ink" | "blue";
+  onClick?: () => void;
+  active?: boolean;
 }) {
+  const className =
+    `admin-stat admin-stat--${accent}` +
+    (onClick ? " is-clickable" : "") +
+    (active ? " is-active" : "");
+  if (onClick) {
+    return (
+      <button
+        type="button"
+        className={className}
+        onClick={onClick}
+        aria-pressed={active}
+        title="Show related records"
+      >
+        <strong>{value}</strong>
+        <span>{label}</span>
+      </button>
+    );
+  }
   return (
-    <div className={`admin-stat admin-stat--${accent}`}>
+    <div className={className}>
       <strong>{value}</strong>
       <span>{label}</span>
     </div>
@@ -466,8 +675,34 @@ function EmptyState({ title, hint }: { title: string; hint: string }) {
   );
 }
 
-function StatusPill({ children, tone = "neutral" }: { children: ReactNode; tone?: string }) {
-  return <span className={`admin-pill admin-pill--${tone}`}>{children}</span>;
+function StatusPill({
+  children,
+  tone = "neutral",
+  onClick,
+  active = false,
+}: {
+  children: ReactNode;
+  tone?: string;
+  onClick?: () => void;
+  active?: boolean;
+}) {
+  const className = `admin-pill admin-pill--${tone}` + (onClick ? " is-clickable" : "") + (active ? " is-active" : "");
+  if (onClick) {
+    return (
+      <button
+        type="button"
+        className={className}
+        onClick={(e) => {
+          e.stopPropagation();
+          onClick();
+        }}
+        aria-pressed={active}
+      >
+        {children}
+      </button>
+    );
+  }
+  return <span className={className}>{children}</span>;
 }
 
 function leadTone(type?: string) {
@@ -558,6 +793,7 @@ export function AdminLoginClient() {
 
 export function AdminDashboardClient() {
   const router = useRouter();
+  useDragScroll();
   const [token, setToken] = useState("");
   const [email, setEmail] = useState("");
   const [tab, setTab] = useState<Tab>("overview");
@@ -565,6 +801,7 @@ export function AdminDashboardClient() {
   const [leads, setLeads] = useState<Lead[]>([]);
   const [apps, setApps] = useState<App[]>([]);
   const [jobs, setJobs] = useState<Job[]>([]);
+  const [gigs, setGigs] = useState<Gig[]>([]);
   const [students, setStudents] = useState<
     {
       id?: string;
@@ -640,6 +877,8 @@ export function AdminDashboardClient() {
   const [leadQ, setLeadQ] = useState("");
   const [leadType, setLeadType] = useState("");
   const [leadSurfaceFilter, setLeadSurfaceFilter] = useState("");
+  const [leadsFocus, setLeadsFocus] = useState<"crm" | "apps">("crm");
+  const [scrapeStatus, setScrapeStatus] = useState("");
   const [mentorQ, setMentorQ] = useState("");
   const [mentorStatus, setMentorStatus] = useState("");
   const [accessQ, setAccessQ] = useState("");
@@ -653,7 +892,17 @@ export function AdminDashboardClient() {
     lowPages?: { page: string; views: number }[];
     tips?: string[];
   }>({});
-  const [reelEdit, setReelEdit] = useState("");
+  const [reelDraft, setReelDraft] = useState({
+    id: "",
+    name: "",
+    handle: "",
+    url: "",
+    thumbnail: "",
+  });
+  const [reelSaving, setReelSaving] = useState(false);
+  const [reelNotice, setReelNotice] = useState("");
+  const [reelDup, setReelDup] = useState<Reel | null>(null);
+  const reelBusy = useRef(false);
   const [agentMeta, setAgentMeta] = useState<{
     agents?: { id: string; name: string; role: string }[];
     pack?: {
@@ -677,11 +926,12 @@ export function AdminDashboardClient() {
   const loadAll = useCallback(async (tok: string) => {
     const base = appsApiBase();
     const headers = authHeaders(tok);
-    const [leadsRes, appsRes, jobsRes, reelsRes, mktRes, sourcesRes, scrapedRes, studentsRes, purchasesRes, roadmapRes] =
+    const [leadsRes, appsRes, jobsRes, gigsRes, reelsRes, mktRes, sourcesRes, scrapedRes, studentsRes, purchasesRes, roadmapRes] =
       await Promise.all([
         fetch(`${base}/api/admin/leads`, { headers }),
         fetch(`${base}/api/admin/applications`, { headers }),
         fetch(`${base}/api/admin/jobs`, { headers }),
+        fetch(`${base}/api/admin/gigs`, { headers }),
         fetch(`${base}/api/admin/reels`, { headers }),
         fetch(`${base}/api/admin/marketing`, { headers }),
         fetch(`${base}/api/admin/job-sources`, { headers }),
@@ -698,6 +948,7 @@ export function AdminDashboardClient() {
     setLeads(((await leadsRes.json()) as { leads?: Lead[] }).leads || []);
     setApps(((await appsRes.json()) as { applications?: App[] }).applications || []);
     setJobs(((await jobsRes.json()) as { jobs?: Job[] }).jobs || []);
+    if (gigsRes.ok) setGigs(((await gigsRes.json()) as { gigs?: Gig[] }).gigs || []);
     setReels(((await reelsRes.json()) as { reels?: Reel[] }).reels || []);
     if (mktRes.ok) setMkt((await mktRes.json()) as typeof mkt);
     if (sourcesRes.ok) {
@@ -723,6 +974,68 @@ export function AdminDashboardClient() {
       setRoadmapLoading(false);
     }
   }, [router]);
+
+  const saveReel = useCallback(
+    async (allowDuplicate = false) => {
+      if (reelBusy.current) return;
+      const editing = reelDraft.id.trim();
+      const payload = {
+        name: reelDraft.name.trim(),
+        handle: reelDraft.handle.trim(),
+        url: canonicalizeInstagramUrl(reelDraft.url.trim()),
+        thumbnail: reelDraft.thumbnail.trim(),
+      };
+      if (payload.name.length < 2) {
+        setReelNotice("Please enter a reel name.");
+        return;
+      }
+      if (!editing && !allowDuplicate && payload.url) {
+        const existing = findDuplicateReel(reels, payload.url);
+        if (existing) {
+          setReelDup(existing);
+          return;
+        }
+      }
+      reelBusy.current = true;
+      setReelSaving(true);
+      setReelNotice("");
+      try {
+        const res = await fetch(
+          editing
+            ? `${appsApiBase()}/api/admin/reels/${encodeURIComponent(editing)}`
+            : `${appsApiBase()}/api/admin/reels`,
+          {
+            method: editing ? "PUT" : "POST",
+            headers: authHeaders(token),
+            body: JSON.stringify({ ...payload, allowDuplicate }),
+          },
+        );
+        const data = (await res.json().catch(() => ({}))) as {
+          ok?: boolean;
+          reel?: Reel;
+          error?: string;
+        };
+        if (res.status === 409 && data.reel) {
+          setReelDup(data.reel);
+          return;
+        }
+        if (!res.ok) {
+          setReelNotice(data.error || SAFE);
+          return;
+        }
+        setReelDup(null);
+        setReelDraft({ id: "", name: "", handle: "", url: "", thumbnail: "" });
+        setReelNotice(editing ? "Updated." : allowDuplicate ? "Duplicate created." : "Created.");
+        await loadAll(token);
+      } catch {
+        setReelNotice(SAFE);
+      } finally {
+        reelBusy.current = false;
+        setReelSaving(false);
+      }
+    },
+    [loadAll, reelDraft, reels, token],
+  );
 
   const loadAnalytics = useCallback(async (tok: string, days: number) => {
     setAnalyticsLoading(true);
@@ -826,7 +1139,11 @@ export function AdminDashboardClient() {
 
   const filteredLeads = leads.filter((l) => {
     if (l.type === "mentor_apply" || isAuditLogLead(l) || l.type === "pageview") return false;
-    if (leadType && l.type !== leadType) return false;
+    if (leadType === "contact_newsletter") {
+      if (l.type !== "contact" && l.type !== "newsletter") return false;
+    } else if (leadType && l.type !== leadType) {
+      return false;
+    }
     if (leadSurfaceFilter) {
       const s = leadSurface(l);
       if (leadSurfaceFilter === "unknown") {
@@ -846,7 +1163,11 @@ export function AdminDashboardClient() {
     if (l.type !== "mentor_apply") return false;
     if (mentorStatus) {
       const s = String(l.status || "New").trim() || "New";
-      if (s !== mentorStatus) return false;
+      if (mentorStatus === "shortlisted_selected") {
+        if (s !== "Shortlisted" && s !== "Selected") return false;
+      } else if (s !== mentorStatus) {
+        return false;
+      }
     }
     if (!mentorQ) return true;
     const d = leadDetails(l);
@@ -857,7 +1178,13 @@ export function AdminDashboardClient() {
 
   const accessLogs = leads.filter((l) => {
     if (!isAuditLogLead(l)) return false;
-    if (accessType && l.type !== accessType) return false;
+    if (accessType === "logins") {
+      if (!["admin_login", "student_login", "login"].includes(String(l.type || ""))) return false;
+    } else if (accessType === "logouts") {
+      if (!["admin_logout", "student_logout"].includes(String(l.type || ""))) return false;
+    } else if (accessType && l.type !== accessType) {
+      return false;
+    }
     if (!accessQ) return true;
     const d = leadDetails(l);
     const reasons = auditReasons(l);
@@ -888,9 +1215,28 @@ export function AdminDashboardClient() {
       { total: 0 } as Record<string, number>,
     );
 
-  const leadCounts = leads.reduce(
+  const crmLeads = leads.filter(
+    (l) => l.type !== "mentor_apply" && !isAuditLogLead(l) && l.type !== "pageview",
+  );
+
+  const surfaceCounts = crmLeads.reduce(
     (acc, l) => {
-      if (l.type === "mentor_apply" || isAuditLogLead(l) || l.type === "pageview") return acc;
+      const s = leadSurface(l);
+      acc[s] = (acc[s] || 0) + 1;
+      return acc;
+    },
+    {} as Record<string, number>,
+  );
+
+  const scopedCrmLeads = crmLeads.filter((l) => {
+    if (!leadSurfaceFilter) return true;
+    const s = leadSurface(l);
+    if (leadSurfaceFilter === "unknown") return s === "unknown";
+    return s === leadSurfaceFilter;
+  });
+
+  const leadCounts = scopedCrmLeads.reduce(
+    (acc, l) => {
       acc[l.type || "other"] = (acc[l.type || "other"] || 0) + 1;
       acc.total += 1;
       return acc;
@@ -1075,12 +1421,33 @@ export function AdminDashboardClient() {
               <div>
                 <h1>{title}</h1>
                 <p>{sub}</p>
+                {tab === "leads" ? (
+                  <LeadSourceSwitch
+                    value={leadSurfaceFilter}
+                    onChange={(next) => {
+                      setLeadSurfaceFilter(next);
+                      setLeadsFocus("crm");
+                      history.replaceState(null, "", "#leads");
+                      reveal("leads-crm-table");
+                    }}
+                    counts={{
+                      all: crmLeads.length,
+                      app: surfaceCounts.app || 0,
+                      website: surfaceCounts.website || 0,
+                    }}
+                  />
+                ) : null}
               </div>
             </div>
             <div className="app-top-actions">
               <button type="button" className="button button-dark" onClick={() => void loadAll(token)}>
                 Refresh
               </button>
+              {tab === "cyber" ? (
+                <a className="button button-orange" href="https://cyber.syncpedia.in/" target="_blank" rel="noreferrer">
+                  Open CyberSync
+                </a>
+              ) : null}
               {tab === "leads" ? (
                 <button
                   type="button"
@@ -1160,12 +1527,10 @@ export function AdminDashboardClient() {
                 setTab(t);
                 history.replaceState(null, "", `#${next === "applications" ? "leads" : t}`);
                 if (next === "applications") {
-                  window.setTimeout(() => {
-                    document.getElementById("leads-applications")?.scrollIntoView({
-                      behavior: "smooth",
-                      block: "start",
-                    });
-                  }, 120);
+                  setLeadsFocus("apps");
+                  window.setTimeout(() => reveal("leads-applications"), 120);
+                } else if (next === "leads") {
+                  setLeadsFocus("crm");
                 }
               }}
             />
@@ -1179,6 +1544,8 @@ export function AdminDashboardClient() {
               token={token}
             />
           ) : null}
+
+          {tab === "cyber" ? <AdminCyberSyncPanel token={token} /> : null}
 
           {tab === "payments" ? (
             <AdminPaymentsPanel purchases={purchases} query={purchaseQ} onQuery={setPurchaseQ} />
@@ -1199,15 +1566,96 @@ export function AdminDashboardClient() {
                 <div className="admin-leads-block-head">
                   <div>
                     <p className="script-label">CRM</p>
-                    <h3>Website & app leads</h3>
+                    <h3>
+                      {leadType === "signup"
+                        ? "Signups"
+                        : leadType === "job_apply"
+                          ? "Job applies"
+                          : leadType === "contact_newsletter"
+                            ? "Contact / newsletter"
+                            : leadType
+                              ? leadType.replace(/_/g, " ")
+                              : leadSurfaceFilter === "app"
+                                ? "App leads"
+                                : leadSurfaceFilter === "website"
+                                  ? "Website leads"
+                                  : "All leads"}
+                    </h3>
                   </div>
                 </div>
-              <div className="admin-stats">
-                <StatCard value={leadCounts.total} label="Total leads" accent="orange" />
-                <StatCard value={leadCounts.signup || 0} label="Signups" accent="green" />
-                <StatCard value={leadCounts.job_apply || 0} label="Job applies" accent="ink" />
-                <StatCard value={(leadCounts.contact || 0) + (leadCounts.newsletter || 0)} label="Contact / newsletter" accent="blue" />
-                <StatCard value={appCounts.total} label="Applications" accent="green" />
+              <div className="admin-stats admin-stats--swap" key={`stats-${leadSurfaceFilter}`}>
+                <StatCard
+                  value={leadCounts.total}
+                  label="Total leads"
+                  accent="orange"
+                  active={leadsFocus === "crm" && !leadType}
+                  onClick={() => {
+                    setLeadsFocus("crm");
+                    setLeadType("");
+                    history.replaceState(null, "", "#leads");
+                    reveal("leads-crm-table");
+                  }}
+                />
+                <StatCard
+                  value={leadCounts.signup || 0}
+                  label="Signups"
+                  accent="green"
+                  active={leadsFocus === "crm" && leadType === "signup"}
+                  onClick={() => {
+                    setLeadsFocus("crm");
+                    setLeadType("signup");
+                    history.replaceState(null, "", "#leads");
+                    reveal("leads-crm-table");
+                  }}
+                />
+                <StatCard
+                  value={leadCounts.job_apply || 0}
+                  label="Job applies"
+                  accent="ink"
+                  active={leadsFocus === "crm" && leadType === "job_apply"}
+                  onClick={() => {
+                    setLeadsFocus("crm");
+                    setLeadType("job_apply");
+                    history.replaceState(null, "", "#leads");
+                    reveal("leads-crm-table");
+                  }}
+                />
+                <StatCard
+                  value={(leadCounts.contact || 0) + (leadCounts.newsletter || 0)}
+                  label="Contact / newsletter"
+                  accent="blue"
+                  active={leadsFocus === "crm" && leadType === "contact_newsletter"}
+                  onClick={() => {
+                    setLeadsFocus("crm");
+                    setLeadType("contact_newsletter");
+                    history.replaceState(null, "", "#leads");
+                    reveal("leads-crm-table");
+                  }}
+                />
+                <StatCard
+                  value={(leadCounts.cybersync_register || 0) + (leadCounts.cybersync_partner || 0)}
+                  label="CyberSync"
+                  accent="orange"
+                  active={leadsFocus === "crm" && (leadType.startsWith("cybersync") || leadSurfaceFilter === "cyber")}
+                  onClick={() => {
+                    setLeadsFocus("crm");
+                    setLeadType("");
+                    setLeadSurfaceFilter("cyber");
+                    history.replaceState(null, "", "#leads");
+                    reveal("leads-crm-table");
+                  }}
+                />
+                <StatCard
+                  value={appCounts.total}
+                  label="Applications"
+                  accent="green"
+                  active={leadsFocus === "apps"}
+                  onClick={() => {
+                    setLeadsFocus("apps");
+                    history.replaceState(null, "", "#applications");
+                    reveal("leads-applications");
+                  }}
+                />
               </div>
               <div className="admin-filters">
                 <input
@@ -1220,6 +1668,7 @@ export function AdminDashboardClient() {
                   <option value="">All CRM types</option>
                   <option value="signup">Signups</option>
                   <option value="job_apply">Job applies</option>
+                  <option value="contact_newsletter">Contact / newsletter</option>
                   <option value="contact">Contact / admissions</option>
                   <option value="newsletter">Newsletter</option>
                   <option value="whatsapp">WhatsApp</option>
@@ -1228,6 +1677,8 @@ export function AdminDashboardClient() {
                   <option value="course_enroll">App course enroll</option>
                   <option value="course_interest">Course interest</option>
                   <option value="internship_apply">App internship</option>
+                  <option value="cybersync_register">CyberSync exam register</option>
+                  <option value="cybersync_partner">CyberSync college partner</option>
                 </select>
                 <select
                   value={leadSurfaceFilter}
@@ -1237,12 +1688,13 @@ export function AdminDashboardClient() {
                   <option value="">All surfaces</option>
                   <option value="website">Website</option>
                   <option value="app">App</option>
+                  <option value="cyber">CyberSync</option>
                   <option value="students">Students</option>
                   <option value="admin">Admin</option>
                   <option value="unknown">Unknown</option>
                 </select>
               </div>
-              <div className="admin-table-wrap">
+              <div className="admin-table-wrap" id="leads-crm-table">
                 {filteredLeads.length ? (
                   <table className="admin-table">
                     <thead>
@@ -1264,46 +1716,55 @@ export function AdminDashboardClient() {
                         const ip = leadClientIp(l);
                         return (
                         <tr key={l.id} onClick={() => setDetail(leadDetailHtml(l))}>
-                          <td>
-                            <strong>{l.name || "-"}</strong>
-                            <small>
-                              {l.email || "-"}
-                              <br />
-                              {l.phone || ""}
-                            </small>
+                          <td className="admin-lead-cell">
+                            <strong title={leadDisplayName(l)}>{leadDisplayName(l)}</strong>
+                            <small title={leadContactLine(l)}>{leadContactLine(l)}</small>
+                            {l.course || l.jobTitle ? (
+                              <em className="admin-lead-meta">{l.jobTitle || l.course}</em>
+                            ) : null}
                           </td>
                           <td>
                             <StatusPill tone={leadTone(l.type)}>{l.type || "other"}</StatusPill>
                           </td>
                           <td>
-                            <StatusPill tone={surface === "app" ? "green" : surface === "website" ? "orange" : "ink"}>
+                            <StatusPill
+                              tone={surfaceTone(surface)}
+                              active={leadSurfaceFilter === surface}
+                              onClick={() => {
+                                setLeadSurfaceFilter(leadSurfaceFilter === surface ? "" : surface);
+                              }}
+                            >
                               {surface}
                             </StatusPill>
                           </td>
                           <td>
-                            <code className="admin-form-id">{ip || "—"}</code>
+                            <code className="admin-form-id" title={ip || undefined}>{ip || "—"}</code>
                           </td>
                           <td>
-                            <code className="admin-form-id">{leadFormId(l) || "—"}</code>
+                            <code className="admin-form-id" title={leadFormId(l) || undefined}>
+                              {leadFormId(l) || "—"}
+                            </code>
                           </td>
-                          <td>
-                            <strong className="admin-source-line">{l.source || "-"}</strong>
+                          <td className="admin-source-cell">
+                            <strong className="admin-source-line" title={leadSourceTitle(l)}>
+                              {leadSourceTitle(l)}
+                            </strong>
                             {srcUrl ? (
-                              <small className="admin-table-muted">
+                              <small className="admin-table-muted" title={srcUrl}>
                                 <a
                                   href={srcUrl}
                                   target="_blank"
                                   rel="noreferrer"
                                   onClick={(e) => e.stopPropagation()}
                                 >
-                                  {srcUrl.length > 48 ? `${srcUrl.slice(0, 48)}…` : srcUrl}
+                                  {srcUrl.replace(/^https?:\/\//, "")}
                                 </a>
                               </small>
-                            ) : leadFromPage(l) ? (
-                              <small className="admin-table-muted">{leadFromPage(l)}</small>
                             ) : null}
                           </td>
-                          <td>{l.jobTitle || l.intent || l.course || "-"}</td>
+                          <td title={String(l.jobTitle || l.intent || l.course || "")}>
+                            {l.jobTitle || l.intent || l.course || "-"}
+                          </td>
                           <td className="admin-table-muted">{new Date(l.createdAt).toLocaleString()}</td>
                         </tr>
                         );
@@ -1312,8 +1773,12 @@ export function AdminDashboardClient() {
                   </table>
                 ) : (
                   <EmptyState
-                    title="No leads yet"
-                    hint="Signups, applies, and chats land here. Job applications and access audit are further down this page."
+                    title={leadType || leadSurfaceFilter ? "No leads in this list" : "No leads yet"}
+                    hint={
+                      leadType || leadSurfaceFilter
+                        ? "This filter is empty. Click Total leads and All surfaces to see every CRM lead."
+                        : "Signups, applies, and chats land here. Job applications and access audit are further down this page."
+                    }
                   />
                 )}
               </div>
@@ -1328,10 +1793,50 @@ export function AdminDashboardClient() {
                 </div>
                 {resumeError ? <p className="admin-inline-error">{resumeError}</p> : null}
                 <div className="admin-stats">
-                  <StatCard value={appCounts.total} label="Total apps" accent="orange" />
-                  <StatCard value={appCounts.New || 0} label="New" accent="blue" />
-                  <StatCard value={appCounts.Selected || 0} label="Selected" accent="green" />
-                  <StatCard value={appCounts.Rejected || 0} label="Rejected" accent="ink" />
+                  <StatCard
+                    value={appCounts.total}
+                    label="Total apps"
+                    accent="orange"
+                    active={leadsFocus === "apps" && !appStatus}
+                    onClick={() => {
+                      setLeadsFocus("apps");
+                      setAppStatus("");
+                      reveal("leads-applications");
+                    }}
+                  />
+                  <StatCard
+                    value={appCounts.New || 0}
+                    label="New"
+                    accent="blue"
+                    active={leadsFocus === "apps" && appStatus === "New"}
+                    onClick={() => {
+                      setLeadsFocus("apps");
+                      setAppStatus("New");
+                      reveal("leads-applications");
+                    }}
+                  />
+                  <StatCard
+                    value={appCounts.Selected || 0}
+                    label="Selected"
+                    accent="green"
+                    active={leadsFocus === "apps" && appStatus === "Selected"}
+                    onClick={() => {
+                      setLeadsFocus("apps");
+                      setAppStatus("Selected");
+                      reveal("leads-applications");
+                    }}
+                  />
+                  <StatCard
+                    value={appCounts.Rejected || 0}
+                    label="Rejected"
+                    accent="ink"
+                    active={leadsFocus === "apps" && appStatus === "Rejected"}
+                    onClick={() => {
+                      setLeadsFocus("apps");
+                      setAppStatus("Rejected");
+                      reveal("leads-applications");
+                    }}
+                  />
                 </div>
                 <div className="admin-filters">
                   <input
@@ -1446,13 +1951,36 @@ export function AdminDashboardClient() {
                   </button>
                 </div>
                 <div className="admin-stats">
-                  <StatCard value={accessCounts.total} label="Audit events" accent="ink" />
+                  <StatCard
+                    value={accessCounts.total}
+                    label="Audit events"
+                    accent="ink"
+                    onClick={() => {
+                      setAccessType("");
+                      setTab("access");
+                      history.replaceState(null, "", "#access");
+                    }}
+                  />
                   <StatCard
                     value={(accessCounts.admin_login || 0) + (accessCounts.student_login || 0) + (accessCounts.login || 0)}
                     label="Logins"
                     accent="orange"
+                    onClick={() => {
+                      setAccessType("logins");
+                      setTab("access");
+                      history.replaceState(null, "", "#access");
+                    }}
                   />
-                  <StatCard value={accessCounts.security_alert || 0} label="Security alerts" accent="green" />
+                  <StatCard
+                    value={accessCounts.security_alert || 0}
+                    label="Security alerts"
+                    accent="green"
+                    onClick={() => {
+                      setAccessType("security_alert");
+                      setTab("access");
+                      history.replaceState(null, "", "#access");
+                    }}
+                  />
                 </div>
                 <div className="admin-table-wrap">
                   {accessLogs.length ? (
@@ -1668,11 +2196,56 @@ export function AdminDashboardClient() {
           {tab === "mentors" ? (
             <section className="app-panel is-active">
               <div className="admin-stats">
-                <StatCard value={mentorCounts.total} label="Mentor applies" accent="orange" />
-                <StatCard value={mentorCounts.New || 0} label="New" accent="blue" />
-                <StatCard value={mentorCounts.Reviewing || 0} label="Reviewing" accent="ink" />
-                <StatCard value={(mentorCounts.Shortlisted || 0) + (mentorCounts.Selected || 0)} label="Shortlisted / Selected" accent="green" />
-                <StatCard value={mentorCounts.Rejected || 0} label="Rejected" accent="ink" />
+                <StatCard
+                  value={mentorCounts.total}
+                  label="Mentor applies"
+                  accent="orange"
+                  active={!mentorStatus}
+                  onClick={() => {
+                    setMentorStatus("");
+                    reveal("mentors-table");
+                  }}
+                />
+                <StatCard
+                  value={mentorCounts.New || 0}
+                  label="New"
+                  accent="blue"
+                  active={mentorStatus === "New"}
+                  onClick={() => {
+                    setMentorStatus("New");
+                    reveal("mentors-table");
+                  }}
+                />
+                <StatCard
+                  value={mentorCounts.Reviewing || 0}
+                  label="Reviewing"
+                  accent="ink"
+                  active={mentorStatus === "Reviewing"}
+                  onClick={() => {
+                    setMentorStatus("Reviewing");
+                    reveal("mentors-table");
+                  }}
+                />
+                <StatCard
+                  value={(mentorCounts.Shortlisted || 0) + (mentorCounts.Selected || 0)}
+                  label="Shortlisted / Selected"
+                  accent="green"
+                  active={mentorStatus === "shortlisted_selected"}
+                  onClick={() => {
+                    setMentorStatus("shortlisted_selected");
+                    reveal("mentors-table");
+                  }}
+                />
+                <StatCard
+                  value={mentorCounts.Rejected || 0}
+                  label="Rejected"
+                  accent="ink"
+                  active={mentorStatus === "Rejected"}
+                  onClick={() => {
+                    setMentorStatus("Rejected");
+                    reveal("mentors-table");
+                  }}
+                />
               </div>
               <div className="admin-filters">
                 <input
@@ -1687,6 +2260,7 @@ export function AdminDashboardClient() {
                   aria-label="Filter mentor status"
                 >
                   <option value="">All statuses</option>
+                  <option value="shortlisted_selected">Shortlisted / Selected</option>
                   {APP_STATUSES.map((s) => (
                     <option key={s} value={s}>
                       {s}
@@ -1694,7 +2268,7 @@ export function AdminDashboardClient() {
                   ))}
                 </select>
               </div>
-              <div className="admin-table-wrap">
+              <div className="admin-table-wrap" id="mentors-table">
                 {mentorLeads.length ? (
                   <table className="admin-table">
                     <thead>
@@ -1773,18 +2347,46 @@ export function AdminDashboardClient() {
           {tab === "access" ? (
             <section className="app-panel is-active">
               <div className="admin-stats">
-                <StatCard value={accessCounts.total} label="Audit events" accent="ink" />
+                <StatCard
+                  value={accessCounts.total}
+                  label="Audit events"
+                  accent="ink"
+                  active={!accessType}
+                  onClick={() => {
+                    setAccessType("");
+                    reveal("access-table");
+                  }}
+                />
                 <StatCard
                   value={(accessCounts.admin_login || 0) + (accessCounts.student_login || 0) + (accessCounts.login || 0)}
                   label="Logins"
                   accent="orange"
+                  active={accessType === "logins"}
+                  onClick={() => {
+                    setAccessType("logins");
+                    reveal("access-table");
+                  }}
                 />
                 <StatCard
                   value={(accessCounts.admin_logout || 0) + (accessCounts.student_logout || 0)}
                   label="Logouts"
                   accent="blue"
+                  active={accessType === "logouts"}
+                  onClick={() => {
+                    setAccessType("logouts");
+                    reveal("access-table");
+                  }}
                 />
-                <StatCard value={accessCounts.security_alert || 0} label="Security alerts" accent="green" />
+                <StatCard
+                  value={accessCounts.security_alert || 0}
+                  label="Security alerts"
+                  accent="green"
+                  active={accessType === "security_alert"}
+                  onClick={() => {
+                    setAccessType("security_alert");
+                    reveal("access-table");
+                  }}
+                />
               </div>
               <div className="admin-filters">
                 <input
@@ -1799,6 +2401,8 @@ export function AdminDashboardClient() {
                   aria-label="Filter access event type"
                 >
                   <option value="">All audit events</option>
+                  <option value="logins">All logins</option>
+                  <option value="logouts">All logouts</option>
                   <option value="admin_login">Admin login</option>
                   <option value="admin_logout">Admin logout</option>
                   <option value="student_login">Student login</option>
@@ -1807,7 +2411,7 @@ export function AdminDashboardClient() {
                   <option value="security_alert">Security alert</option>
                 </select>
               </div>
-              <div className="admin-table-wrap">
+              <div className="admin-table-wrap" id="access-table">
                 {accessLogs.length ? (
                   <table className="admin-table">
                     <thead>
@@ -2002,27 +2606,167 @@ export function AdminDashboardClient() {
                   <EmptyState title="No jobs posted" hint="Use the form above to publish your first opening." />
                 )}
               </div>
+
+              <form
+                className="app-form"
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  const fd = new FormData(e.currentTarget);
+                  const payload: Record<string, unknown> = Object.fromEntries(fd.entries());
+                  payload.pay = Number(payload.pay || 0);
+                  payload.coins = Number(payload.coins || 0);
+                  const res = await fetch(`${appsApiBase()}/api/admin/gigs`, {
+                    method: "POST",
+                    headers: authHeaders(token),
+                    body: JSON.stringify(payload),
+                  });
+                  if (!res.ok) {
+                    console.error("[Syncpedia] save gig");
+                    alert(SAFE);
+                    return;
+                  }
+                  e.currentTarget.reset();
+                  await loadAll(token);
+                }}
+              >
+                <div className="app-form-head">
+                  <h3>Post a gig</h3>
+                  <p>These show on the community Earn tab.</p>
+                </div>
+                <div className="apply-grid">
+                  <label>
+                    Title
+                    <input name="title" required placeholder="Fix landing page copy" />
+                  </label>
+                  <label>
+                    Posted by
+                    <input name="poster" placeholder="Syncpedia" />
+                  </label>
+                  <label>
+                    Pay (₹)
+                    <input name="pay" type="number" min={0} defaultValue={0} />
+                  </label>
+                  <label>
+                    Coins
+                    <input name="coins" type="number" min={0} defaultValue={0} />
+                  </label>
+                  <label>
+                    Location
+                    <input name="location" placeholder="Remote" />
+                  </label>
+                  <label>
+                    Duration
+                    <input name="duration" placeholder="3 days" />
+                  </label>
+                </div>
+                <label>
+                  Image URL
+                  <input name="imageUrl" placeholder="https://" />
+                </label>
+                <label>
+                  Brief
+                  <textarea name="description" rows={3} />
+                </label>
+                <button className="button button-orange" type="submit">
+                  Publish gig
+                </button>
+              </form>
+              <div className="app-cards">
+                {gigs.length ? (
+                  gigs.map((g) => (
+                    <article key={g.id} className="app-entity">
+                      <div>
+                        <div className="app-entity-title-row">
+                          <strong>{g.title}</strong>
+                          <StatusPill tone={g.active === false ? "ink" : "green"}>
+                            {g.active === false ? "Inactive" : "Active"}
+                          </StatusPill>
+                        </div>
+                        <p>
+                          {g.poster || "Syncpedia"} · ₹{Number(g.pay || 0).toLocaleString("en-IN")} · +
+                          {Number(g.coins || 0)} coins
+                        </p>
+                      </div>
+                      <div className="app-entity-actions">
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            await fetch(`${appsApiBase()}/api/admin/gigs/${encodeURIComponent(g.id)}`, {
+                              method: "PUT",
+                              headers: authHeaders(token),
+                              body: JSON.stringify({ ...g, active: g.active === false }),
+                            });
+                            await loadAll(token);
+                          }}
+                        >
+                          {g.active === false ? "Activate" : "Deactivate"}
+                        </button>
+                        <button
+                          type="button"
+                          className="is-danger"
+                          onClick={async () => {
+                            if (!confirm("Delete this gig?")) return;
+                            await fetch(`${appsApiBase()}/api/admin/gigs/${encodeURIComponent(g.id)}`, {
+                              method: "DELETE",
+                              headers: authHeaders(token),
+                            });
+                            await loadAll(token);
+                          }}
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    </article>
+                  ))
+                ) : (
+                  <EmptyState title="No gigs posted" hint="Publish a gig above — it appears in the app Earn tab." />
+                )}
+              </div>
             </section>
           ) : null}
 
           {tab === "scrape" ? (
             <section className="app-panel is-active">
               <div className="admin-stats">
-                <StatCard value={jobSources.length} label="Sources" accent="ink" />
+                <StatCard
+                  value={jobSources.length}
+                  label="Sources"
+                  accent="ink"
+                  active={!scrapeStatus}
+                  onClick={() => {
+                    setScrapeStatus("");
+                    reveal("scrape-sources");
+                  }}
+                />
                 <StatCard
                   value={scrapedListings.filter((l) => l.status === "pending").length}
                   label="Pending review"
                   accent="orange"
+                  active={scrapeStatus === "pending"}
+                  onClick={() => {
+                    setScrapeStatus("pending");
+                    reveal("scrape-listings");
+                  }}
                 />
                 <StatCard
                   value={scrapedListings.filter((l) => l.status === "assigned").length}
                   label="Assigned to students"
                   accent="green"
+                  active={scrapeStatus === "assigned"}
+                  onClick={() => {
+                    setScrapeStatus("assigned");
+                    reveal("scrape-listings");
+                  }}
                 />
                 <StatCard
                   value={scrapedListings.filter((l) => l.status === "rejected").length}
                   label="Rejected"
                   accent="blue"
+                  active={scrapeStatus === "rejected"}
+                  onClick={() => {
+                    setScrapeStatus("rejected");
+                    reveal("scrape-listings");
+                  }}
                 />
               </div>
 
@@ -2125,7 +2869,7 @@ export function AdminDashboardClient() {
                 </button>
               </form>
 
-              <h3 className="scrape-section-title">Sources</h3>
+              <h3 className="scrape-section-title" id="scrape-sources">Sources</h3>
               <div className="scrape-source-grid">
                 {jobSources.map((s) => (
                   <article key={s.id} className={`scrape-source-card${s.active ? "" : " is-off"}`}>
@@ -2164,9 +2908,9 @@ export function AdminDashboardClient() {
                 ))}
               </div>
 
-              <h3 className="scrape-section-title">Scraped listings queue</h3>
+              <h3 className="scrape-section-title" id="scrape-listings">Scraped listings queue</h3>
               <div className="admin-table-wrap">
-                {scrapedListings.length ? (
+                {(scrapeStatus ? scrapedListings.filter((l) => l.status === scrapeStatus) : scrapedListings).length ? (
                   <table className="admin-table">
                     <thead>
                       <tr>
@@ -2178,7 +2922,7 @@ export function AdminDashboardClient() {
                       </tr>
                     </thead>
                     <tbody>
-                      {scrapedListings.map((l) => (
+                      {(scrapeStatus ? scrapedListings.filter((l) => l.status === scrapeStatus) : scrapedListings).map((l) => (
                         <tr key={l.id}>
                           <td>
                             <strong>{l.title}</strong>
@@ -2336,82 +3080,163 @@ export function AdminDashboardClient() {
           {tab === "reels" ? (
             <section className="app-panel is-active">
               <form
-                className="app-form"
-                onSubmit={async (e) => {
+                id="admin-reel-form"
+                className="app-form admin-reel-form"
+                onSubmit={(e) => {
                   e.preventDefault();
-                  const fd = new FormData(e.currentTarget);
-                  const payload: Record<string, unknown> = Object.fromEntries(fd.entries());
-                  const editing = String(payload.id || reelEdit || "");
-                  delete payload.id;
-                  const res = await fetch(
-                    editing
-                      ? `${appsApiBase()}/api/admin/reels/${editing}`
-                      : `${appsApiBase()}/api/admin/reels`,
-                    {
-                      method: editing ? "PUT" : "POST",
-                      headers: authHeaders(token),
-                      body: JSON.stringify(payload),
-                    },
-                  );
-                  if (!res.ok) {
-                    console.error("[Syncpedia] save reel");
-                    alert(SAFE);
-                    return;
-                  }
-                  e.currentTarget.reset();
-                  setReelEdit("");
-                  await loadAll(token);
+                  void saveReel(false);
                 }}
               >
+                {reelNotice ? (
+                  <p className="admin-reel-notice" role="status">
+                    {reelNotice}
+                  </p>
+                ) : null}
                 <div className="app-form-head">
-                  <h3>{reelEdit ? "Edit Instagram reel" : "Add Instagram reel"}</h3>
-                  <p>Cards show on the site in 9:16. Leave blank fields you don’t need.</p>
+                  <h3>{reelDraft.id ? "Edit Instagram reel" : "Add Instagram reel"}</h3>
+                  <p>
+                    {reelDraft.id
+                      ? "Change the fields below, then save. This updates the card on the website."
+                      : "Cards show on the site in 9:16. Thumbnail can be left blank — we fill it from the Instagram URL or the latest reel still."}
+                  </p>
                 </div>
-                <input type="hidden" name="id" value={reelEdit} readOnly />
                 <div className="apply-grid">
                   <label>
                     Name
-                    <input name="name" required />
+                    <input
+                      name="name"
+                      required
+                      minLength={2}
+                      value={reelDraft.name}
+                      onChange={(e) => setReelDraft((d) => ({ ...d, name: e.target.value }))}
+                    />
                   </label>
                   <label>
                     Handle
-                    <input name="handle" placeholder="@student" />
+                    <input
+                      name="handle"
+                      placeholder="@syncpedia.technologies"
+                      value={reelDraft.handle}
+                      onChange={(e) => setReelDraft((d) => ({ ...d, handle: e.target.value }))}
+                    />
                   </label>
-                  <label>
+                  <label className="full">
                     Instagram reel URL
-                    <input name="url" placeholder="https://www.instagram.com/reel/..." />
+                    <input
+                      name="url"
+                      type="url"
+                      placeholder="https://www.instagram.com/reel/..."
+                      value={reelDraft.url}
+                      onChange={(e) => {
+                        const url = canonicalizeInstagramUrl(e.target.value);
+                        setReelDraft((d) => ({
+                          ...d,
+                          url,
+                          thumbnail: d.thumbnail.trim() ? d.thumbnail : autofillReelThumbnail(url, reels, d.id),
+                        }));
+                      }}
+                    />
                   </label>
-                  <label>
+                  <label className="full">
                     Thumbnail path / URL
-                    <input name="thumbnail" placeholder="/assets/reels/..." />
+                    <input
+                      name="thumbnail"
+                      placeholder="Leave blank to auto-fill from Instagram or the latest reel"
+                      value={reelDraft.thumbnail}
+                      onChange={(e) => setReelDraft((d) => ({ ...d, thumbnail: e.target.value }))}
+                    />
+                    {reelDraft.thumbnail ? (
+                      <small className="admin-table-muted">Preview uses this still. Clear the field to auto-fill on save.</small>
+                    ) : (
+                      <small className="admin-table-muted">
+                        Blank is fine — we’ll use the Instagram still, or the latest existing thumbnail.
+                      </small>
+                    )}
                   </label>
                 </div>
                 <div className="app-form-actions">
-                  <button className="button button-orange" type="submit">
-                    Save reel
+                  <button className="button button-orange" type="submit" disabled={reelSaving}>
+                    {reelSaving ? "Saving…" : reelDraft.id ? "Save changes" : "Save reel"}
                   </button>
                   <button
                     className="button button-dark"
                     type="button"
-                    onClick={() => setReelEdit("")}
+                    onClick={() => setReelDraft({ id: "", name: "", handle: "", url: "", thumbnail: "" })}
                   >
                     Clear form
                   </button>
                 </div>
               </form>
+              {reelDup ? (
+                <div className="admin-reel-dup" role="dialog" aria-modal="true" aria-labelledby="reel-dup-title">
+                  <button
+                    type="button"
+                    className="admin-reel-dup-scrim"
+                    aria-label="Close"
+                    onClick={() => setReelDup(null)}
+                  />
+                  <div className="admin-reel-dup-card">
+                    <p className="script-label">Already on the wall</p>
+                    <h3 id="reel-dup-title">This Instagram reel already exists</h3>
+                    <p>
+                      <strong>{reelDup.name}</strong>
+                      {reelDup.handle ? ` · ${reelDup.handle}` : ""}
+                    </p>
+                    <p className="admin-table-muted">{reelDup.url}</p>
+                    <p>Do you want to edit the existing card, or create a duplicate?</p>
+                    <div className="app-form-actions">
+                      <button
+                        type="button"
+                        className="button button-orange"
+                        onClick={() => {
+                          const r = reelDup;
+                          setReelDraft({
+                            id: r.id,
+                            name: r.name || "",
+                            handle: r.handle || "",
+                            url: r.url || "",
+                            thumbnail: r.thumbnail || "",
+                          });
+                          setReelDup(null);
+                          setReelNotice("Editing the existing reel. Save changes when you are done.");
+                          reveal("admin-reel-form");
+                        }}
+                      >
+                        Edit existing
+                      </button>
+                      <button
+                        type="button"
+                        className="button button-dark"
+                        disabled={reelSaving}
+                        onClick={() => {
+                          setReelDup(null);
+                          void saveReel(true);
+                        }}
+                      >
+                        Create duplicate
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ) : null}
               <div className="app-cards">
                 {reels.length ? (
                   reels.map((r) => (
-                    <article key={r.id} className="app-entity">
+                    <article key={r.id} className={`app-entity${reelDraft.id === r.id ? " is-editing" : ""}`}>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
-                        src={
-                          r.thumbnail?.startsWith("http") || r.thumbnail?.startsWith("/")
-                            ? r.thumbnail
-                            : `/${r.thumbnail || "assets/syncpedia-logo.png"}`
-                        }
+                        src={adminReelCover(r.url, r.thumbnail)}
                         alt=""
                         className="app-thumb"
+                        onError={(e) => {
+                          const el = e.currentTarget;
+                          const ig = igMediaThumb(r.url);
+                          if (ig && !el.src.includes("instagram.com")) {
+                            el.src = ig;
+                            return;
+                          }
+                          el.removeAttribute("src");
+                        }}
                       />
                       <div>
                         <strong>{r.name}</strong>
@@ -2419,7 +3244,19 @@ export function AdminDashboardClient() {
                         <small>{r.url || "No Instagram URL yet"}</small>
                       </div>
                       <div className="app-entity-actions">
-                        <button type="button" onClick={() => setReelEdit(r.id)}>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setReelDraft({
+                              id: r.id,
+                              name: r.name || "",
+                              handle: r.handle || "",
+                              url: r.url || "",
+                              thumbnail: r.thumbnail || "",
+                            });
+                            reveal("admin-reel-form");
+                          }}
+                        >
                           Edit
                         </button>
                         <button
@@ -2431,6 +3268,9 @@ export function AdminDashboardClient() {
                               method: "DELETE",
                               headers: authHeaders(token),
                             });
+                            if (reelDraft.id === r.id) {
+                              setReelDraft({ id: "", name: "", handle: "", url: "", thumbnail: "" });
+                            }
                             await loadAll(token);
                           }}
                         >
@@ -2449,10 +3289,46 @@ export function AdminDashboardClient() {
           {tab === "marketing" ? (
             <section className="app-panel is-active">
               <div className="admin-stats" id="mkt-stats">
-                <StatCard value={mkt.summary?.leads || 0} label="Leads" accent="orange" />
-                <StatCard value={mkt.summary?.applications || 0} label="Applications" accent="green" />
-                <StatCard value={mkt.summary?.jobs || 0} label="Active jobs" accent="ink" />
-                <StatCard value={mkt.summary?.reels || 0} label="Reels" accent="blue" />
+                <StatCard
+                  value={mkt.summary?.leads || 0}
+                  label="Leads"
+                  accent="orange"
+                  onClick={() => {
+                    setLeadsFocus("crm");
+                    setLeadType("");
+                    setTab("leads");
+                    history.replaceState(null, "", "#leads");
+                  }}
+                />
+                <StatCard
+                  value={mkt.summary?.applications || 0}
+                  label="Applications"
+                  accent="green"
+                  onClick={() => {
+                    setLeadsFocus("apps");
+                    setTab("leads");
+                    history.replaceState(null, "", "#applications");
+                    window.setTimeout(() => reveal("leads-applications"), 80);
+                  }}
+                />
+                <StatCard
+                  value={mkt.summary?.jobs || 0}
+                  label="Active jobs"
+                  accent="ink"
+                  onClick={() => {
+                    setTab("jobs");
+                    history.replaceState(null, "", "#jobs");
+                  }}
+                />
+                <StatCard
+                  value={mkt.summary?.reels || 0}
+                  label="Reels"
+                  accent="blue"
+                  onClick={() => {
+                    setTab("reels");
+                    history.replaceState(null, "", "#reels");
+                  }}
+                />
               </div>
               <div className="mkt-grid">
                 <div className="mkt-card">

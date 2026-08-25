@@ -31,7 +31,7 @@ export function buildAppLeadAttribution(formId: string, extra?: Record<string, u
     userAgent = String(navigator.userAgent || "").slice(0, 300);
   }
   const surface: AppLeadSurface = "app";
-  const source = `${formId.split("-")[0] || "app"} · ${surface} · ${page}`.slice(0, 200);
+  const source = page && page !== "/" ? `${surface} · ${page}` : surface;
   return {
     source,
     referrer,

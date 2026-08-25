@@ -71,8 +71,8 @@ export const rateLimiters = {
   // Form/CRM leads (excludes high-volume pageview — see leads.routes)
   leads: createRateLimiter("leads", 12, 10 * 60 * 1000),
   leadsPageview: createRateLimiter("leadsPageview", 60, 10 * 60 * 1000),
-  createOrder: createRateLimiter("createOrder", 12, 10 * 60 * 1000),
-  verifyPayment: createRateLimiter("verifyPayment", 20, 10 * 60 * 1000),
+  createOrder: createRateLimiter("createOrder", 5, 15 * 60 * 1000),
+  verifyPayment: createRateLimiter("verifyPayment", 12, 15 * 60 * 1000),
   myCourses: createRateLimiter("myCourses", 40, 10 * 60 * 1000),
   roadmap: createRateLimiter("roadmap", 60, 10 * 60 * 1000),
 };

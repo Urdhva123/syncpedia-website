@@ -51,7 +51,7 @@ export function StudentLoginClient({ mode }: { mode: "login" | "signup" }) {
     <div className={`auth-page auth-page--mocco${isSignup ? " auth-page--signup" : ""}`}>
       <header className="auth-header">
         <Link className="brand auth-brand" href={SITE.url} aria-label="Syncpedia website">
-          <Image src="/assets/syncpedia-logo.png" alt="Syncpedia" width={168} height={44} priority />
+          <Image src="/assets/brand/lockup-orange-dark.png" alt="Syncpedia" width={168} height={44} priority />
         </Link>
         <Link className="auth-close" href={SITE.url} aria-label="Close">
           ×

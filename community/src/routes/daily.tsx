@@ -1,8 +1,12 @@
 import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
-import { ArrowLeft, Check, Flame, GraduationCap, Loader2, Sparkles, Star, Target } from "lucide-react";
+import { ArrowLeft, Check, GraduationCap, Loader2, Sparkles, Star, Target } from "lucide-react";
+import { useEffect } from "react";
+import { FireFlame } from "@/components/fire-flame";
 import goldCoin from "@/assets/syncpedia-gold-coin.png";
 import { LevelBadge } from "@/components/level-badge";
 import { AchievementsLink, MissionRow, SpotlightCard } from "@/components/daily-engagement-parts";
+import { CinematicTabIntro, EARN_TAB_BACKGROUNDS, preloadEarnTabBackgrounds } from "@/components/cinematic-tab-intro";
+import { EarnGoldPoster } from "@/components/earn-gold-poster";
 import { MobileShell } from "@/components/mobile-shell";
 import type { EngagementHub } from "@/lib/engagement.functions";
 import { pageHead } from "@/lib/seo";
@@ -31,10 +35,14 @@ function DailyPage() {
   const hydrated = useHydrated();
   const { uid, hub, hubRefreshing, celebration, claimM } = useEngagementHub();
 
+  useEffect(() => {
+    preloadEarnTabBackgrounds();
+  }, []);
+
   // Match SSR: never read localStorage until after mount (avoids React #418).
   if (!hydrated) {
     return (
-      <MobileShell immersive>
+      <MobileShell immersive className="earn-gold quiz-arena">
         <div className="grid min-h-[40vh] place-items-center">
           <Loader2 className="h-6 w-6 animate-spin text-ink-muted" />
         </div>
@@ -44,7 +52,7 @@ function DailyPage() {
 
   if (isSignedOut() || (!uid && !hasCachedProfile())) {
     return (
-      <MobileShell immersive>
+      <MobileShell immersive className="earn-gold quiz-arena">
         <header className="sticky top-0 z-30 border-b border-hairline bg-background/95 px-4 py-3 backdrop-blur pt-[max(env(safe-area-inset-top),12px)]">
           <Link to="/" className="inline-flex items-center gap-2 text-[14px] font-medium text-foreground">
             <ArrowLeft className="h-4 w-4" strokeWidth={2} />
@@ -63,7 +71,8 @@ function DailyPage() {
   const missionPct = hub.missionsTotal > 0 ? Math.round((hub.missionsDone / hub.missionsTotal) * 100) : 0;
 
   return (
-    <MobileShell immersive className="quiz-arena">
+    <MobileShell immersive className="earn-gold quiz-arena">
+      <CinematicTabIntro tab="daily" backgroundImage={EARN_TAB_BACKGROUNDS.daily}>
       <header className="sticky top-0 z-30 border-b border-hairline bg-background/95 backdrop-blur">
         <div className="flex items-center gap-3 px-4 py-3 pt-[max(env(safe-area-inset-top),12px)]">
           <Link
@@ -75,9 +84,9 @@ function DailyPage() {
           </Link>
           <div className="min-w-0 flex-1">
             <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-ink-muted">Syncpedia</p>
-            <h1 className="font-serif text-[20px] leading-tight tracking-tight text-foreground">Daily progress</h1>
+            <h1 className="text-[20px] font-bold leading-tight tracking-tight text-[var(--arena-text)]">Daily progress</h1>
           </div>
-          <Link to="/coins" className="text-[12px] font-bold text-lime">
+          <Link to="/coins" className="text-[12px] font-bold text-[var(--arena-gold)]">
             Wallet
           </Link>
         </div>
@@ -85,16 +94,17 @@ function DailyPage() {
 
       <div className={`px-5 pb-32 pt-5 transition-opacity ${hubRefreshing ? "opacity-90" : ""}`}>
         {celebration ? (
-          <div className="mb-4 rounded-2xl border border-lime/25 bg-lime/10 px-4 py-3 text-center">
-            <p className="text-[13px] font-semibold text-lime">{celebration}</p>
+          <div className="mb-4 rounded-2xl border border-[var(--arena-gold)]/30 bg-[var(--arena-gold)]/12 px-4 py-3 text-center">
+            <p className="text-[13px] font-semibold text-[var(--arena-gold)]">{celebration}</p>
           </div>
         ) : null}
 
+        <EarnGoldPoster variant="daily" ctaTo="/quizzes" ctaLabel="Exit the arena" />
         <ProgressHero hub={hub} missionPct={missionPct} claimPending={claimM.isPending} onClaim={() => claimM.mutate()} />
 
         {hub.quizOfTheDay || hub.certOfTheDay ? (
           <section className="mt-8">
-            <h2 className="text-[12px] font-semibold uppercase tracking-[0.14em] text-ink-muted">Recommended today</h2>
+            <h2 className="text-[12px] font-bold uppercase tracking-[0.14em] text-[var(--arena-muted)]">Recommended today</h2>
             <div className="mt-3 space-y-3">
               {hub.quizOfTheDay ? (
                 <SpotlightCard
@@ -124,12 +134,12 @@ function DailyPage() {
           <section className="mt-8">
             <div className="flex items-end justify-between gap-3">
               <div>
-                <h2 className="text-[12px] font-semibold uppercase tracking-[0.14em] text-ink-muted">Today&apos;s objectives</h2>
-                <p className="mt-1 text-[13px] text-ink-muted">
+                <h2 className="text-[12px] font-bold uppercase tracking-[0.14em] text-[var(--arena-muted)]">Today&apos;s objectives</h2>
+                <p className="mt-1 text-[13px] font-medium text-[var(--arena-muted)]">
                   {hub.missionsDone} of {hub.missionsTotal} complete
                 </p>
               </div>
-              <p className="text-[13px] font-semibold tabular-nums text-foreground">{hub.coinsLeftToday} coins left</p>
+              <p className="text-[13px] font-bold tabular-nums text-[var(--arena-gold)]">{hub.coinsLeftToday} coins left</p>
             </div>
             <div className="mt-3 space-y-2.5">
               {dailyMissions.map((m) => (
@@ -142,7 +152,7 @@ function DailyPage() {
         <section className="mt-8">
           {!hub.perfectDayClaimed && hub.missionsDone >= hub.missionsTotal - 1 && !hub.allMissionsComplete ? (
             <div className="social-card flex items-start gap-3 px-4 py-4">
-              <Star className="mt-0.5 h-4 w-4 shrink-0 text-lime" strokeWidth={1.75} />
+              <Star className="mt-0.5 h-4 w-4 shrink-0 text-[var(--arena-gold)]" strokeWidth={1.75} />
               <div>
                 <p className="text-[14px] font-medium text-foreground">Complete all objectives</p>
                 <p className="mt-1 text-[13px] text-ink-muted">
@@ -152,8 +162,8 @@ function DailyPage() {
               </div>
             </div>
           ) : hub.allMissionsComplete ? (
-            <div className="rounded-2xl border border-lime/25 bg-lime/10 px-4 py-4 text-center">
-              <p className="text-[14px] font-bold text-lime">All objectives complete for today</p>
+            <div className="rounded-2xl border border-[var(--arena-gold)]/25 bg-[var(--arena-gold)]/10 px-4 py-4 text-center">
+              <p className="text-[14px] font-bold text-[var(--arena-gold)]">All objectives complete for today</p>
               {hub.perfectDayClaimed ? (
                 <p className="mt-1 text-[13px] text-ink-muted">+{hub.dailyCompleteBonus} completion bonus earned</p>
               ) : null}
@@ -172,6 +182,7 @@ function DailyPage() {
           <AchievementsLink count={hub.achievementsUnlocked} />
         </div>
       </div>
+      </CinematicTabIntro>
     </MobileShell>
   );
 }
@@ -193,13 +204,13 @@ function ProgressHero({
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <LevelBadge level={hub.level} size="sm" />
-            <span className="text-[15px] font-semibold text-foreground">{hub.levelTitle}</span>
+            <span className="text-[15px] font-semibold text-[var(--arena-text)]">{hub.levelTitle}</span>
           </div>
-          <p className="mt-3 font-serif text-[28px] leading-none tracking-tight text-foreground">
+          <p className="mt-3 text-[28px] font-bold leading-none tracking-tight text-[var(--arena-text)]">
             {hub.streak}
-            <span className="ml-1.5 text-[15px] font-sans font-medium text-ink-muted">day streak</span>
+            <span className="ml-1.5 text-[15px] font-medium text-[var(--arena-muted)]">day streak</span>
           </p>
-          <p className="mt-2 text-[13px] leading-relaxed text-ink-muted">
+          <p className="mt-2 text-[13px] leading-relaxed text-[var(--arena-muted)]">
             {hub.allMissionsComplete
               ? "You've finished everything for today. Come back tomorrow to keep momentum."
               : !hub.checkedInToday
@@ -207,25 +218,23 @@ function ProgressHero({
                 : `${hub.coinsLeftToday} coins still available today · ${hub.missionsDone}/${hub.missionsTotal} objectives done`}
           </p>
         </div>
-        <div className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-orange/15">
-          <Flame className="h-6 w-6 text-orange" strokeWidth={1.75} />
-        </div>
+        <FireFlame className="h-10 w-8" />
       </div>
 
       <div className="mt-5">
-        <div className="mb-2 flex items-center justify-between text-[11px] text-ink-muted">
+        <div className="mb-2 flex items-center justify-between text-[11px] font-medium text-[var(--arena-muted)]">
           <span>Level progress</span>
-          <span>{hub.xpPct}%</span>
+          <span className="tabular-nums text-[var(--arena-text)]">{hub.xpPct}%</span>
         </div>
-        <div className="h-1.5 overflow-hidden rounded-full bg-white/[0.08]">
+        <div className="h-1.5 overflow-hidden rounded-full bg-[var(--arena-border)]">
           <div className="gaming-progress-bar h-full rounded-full transition-all" style={{ width: `${Math.max(hub.xpPct, 4)}%` }} />
         </div>
-        <div className="mt-3 flex items-center justify-between text-[11px] text-ink-muted">
+        <div className="mt-3 flex items-center justify-between text-[11px] font-medium text-[var(--arena-muted)]">
           <span>Today's objectives</span>
-          <span className="font-semibold text-lime">{missionPct}%</span>
+          <span className="font-semibold text-[var(--arena-gold)]">{missionPct}%</span>
         </div>
-        <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/[0.08]">
-          <div className="gaming-progress-bar h-full rounded-full transition-all opacity-80" style={{ width: `${Math.max(missionPct, 4)}%` }} />
+        <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[var(--arena-border)]">
+          <div className="gaming-progress-bar h-full rounded-full transition-all opacity-90" style={{ width: `${Math.max(missionPct, 4)}%` }} />
         </div>
       </div>
 
@@ -248,7 +257,7 @@ function ProgressHero({
             )}
           </button>
         ) : (
-          <span className="inline-flex flex-1 items-center justify-center gap-2 rounded-full border border-lime/25 bg-lime/10 py-3 text-[13px] font-bold text-lime">
+          <span className="inline-flex flex-1 items-center justify-center gap-2 rounded-full border border-[var(--arena-gold)]/30 bg-[var(--arena-gold)]/12 py-3 text-[13px] font-bold text-[var(--arena-gold)]">
             <Check className="h-4 w-4" strokeWidth={2.5} />
             Checked in today
           </span>
@@ -260,11 +269,11 @@ function ProgressHero({
 
 function StatCell({ label, value, suffix }: { label: string; value: number; suffix?: string }) {
   return (
-    <div className="social-card px-4 py-3.5">
-      <p className="text-[11px] font-medium uppercase tracking-[0.1em] text-ink-muted">{label}</p>
-      <p className="mt-1 text-[20px] font-semibold tabular-nums tracking-tight text-foreground">
+    <div className="rounded-2xl border border-[var(--arena-border)] bg-[var(--arena-card)] px-4 py-3.5 shadow-[0_10px_24px_rgba(0,0,0,0.35)]">
+      <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--arena-muted)]">{label}</p>
+      <p className="mt-1 text-[20px] font-bold tabular-nums tracking-tight text-[var(--arena-gold)]">
         {value}
-        {suffix ? <span className="ml-1 text-[11px] font-medium text-ink-muted">{suffix}</span> : null}
+        {suffix ? <span className="ml-1 text-[11px] font-medium text-[var(--arena-muted)]">{suffix}</span> : null}
       </p>
     </div>
   );

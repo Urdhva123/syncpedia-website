@@ -4,6 +4,8 @@ export const keys = {
   rateLimit: (name: string, ip: string) => `syncpedia:rl:${name}:${ip}`,
   jobsPublic: () => "syncpedia:cache:jobs:public",
   jobsAdmin: () => "syncpedia:cache:jobs:admin",
+  gigsPublic: () => "syncpedia:cache:gigs:public",
+  gigsAdmin: () => "syncpedia:cache:gigs:admin",
   reelsPublic: () => "syncpedia:cache:reels:public",
   reelsAdmin: () => "syncpedia:cache:reels:admin",
   paymentsConfig: () => "syncpedia:cache:payments:config",
@@ -12,4 +14,5 @@ export const keys = {
 } as const;
 
 export const jobCacheKeys = [keys.jobsPublic(), keys.jobsAdmin(), keys.marketing()];
+export const gigCacheKeys = [keys.gigsPublic(), keys.gigsAdmin(), keys.marketing()];
 export const reelCacheKeys = [keys.reelsPublic(), keys.reelsAdmin(), keys.marketing()];

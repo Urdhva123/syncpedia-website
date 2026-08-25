@@ -28,7 +28,7 @@ export function SocialSectionLabel({
 }) {
   return (
     <div className="flex items-center justify-between gap-3">
-      <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-ink-muted">
+      <span className="text-[17px] font-bold tracking-tight text-foreground">
         {children}
       </span>
       {action}
@@ -74,7 +74,7 @@ export function SocialPillTabs<T extends string>({
   return (
     <div className={"relative grid rounded-full border border-hairline bg-surface p-1 " + (className ?? "")} style={{ gridTemplateColumns: `repeat(${options.length}, 1fr)` }}>
       <span
-        className="pointer-events-none absolute inset-y-1 left-1 rounded-full bg-orange shadow-[0_4px_16px_rgba(255,102,42,0.35)] transition-transform duration-300 ease-out"
+        className="pointer-events-none absolute inset-y-1 left-1 rounded-full bg-primary shadow-[0_6px_16px_rgba(108,99,255,0.35)] transition-transform duration-300 ease-out"
         style={{
           width: `calc(${100 / options.length}% - 4px)`,
           transform: `translateX(${idx * 100}%)`,
@@ -122,7 +122,7 @@ export function SocialInboxRow({
   const body = (
     <>
       <div className="relative shrink-0">
-        <UserAvatar uniqueId={uniqueId} className="h-11 w-11 ring-2 ring-background" lite />
+        <UserAvatar uniqueId={uniqueId} className="h-11 w-11 ring-2 ring-background" />
         <span className="social-online-dot absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-background bg-success" />
       </div>
       <div className="min-w-0 flex-1">
@@ -172,7 +172,7 @@ export function SocialFollowRequestRow({
   return (
     <SocialCard className="flex items-center justify-between gap-3 p-3">
       <div className="flex min-w-0 items-center gap-3">
-        <UserAvatar uniqueId={uniqueId} className="h-10 w-10" lite />
+        <UserAvatar uniqueId={uniqueId} className="h-10 w-10" />
         <div className="min-w-0">
           <Link
             to="/u/$id"
@@ -328,10 +328,10 @@ export function SocialCircleStrip({
     >
       <div className="flex -space-x-2 shrink-0">
         {avatars.slice(0, 4).map((id) => (
-          <UserAvatar key={id} uniqueId={id} className="h-9 w-9 ring-2 ring-background" lite />
+          <UserAvatar key={id} uniqueId={id} className="h-9 w-9 ring-2 ring-background" />
         ))}
         {avatars.length === 0 ? (
-          <span className="grid h-9 w-9 place-items-center rounded-full bg-orange/15 text-[11px] font-bold text-orange ring-2 ring-background">
+          <span className="grid h-9 w-9 place-items-center rounded-full bg-primary/15 text-[11px] font-bold text-primary ring-2 ring-background">
             +
           </span>
         ) : null}

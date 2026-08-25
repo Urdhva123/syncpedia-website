@@ -505,6 +505,115 @@ export async function deleteJob(id: string): Promise<void> {
   await getPrisma().job.deleteMany({ where: { id } });
 }
 
+/* ---------- Gigs (community earn tab, public API) ---------- */
+
+function gigToJson(g: any) {
+  return {
+    id: g.id,
+    community_slug: g.communitySlug || g.community_slug || "",
+    title: g.title,
+    poster: g.poster || "",
+    description: g.description || "",
+    image_url: g.imageUrl || g.image_url || "",
+    location: g.location || "",
+    duration: g.duration || "",
+    pay: Number(g.pay || 0),
+    coins: Number(g.coins || 0),
+    active: g.active !== false,
+    created_at: toIso(g.createdAt || g.created_at) || new Date().toISOString(),
+    updatedAt: toIso(g.updatedAt),
+  };
+}
+
+export async function listGigs(all = false): Promise<any[]> {
+  if (!isPrismaConfigured()) {
+    const gigs = json.readJson<any[]>("gigs.json", []);
+    return all ? gigs : gigs.filter((g) => g.active !== false);
+  }
+  const rows = await getPrisma().gig.findMany({
+    where: all ? undefined : { active: true },
+    orderBy: { createdAt: "desc" },
+  });
+  return rows.map(gigToJson);
+}
+
+export async function getGigById(id: string): Promise<any | null> {
+  const all = await listGigs(true);
+  return all.find((g) => g.id === id) ?? null;
+}
+
+export async function createGig(gig: any): Promise<any> {
+  const row = {
+    id: gig.id,
+    communitySlug: gig.communitySlug || gig.community_slug || "",
+    title: gig.title,
+    poster: gig.poster || "",
+    description: gig.description || "",
+    imageUrl: gig.imageUrl || gig.image_url || "",
+    location: gig.location || "",
+    duration: gig.duration || "",
+    pay: Math.max(0, Math.floor(Number(gig.pay) || 0)),
+    coins: Math.max(0, Math.floor(Number(gig.coins) || 0)),
+    active: gig.active !== false,
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  };
+  if (!isPrismaConfigured()) {
+    const gigs = json.readJson<any[]>("gigs.json", []);
+    const mapped = gigToJson(row);
+    gigs.unshift(mapped);
+    json.writeJson("gigs.json", gigs);
+    return mapped;
+  }
+  const created = await getPrisma().gig.create({ data: row });
+  return gigToJson(created);
+}
+
+export async function updateGig(id: string, data: any): Promise<any | null> {
+  if (!isPrismaConfigured()) {
+    const gigs = json.readJson<any[]>("gigs.json", []);
+    const idx = gigs.findIndex((g) => g.id === id);
+    if (idx < 0) return null;
+    gigs[idx] = { ...gigs[idx], ...data, id, updatedAt: new Date().toISOString() };
+    json.writeJson("gigs.json", gigs);
+    return gigs[idx];
+  }
+  try {
+    const existing = await getPrisma().gig.findUnique({ where: { id } });
+    if (!existing) return null;
+    const updated = await getPrisma().gig.update({
+      where: { id },
+      data: {
+        title: data.title ?? existing.title,
+        poster: data.poster ?? existing.poster,
+        description: data.description ?? existing.description,
+        imageUrl: data.imageUrl ?? data.image_url ?? existing.imageUrl,
+        location: data.location ?? existing.location,
+        duration: data.duration ?? existing.duration,
+        pay: data.pay !== undefined ? Math.max(0, Math.floor(Number(data.pay) || 0)) : existing.pay,
+        coins: data.coins !== undefined ? Math.max(0, Math.floor(Number(data.coins) || 0)) : existing.coins,
+        communitySlug: data.communitySlug ?? data.community_slug ?? existing.communitySlug,
+        active: data.active ?? existing.active,
+        updatedAt: new Date(),
+      },
+    });
+    return gigToJson(updated);
+  } catch {
+    return null;
+  }
+}
+
+export async function deleteGig(id: string): Promise<void> {
+  if (!isPrismaConfigured()) {
+    json.writeJson(
+      "gigs.json",
+      json.readJson<any[]>("gigs.json", []).filter((g) => g.id !== id),
+    );
+    return;
+  }
+  await getPrisma().gig.deleteMany({ where: { id } });
+}
+
 /* ---------- Reels ---------- */
 
 export async function listReels(all = false): Promise<any[]> {
@@ -531,7 +640,7 @@ export async function listReels(all = false): Promise<any[]> {
   }
   const rows = await getPrisma().reel.findMany({
     where: all ? undefined : { active: true },
-    orderBy: { name: "asc" },
+    orderBy: { updatedAt: "desc" },
   });
   return rows.map(reelToJson);
 }
@@ -613,6 +722,8 @@ export async function listPurchasesByEmail(email: string): Promise<any[]> {
 export async function createPurchase(record: any): Promise<any> {
   if (!isPrismaConfigured()) {
     const purchases = json.readJson<any[]>("purchases.json", []);
+    const existing = purchases.find((p) => p.paymentId && p.paymentId === record.paymentId);
+    if (existing) return existing;
     purchases.unshift(record);
     json.writeJson("purchases.json", purchases.slice(0, 10000));
     return record;

@@ -1,0 +1,1802 @@
+[
+{
+"id": "q001",
+"type": "mcq",
+"prompt": "In the CIA triad, which property is primarily violated when an attacker silently alters financial records without making systems unavailable?",
+"options": [
+"Integrity, because the data was modified without authorization",
+"Non-repudiation, because the attacker denied making the change",
+"Confidentiality, because the records were accessed",
+"Availability, because the data can no longer be trusted for operations"
+],
+"answer": 0
+},
+{
+"id": "q002",
+"type": "mcq",
+"prompt": "A ransomware incident that encrypts file servers until they cannot serve users primarily impacts which CIA triad property first?",
+"options": [
+"Availability of systems and data",
+"Confidentiality of backup catalogs only",
+"Authenticity of DNS records",
+"Integrity of cryptographic keys"
+],
+"answer": 0
+},
+{
+"id": "q003",
+"type": "mcq",
+"prompt": "Which statement best distinguishes authentication from authorization in the AAA model?",
+"options": [
+"Authentication grants permissions; authorization proves identity",
+"Authentication proves identity; authorization decides what an identity may do",
+"Authentication logs actions; authorization encrypts sessions",
+"Authentication and authorization are interchangeable terms for access control"
+],
+"answer": 1
+},
+{
+"id": "q004",
+"type": "mcq",
+"prompt": "Accounting (auditing) in AAA is best described as which of the following?",
+"options": [
+"Blocking traffic at a network perimeter",
+"Recording who did what, when, and from where for later review",
+"Hashing passwords before they are stored",
+"Issuing X.509 certificates to users"
+],
+"answer": 1
+},
+{
+"id": "q005",
+"type": "mcq",
+"prompt": "The principle of least privilege requires that a service account should:",
+"options": [
+"Share a human administrator’s credentials to simplify rotation",
+"Be granted every permission that any related microservice uses",
+"Inherit Domain Admin rights so it never fails a task",
+"Hold only the permissions required for its defined function, and nothing more"
+],
+"answer": 3
+},
+{
+"id": "q006",
+"type": "mcq",
+"prompt": "Privilege creep is best mitigated by which ongoing control?",
+"options": [
+"Periodic access reviews and removal of unused entitlements",
+"Granting standing admin rights to all engineers",
+"Replacing MFA with longer passwords",
+"Disabling all logging to reduce noise"
+],
+"answer": 0
+},
+{
+"id": "q007",
+"type": "mcq",
+"prompt": "Defense in depth is most accurately described as:",
+"options": [
+"Relying on a single best-in-class firewall so inner systems need no controls",
+"Layering independent controls so failure of one layer does not cause total compromise",
+"Encrypting only data at rest and ignoring data in transit",
+"Trusting any host that successfully joined the corporate VPN"
+],
+"answer": 1
+},
+{
+"id": "q008",
+"type": "mcq",
+"prompt": "Fail-safe defaults in access control mean that when a decision cannot be made safely, the system should:",
+"options": [
+"Prompt the user to disable the security feature",
+"Allow the request so users are not inconvenienced",
+"Deny the request unless an explicit permit rule matches",
+"Cache the last successful decision indefinitely"
+],
+"answer": 2
+},
+{
+"id": "q009",
+"type": "mcq",
+"prompt": "Which pairing correctly matches the terms threat, vulnerability, and risk?",
+"options": [
+"Threat = CVSS score; vulnerability = phishing email; risk = encryption algorithm",
+"Threat = residual control; vulnerability = asset value; risk = a CVE identifier",
+"Threat = weakness; vulnerability = likelihood × impact; risk = adversary",
+"Threat = potential cause of harm; vulnerability = weakness that can be exploited; risk = expected harm given likelihood and impact"
+],
+"answer": 3
+},
+{
+"id": "q010",
+"type": "mcq",
+"prompt": "Residual risk is the risk that remains after:",
+"options": [
+"Selected controls have been applied",
+"A CVE ID has been assigned",
+"The CIA triad has been defined",
+"Assets have been classified as public"
+],
+"answer": 0
+},
+{
+"id": "q011",
+"type": "mcq",
+"prompt": "In STRIDE threat modeling, spoofing primarily targets which security property?",
+"options": [
+"Availability",
+"Integrity of stored backups",
+"Authentication / authenticity of identity",
+"Non-repudiation of audit logs only"
+],
+"answer": 2
+},
+{
+"id": "q012",
+"type": "mcq",
+"prompt": "Which STRIDE category best describes an attacker denying they performed an action because logs cannot bind the action to them?",
+"options": [
+"Elevation of privilege",
+"Tampering",
+"Information disclosure",
+"Repudiation"
+],
+"answer": 3
+},
+{
+"id": "q013",
+"type": "mcq",
+"prompt": "Elevation of privilege in STRIDE is best defined as:",
+"options": [
+"Encoding data as Base64",
+"Rotating TLS certificates on schedule",
+"Reading data the user already owns",
+"Gaining permissions beyond those authorized for the identity"
+],
+"answer": 3
+},
+{
+"id": "q014",
+"type": "mcq",
+"prompt": "DREAD is used in some threat-modeling practices primarily as:",
+"options": [
+"A qualitative scoring scheme for ranking identified threats",
+"A replacement for the CIA triad",
+"A network segmentation architecture",
+"A cryptographic mode of operation"
+],
+"answer": 0
+},
+{
+"id": "q015",
+"type": "mcq",
+"prompt": "A trust boundary in threat modeling is best described as:",
+"options": [
+"The physical wall of a data center",
+"A place where data or control passes between components with different trust levels",
+"The expiration date on a certificate",
+"A GDPR lawful basis for processing"
+],
+"answer": 1
+},
+{
+"id": "q016",
+"type": "mcq",
+"prompt": "Which activity is the core purpose of threat modeling early in design?",
+"options": [
+"Replacing code review with automated formatting",
+"Generating exploit payloads for unit tests",
+"Identifying assets, threats, and mitigations before code is frozen",
+"Measuring CVSS temporal scores for production CVEs only"
+],
+"answer": 2
+},
+{
+"id": "q017",
+"type": "mcq",
+"prompt": "Which statement correctly contrasts hashing, encryption, and encoding?",
+"options": [
+"Encoding is one-way; hashing uses a shared secret; encryption is always public-key",
+"All three provide equivalent confidentiality if the algorithm is secret",
+"Hashing is reversible with a public key; encoding provides confidentiality; encryption is a display format",
+"Hashing is one-way; encryption is reversible with the correct key; encoding is a reversible representation and is not a confidentiality control"
+],
+"answer": 3
+},
+{
+"id": "q018",
+"type": "mcq",
+"prompt": "Why is Base64 encoding of a secret insufficient as a confidentiality control?",
+"options": [
+"Encoding is a well-known reversible mapping, not a keyed cryptographic transform",
+"Base64 automatically publishes the value to certificate transparency logs",
+"Encoding algorithms violate Kerckhoffs’s principle by design",
+"Base64 increases ciphertext size beyond TLS limits"
+],
+"answer": 0
+},
+{
+"id": "q019",
+"type": "mcq",
+"prompt": "Symmetric cryptography is distinguished from asymmetric cryptography by:",
+"options": [
+"Using the same secret key for encryption and decryption versus using a related public/private key pair",
+"Being slower than hashing in all cases",
+"Providing non-repudiation without any additional constructs",
+"Requiring a certificate authority for every local disk encryption"
+],
+"answer": 0
+},
+{
+"id": "q020",
+"type": "mcq",
+"prompt": "A practical reason hybrid cryptosystems combine asymmetric and symmetric algorithms is that:",
+"options": [
+"Certificates become unnecessary once AES is selected",
+"Symmetric algorithms cannot protect confidentiality at all",
+"Asymmetric operations are typically used to protect or agree a session key, then bulk data is encrypted with faster symmetric ciphers",
+"Hashing replaces TLS whenever hybrid crypto is used"
+],
+"answer": 2
+},
+{
+"id": "q021",
+"type": "mcq",
+"prompt": "Kerckhoffs’s principle states that a cryptosystem should remain secure even if:",
+"options": [
+"Nonces are reused in every message",
+"Random number generators are replaced with constants",
+"The secret keys are published",
+"The algorithm and implementation details are known to the adversary, so long as the keys remain secret"
+],
+"answer": 3
+},
+{
+"id": "q022",
+"type": "mcq",
+"prompt": "In modern protocol design, a nonce is best described as:",
+"options": [
+"A value intended to be used only once in a cryptographic context to prevent replay or reuse issues",
+"A password hash iteration count",
+"A certificate revocation list URL",
+"A long-term private key stored in a HSM"
+],
+"answer": 0
+},
+{
+"id": "q023",
+"type": "mcq",
+"prompt": "Reusing an initialization vector (IV) with a mode that requires uniqueness (such as many stream-like constructions) is dangerous primarily because it can:",
+"options": [
+"Increase certificate chain length",
+"Undermine confidentiality guarantees of the mode, potentially leaking information about plaintexts",
+"Convert hashing into encryption",
+"Disable HSTS on the client"
+],
+"answer": 1
+},
+{
+"id": "q024",
+"type": "mcq",
+"prompt": "HMAC primarily provides which security services when a shared secret is known only to sender and receiver?",
+"options": [
+"Availability of the hashing algorithm under DDoS",
+"Public non-repudiation equivalent to a legal digital signature by a third party",
+"Integrity and authenticity of a message (detecting tampering by parties without the key)",
+"Confidentiality of the message body without any cipher"
+],
+"answer": 2
+},
+{
+"id": "q025",
+"type": "mcq",
+"prompt": "A digital signature created with a signer’s private key is verified with:",
+"options": [
+"A randomly generated symmetric session key unknown to the verifier",
+"A CRC32 checksum of the certificate subject name",
+"The same private key on the verifier’s machine",
+"The signer’s corresponding public key"
+],
+"answer": 3
+},
+{
+"id": "q026",
+"type": "mcq",
+"prompt": "Compared with an HMAC using a shared secret, a public-key digital signature uniquely supports:",
+"options": [
+"Verification by parties who do not hold the signer’s private key, supporting non-repudiation arguments",
+"One-way password storage",
+"Automatic patching of CVEs",
+"Faster bulk encryption of video streams"
+],
+"answer": 0
+},
+{
+"id": "q027",
+"type": "mcq",
+"prompt": "Authenticated encryption (AEAD) constructions are preferred over ‘encrypt then forget authentication’ because they:",
+"options": [
+"Replace certificates with encoding",
+"Provide confidentiality together with integrity/authenticity of the ciphertext",
+"Make IVs optional in all modes",
+"Eliminate the need for key management"
+],
+"answer": 1
+},
+{
+"id": "q028",
+"type": "mcq",
+"prompt": "Perfect forward secrecy (PFS) in a protocol means that compromise of a long-term private key should not:",
+"options": [
+"Change the CVSS vector of unrelated CVEs",
+"Prevent issuance of new certificates",
+"Allow decryption of past session traffic that used ephemeral key agreement",
+"Affect OCSP responder availability"
+],
+"answer": 2
+},
+{
+"id": "q029",
+"type": "mcq",
+"prompt": "During a typical TLS handshake, the server certificate is used primarily to:",
+"options": [
+"Store user passwords in the browser",
+"Replace the need for symmetric session keys",
+"Compress HTTP responses",
+"Bind a public key to a claimed server identity so the client can authenticate the server"
+],
+"answer": 3
+},
+{
+"id": "q030",
+"type": "mcq",
+"prompt": "After a successful TLS handshake, application data is typically protected by:",
+"options": [
+"Symmetric session keys derived for that connection (often with AEAD ciphers)",
+"The CA’s root private key encrypting every record",
+"Client-side HTML comments",
+"Only Base64 encoding of HTTP bodies"
+],
+"answer": 0
+},
+{
+"id": "q031",
+"type": "mcq",
+"prompt": "In PKI, a Certificate Authority (CA) is trusted to:",
+"options": [
+"Host all corporate email",
+"Vouch that a public key belongs to an identified subject, via a signed certificate",
+"Generate every user’s TOTP seeds in the browser",
+"Perform packet filtering at Layer 3"
+],
+"answer": 1
+},
+{
+"id": "q032",
+"type": "mcq",
+"prompt": "A certificate chain is validated by checking, among other things, that:",
+"options": [
+"TLS record version is 1.0",
+"Each certificate is signed by the issuer above it, ending at a locally trusted root, and that certificates are in validity period and not revoked (as policy requires)",
+"The leaf certificate’s private key is embedded in the certificate file",
+"The subject CN equals the CA organization name"
+],
+"answer": 1
+},
+{
+"id": "q033",
+"type": "mcq",
+"prompt": "Certificate revocation (via CRL or OCSP, conceptually) exists because:",
+"options": [
+"HSTS cannot be enabled without revocation",
+"Hashing algorithms require periodic certificate deletion",
+"Public keys expire every 30 seconds by protocol",
+"A still-unexpired certificate may need to be untrusted after key compromise or misuse"
+],
+"answer": 3
+},
+{
+"id": "q034",
+"type": "mcq",
+"prompt": "Certificate pinning, used carefully in some apps, is intended to:",
+"options": [
+"Reduce reliance on the full public CA ecosystem by expecting a specific key or issuer for a service",
+"Disable TLS 1.3",
+"Convert HTTP into FTP",
+"Replace all CA trust with a single hardcoded password"
+],
+"answer": 0
+},
+{
+"id": "q035",
+"type": "mcq",
+"prompt": "Why are fast general-purpose hashes such as unsalted SHA-256 a poor choice for storing user passwords?",
+"options": [
+"They cannot produce a fixed-length output",
+"They are designed to be fast, which helps offline guessing, and without a unique salt identical passwords collide in the database",
+"They are illegal to use under GDPR in all cases",
+"They provide encryption rather than hashing"
+],
+"answer": 1
+},
+{
+"id": "q036",
+"type": "mcq",
+"prompt": "A unique per-password salt is used mainly to:",
+"options": [
+"Prove non-repudiation to a third party",
+"Encrypt the password with AES-ECB",
+"Ensure identical passwords do not hash to the same stored value and to frustrate precomputed lookup tables",
+"Replace MFA"
+],
+"answer": 2
+},
+{
+"id": "q037",
+"type": "mcq",
+"prompt": "Password hashing functions such as bcrypt or Argon2 are designed to be:",
+"options": [
+"Reversible by the help desk without a key",
+"Identical to HMAC-SHA256 with an empty key",
+"As fast as MD5 so login never waits",
+"Deliberately slow and, for Argon2, memory-hard, to raise the cost of offline guessing"
+],
+"answer": 3
+},
+{
+"id": "q038",
+"type": "mcq",
+"prompt": "Key stretching in password storage refers to:",
+"options": [
+"Iterating a slow KDF so each guess is expensive for an attacker who stole the hash database",
+"Extending RSA moduli by concatenating usernames",
+"Padding TLS records to MTU size",
+"Publishing iteration counts in Certificate Transparency"
+],
+"answer": 0
+},
+{
+"id": "q039",
+"type": "mcq",
+"prompt": "Multi-factor authentication is strongest when factors come from independent categories such as:",
+"options": [
+"Two different passwords on the same login form",
+"Something you know, something you have, and/or something you are",
+"The same TOTP seed printed twice",
+"Username plus a security question derived from the username"
+],
+"answer": 1
+},
+{
+"id": "q040",
+"type": "mcq",
+"prompt": "TOTP (Time-based One-Time Password) typically depends on:",
+"options": [
+"Hashing the user’s password with MD5 each minute",
+"A shared secret and synchronized time windows to produce short-lived codes",
+"The CA revoking a certificate every 30 seconds",
+"SMS being the only standards-based factor"
+],
+"answer": 1
+},
+{
+"id": "q041",
+"type": "mcq",
+"prompt": "A phishing-resistant MFA approach among the following is conceptually closest to:",
+"options": [
+"Emailing a six-digit code that remains valid for a day",
+"A second password stored in the same password manager note as the first",
+"SMS one-time codes typed into any website that asks",
+"Origin-bound cryptographic authenticators (for example WebAuthn/passkeys) that will not sign for the wrong site"
+],
+"answer": 3
+},
+{
+"id": "q042",
+"type": "mcq",
+"prompt": "Single Sign-On (SSO) primarily aims to:",
+"options": [
+"Allow one authenticated session at an identity provider to grant access to multiple relying applications",
+"Eliminate authorization checks inside each application",
+"Replace TLS with encoding",
+"Give every application a copy of the user’s password"
+],
+"answer": 0
+},
+{
+"id": "q043",
+"type": "mcq",
+"prompt": "OAuth 2.0 is best characterized as:",
+"options": [
+"An authentication protocol that always issues ID tokens by definition",
+"A delegated authorization framework for granting limited access to resources without sharing the resource owner’s password with the client",
+"A replacement for TLS certificates",
+"A password-hashing algorithm"
+],
+"answer": 1
+},
+{
+"id": "q044",
+"type": "mcq",
+"prompt": "OpenID Connect (OIDC) adds which layer on top of OAuth 2.0?",
+"options": [
+"A disk-encryption standard",
+"A Layer 3 tunneling protocol",
+"An identity layer so clients can authenticate users and obtain identity claims (typically via an ID token)",
+"A WAF signature pack"
+],
+"answer": 2
+},
+{
+"id": "q045",
+"type": "mcq",
+"prompt": "In OIDC, an ID token is primarily intended to convey:",
+"options": [
+"The user’s password hash",
+"CVSS metrics for the identity provider",
+"Firewall allowlist entries",
+"Identity claims about the authenticated user to the client"
+],
+"answer": 3
+},
+{
+"id": "q046",
+"type": "mcq",
+"prompt": "An access token in OAuth-style designs is conceptually used to:",
+"options": [
+"Authorize calls to a resource server within a scope and lifetime",
+"Replace HTTPS for API traffic",
+"Store backups offsite",
+"Prove the client’s TLS certificate chain to a CA"
+],
+"answer": 0
+},
+{
+"id": "q047",
+"type": "mcq",
+"prompt": "A secure session identifier in a browser cookie should typically be:",
+"options": [
+"The user’s password in plaintext so the server can re-hash it each request",
+"A high-entropy unpredictable value, sent with Secure and HttpOnly flags where applicable",
+"A sequential integer starting at 1",
+"The last four digits of a national ID"
+],
+"answer": 1
+},
+{
+"id": "q048",
+"type": "mcq",
+"prompt": "The HttpOnly cookie attribute is intended to:",
+"options": [
+"Pin the cookie to a client certificate",
+"Force the cookie to be sent only over HTTP, never HTTPS",
+"Reduce exposure of the cookie to client-side scripts by making it inaccessible to JavaScript",
+"Disable SameSite protections"
+],
+"answer": 2
+},
+{
+"id": "q049",
+"type": "mcq",
+"prompt": "The Secure cookie attribute instructs the browser to:",
+"options": [
+"Allow JavaScript to read the cookie",
+"Skip CSRF protections",
+"Store the cookie in TPM-sealed storage only",
+"Send the cookie only over HTTPS (or other secure contexts as defined by the browser)"
+],
+"answer": 3
+},
+{
+"id": "q050",
+"type": "mcq",
+"prompt": "SameSite cookie policies help mitigate CSRF by:",
+"options": [
+"Restricting when cookies are attached to cross-site requests",
+"Replacing output encoding",
+"Disabling all third-party JavaScript legally required for analytics",
+"Encrypting cookie values with the user’s password"
+],
+"answer": 0
+},
+{
+"id": "q051",
+"type": "mcq",
+"prompt": "Session fixation defenses typically include:",
+"options": [
+"Reusing the pre-login session ID after authentication",
+"Issuing a new session identifier after a successful login",
+"Putting the session ID in the URL for bookmarking",
+"Disabling TLS so identifiers cannot be sniffed twice"
+],
+"answer": 1
+},
+{
+"id": "q052",
+"type": "mcq",
+"prompt": "In the OWASP Top 10 (2021), Broken Access Control is listed first largely because:",
+"options": [
+"It is synonymous with encoding errors",
+"It is a cryptographic primitive",
+"Missing or incorrect authorization checks are among the most common and impactful web failures",
+"It only affects desktop applications"
+],
+"answer": 2
+},
+{
+"id": "q053",
+"type": "mcq",
+"prompt": "Cryptographic Failures in the OWASP Top 10 conceptually include:",
+"options": [
+"Enabling CSP report-only mode",
+"Deploying a WAF in monitoring mode",
+"Using parameterized queries",
+"Sensitive data exposed due to missing, weak, or misapplied cryptography"
+],
+"answer": 3
+},
+{
+"id": "q054",
+"type": "mcq",
+"prompt": "Injection (OWASP) is best defined as:",
+"options": [
+"Untrusted data being interpreted as commands or queries in an interpreter (SQL, OS, LDAP, etc.)",
+"TLS terminating at a load balancer",
+"Rotating HMAC keys",
+"A user uploading a profile photo"
+],
+"answer": 0
+},
+{
+"id": "q055",
+"type": "mcq",
+"prompt": "Insecure Design in the OWASP Top 10 emphasizes that:",
+"options": [
+"Implementation bugs are the only source of vulnerabilities",
+"Missing threat modeling and security requirements can leave an application unsafe even if code is ‘clean’",
+"Firewalls make design reviews unnecessary",
+"Encoding is a substitute for authentication"
+],
+"answer": 1
+},
+{
+"id": "q056",
+"type": "mcq",
+"prompt": "Security Misconfiguration is exemplified by:",
+"options": [
+"Mandatory access reviews",
+"Using Argon2id with unique salts",
+"Leaving default credentials, unnecessary services, or verbose error stacks enabled in production",
+"Enforcing HSTS with preload after review"
+],
+"answer": 2
+},
+{
+"id": "q057",
+"type": "mcq",
+"prompt": "Vulnerable and Outdated Components (OWASP) is mitigated primarily by:",
+"options": [
+"Disabling all logging",
+"Storing secrets in git to track versions",
+"Never applying patches in production",
+"Inventory, monitoring, and timely upgrading of libraries and platforms with known CVEs"
+],
+"answer": 3
+},
+{
+"id": "q058",
+"type": "mcq",
+"prompt": "Identification and Authentication Failures include which of the following?",
+"options": [
+"Credential stuffing success due to reused passwords and missing MFA or breach detection",
+"Parameterized queries",
+"Network microsegmentation",
+"Correct use of WebAuthn"
+],
+"answer": 0
+},
+{
+"id": "q059",
+"type": "mcq",
+"prompt": "Software and Data Integrity Failures (OWASP A08 conceptually) concern:",
+"options": [
+"Failure to verify the integrity of updates, CI/CD artifacts, or deserialized data",
+"Using HMAC for API request signing correctly",
+"Enforcing least privilege on a job role",
+"HSTS preload lists"
+],
+"answer": 0
+},
+{
+"id": "q060",
+"type": "mcq",
+"prompt": "Security Logging and Monitoring Failures matter because:",
+"options": [
+"CVSS scores cannot be assigned if logs exist",
+"Logs replace the need for access control",
+"Without reliable detection telemetry, incidents may go unnoticed and response is delayed",
+"SIEM products encrypt all application data at rest automatically"
+],
+"answer": 2
+},
+{
+"id": "q061",
+"type": "mcq",
+"prompt": "Server-Side Request Forgery (SSRF) is the situation in which:",
+"options": [
+"SQL is concatenated with user input",
+"A script runs in another user’s browser from stored HTML",
+"A user’s browser is tricked into submitting a state-changing request to a site where they are logged in",
+"A server is induced to make a request to an attacker-influenced URL, often reaching internal services"
+],
+"answer": 3
+},
+{
+"id": "q062",
+"type": "mcq",
+"prompt": "A primary conceptual defense against SSRF is:",
+"options": [
+"Allowlisting permitted destinations and blocking access to internal/metadata address ranges from the fetcher",
+"Using alert() in Content-Security-Policy",
+"Storing session IDs in localStorage",
+"Disabling HTTPS on internal APIs"
+],
+"answer": 0
+},
+{
+"id": "q063",
+"type": "mcq",
+"prompt": "Cross-Site Scripting (XSS) is best defined as:",
+"options": [
+"A server fetching an internal URL on an attacker’s behalf",
+"Injection of untrusted content that a victim’s browser executes or interprets as script in the application’s origin",
+"Guessing object IDs to access another user’s records",
+"A TLS downgrade on the load balancer"
+],
+"answer": 1
+},
+{
+"id": "q064",
+"type": "mcq",
+"prompt": "Reflected XSS differs from stored XSS in that reflected XSS typically:",
+"options": [
+"Cannot be mitigated by output encoding",
+"Persists in a database and hits every future visitor of a page",
+"Is included in an immediate response to a crafted request (for example a malicious URL) rather than stored for later victims",
+"Only occurs in REST APIs with JSON"
+],
+"answer": 2
+},
+{
+"id": "q065",
+"type": "mcq",
+"prompt": "DOM-based XSS is characterized by:",
+"options": [
+"SSRF against the metadata service",
+"Missing HSTS only",
+"The server always storing the payload in SQL",
+"Unsafe client-side script handling data (location, fragment, etc.) in a way that executes attacker-controlled content"
+],
+"answer": 3
+},
+{
+"id": "q066",
+"type": "mcq",
+"prompt": "The most reliable application-level defense against XSS among the following is:",
+"options": [
+"Context-appropriate output encoding/escaping plus a strict Content-Security-Policy",
+"Disabling cookies entirely",
+"Using MD5 for session IDs",
+"Blacklisting the string ‘script’ in a regex and nothing else"
+],
+"answer": 0
+},
+{
+"id": "q067",
+"type": "mcq",
+"prompt": "Content-Security-Policy (CSP) helps mitigate XSS by:",
+"options": [
+"Encrypting HTML with the user’s password",
+"Restricting which sources may load scripts and often banning inline script unless a nonce/hash allows it",
+"Replacing TLS",
+"Granting CORS access to all origins"
+],
+"answer": 1
+},
+{
+"id": "q068",
+"type": "mcq",
+"prompt": "Cross-Site Request Forgery (CSRF) is best described as:",
+"options": [
+"Brute-forcing TOTP by trying all 6-digit codes on a rate-unlimited API without detection",
+"Forcing a victim’s authenticated browser to send an unwanted state-changing request to a trusted site",
+"Injecting SQL into a search box",
+"A server-side fetch to an internal IP"
+],
+"answer": 1
+},
+{
+"id": "q069",
+"type": "mcq",
+"prompt": "A standard defense against CSRF on cookie-authenticated state-changing requests is:",
+"options": [
+"Disabling HTTPS",
+"Putting secrets in GET query strings for cacheability",
+"Relying only on security-through-obscurity URLs",
+"Anti-CSRF tokens bound to the session and/or SameSite cookies plus checking the Origin/Referer as policy allows"
+],
+"answer": 3
+},
+{
+"id": "q070",
+"type": "mcq",
+"prompt": "SQL injection occurs when:",
+"options": [
+"Untrusted input is incorporated into a SQL statement so it can change the query’s structure or meaning",
+"A WAF is placed in front of an application",
+"Passwords are hashed with Argon2",
+"TLS 1.3 is enabled"
+],
+"answer": 0
+},
+{
+"id": "q071",
+"type": "mcq",
+"prompt": "The preferred primary control to prevent SQL injection is:",
+"options": [
+"Manually escaping quotes with ad-hoc string replace in every language",
+"Parameterized queries / prepared statements (and ORM APIs that bind parameters) so data is never treated as SQL code",
+"Hiding the database error messages only",
+"Using HTTP instead of HTTPS so queries are shorter"
+],
+"answer": 1
+},
+{
+"id": "q072",
+"type": "mcq",
+"prompt": "Input allowlisting is generally stronger than denylisting because:",
+"options": [
+"Denylists are required by Kerckhoffs’s principle",
+"Denylists automatically cover unknown encodings and future bypasses",
+"Allowlists define known-good values, whereas denylists miss variants an attacker may still use",
+"Allowlists disable logging"
+],
+"answer": 2
+},
+{
+"id": "q073",
+"type": "mcq",
+"prompt": "Insecure Direct Object Reference (IDOR) is a form of broken access control in which:",
+"options": [
+"TLS certificates expire",
+"A SIEM drops debug logs",
+"CSP blocks all images",
+"A user can access another object by supplying its identifier without an authorization check that the user may access that object"
+],
+"answer": 3
+},
+{
+"id": "q074",
+"type": "mcq",
+"prompt": "The correct mitigation for IDOR is:",
+"options": [
+"Enforcing authorization on every request: the authenticated principal must be allowed to act on that specific object",
+"Disabling primary keys in the database",
+"Encoding object IDs as Base64",
+"Using longer numeric IDs so they are ‘hard to guess’ as the only control"
+],
+"answer": 0
+},
+{
+"id": "q075",
+"type": "mcq",
+"prompt": "HTTP Strict-Transport-Security (HSTS) instructs compatible browsers to:",
+"options": [
+"Prefer HTTP for first visits always",
+"Use HTTPS for subsequent requests to the host (and optionally include subdomains) for the max-age period",
+"Disable certificate validation",
+"Allow mixed active HTTP scripts freely"
+],
+"answer": 1
+},
+{
+"id": "q076",
+"type": "mcq",
+"prompt": "HSTS preload lists exist to address the limitation that:",
+"options": [
+"OCSP is incompatible with HTTPS",
+"TLS cannot encrypt POST bodies",
+"The first visit to a site may still occur over HTTP before the HSTS header is seen, unless the host is preloaded",
+"Cookies cannot be marked Secure"
+],
+"answer": 2
+},
+{
+"id": "q077",
+"type": "mcq",
+"prompt": "X-Frame-Options (and the CSP frame-ancestors directive) are intended to reduce:",
+"options": [
+"SSRF to link-local addresses",
+"Weak password hashing",
+"SQL injection in stored procedures",
+"Clickjacking by controlling whether the page may be embedded in a frame"
+],
+"answer": 3
+},
+{
+"id": "q078",
+"type": "mcq",
+"prompt": "The Referrer-Policy header is used to:",
+"options": [
+"Control how much referrer information is sent in subsequent requests, reducing leakage of URLs or tokens in query strings",
+"Force MFA",
+"Sign JWTs",
+"Replace CORS"
+],
+"answer": 0
+},
+{
+"id": "q079",
+"type": "mcq",
+"prompt": "X-Content-Type-Options: nosniff is intended to:",
+"options": [
+"Compress images",
+"Reduce MIME sniffing so browsers treat responses according to the declared Content-Type",
+"Enable IPv6",
+"Pin public keys"
+],
+"answer": 1
+},
+{
+"id": "q080",
+"type": "mcq",
+"prompt": "Permissions-Policy (formerly Feature-Policy) conceptually allows a site to:",
+"options": [
+"Terminate TLS",
+"Issue client certificates",
+"Disable or constrain powerful browser features (camera, geolocation, etc.) for the document and embeds",
+"Hash passwords on the server"
+],
+"answer": 2
+},
+{
+"id": "q081",
+"type": "mcq",
+"prompt": "A network firewall’s core function is to:",
+"options": [
+"Issue OIDC ID tokens",
+"Perform code review",
+"Hash passwords with bcrypt",
+"Permit or deny traffic according to policy (addresses, ports, protocols, and in some products application context)"
+],
+"answer": 3
+},
+{
+"id": "q082",
+"type": "mcq",
+"prompt": "A stateful firewall differs from a simple packet filter by:",
+"options": [
+"Tracking connection state so return traffic for allowed sessions can be handled according to that state",
+"Replacing IDS entirely",
+"Encrypting all payloads with the firewall’s private key",
+"Ignoring TCP handshake state"
+],
+"answer": 0
+},
+{
+"id": "q083",
+"type": "mcq",
+"prompt": "An Intrusion Detection System (IDS) is designed to:",
+"options": [
+"Silently block all traffic by default",
+"Monitor traffic or hosts and alert on suspected malicious activity without necessarily blocking it",
+"Replace application authorization checks",
+"Store user passwords"
+],
+"answer": 1
+},
+{
+"id": "q084",
+"type": "mcq",
+"prompt": "An Intrusion Prevention System (IPS) differs from an IDS primarily by:",
+"options": [
+"Issuing X.509 certificates",
+"Being unable to use signatures",
+"Sitting in-line (typically) and being able to block or drop traffic that matches policy, not only alert",
+"Only inspecting encrypted payloads it cannot decrypt"
+],
+"answer": 2
+},
+{
+"id": "q085",
+"type": "mcq",
+"prompt": "Signature-based detection is limited because:",
+"options": [
+"It always has a lower false-positive rate than every other method",
+"It requires the attacker’s private key",
+"It cannot detect known malware families at all",
+"It may miss novel or obfuscated activity that does not match existing signatures"
+],
+"answer": 3
+},
+{
+"id": "q086",
+"type": "mcq",
+"prompt": "Anomaly-based detection typically flags:",
+"options": [
+"Deviations from a learned or specified baseline of ‘normal’ behavior",
+"Expired certificates exclusively",
+"Missing HSTS headers",
+"Only exact hash matches of malware"
+],
+"answer": 0
+},
+{
+"id": "q087",
+"type": "mcq",
+"prompt": "A Web Application Firewall (WAF) operates primarily at:",
+"options": [
+"Physical cable layer only",
+"HTTP/HTTPS application semantics, applying rules to requests and responses",
+"Disk block encryption",
+"BGP route origination"
+],
+"answer": 1
+},
+{
+"id": "q088",
+"type": "mcq",
+"prompt": "A WAF is a compensating or layered control; it should not be treated as:",
+"options": [
+"A source of rate-limiting policy",
+"A useful signal source",
+"A substitute for fixing injection and access-control bugs in application code",
+"A place to terminate TLS in some architectures"
+],
+"answer": 2
+},
+{
+"id": "q089",
+"type": "mcq",
+"prompt": "Zero Trust networking rejects the assumption that:",
+"options": [
+"MFA can be used for administrators",
+"Logs should be collected",
+"Encryption is useful",
+"A host or user is trustworthy merely because they are on the ‘internal’ network"
+],
+"answer": 3
+},
+{
+"id": "q090",
+"type": "mcq",
+"prompt": "A core Zero Trust practice is:",
+"options": [
+"Authenticate and authorize every request, with least privilege and continuous evaluation of device and user posture",
+"Disable segmentation to simplify routing",
+"Share a single service account across all microservices",
+"Once VPN-connected, grant flat access to all subnets"
+],
+"answer": 0
+},
+{
+"id": "q091",
+"type": "mcq",
+"prompt": "Network segmentation reduces risk primarily by:",
+"options": [
+"Increasing the blast radius of a compromised host",
+"Limiting which systems can communicate, containing compromise and reducing unnecessary attack surface",
+"Removing the need for patching",
+"Replacing identity-based authorization"
+],
+"answer": 1
+},
+{
+"id": "q092",
+"type": "mcq",
+"prompt": "Microsegmentation typically means:",
+"options": [
+"Putting all databases on the public Internet with a strong password",
+"One VLAN for the entire enterprise",
+"Fine-grained isolation, often per-workload or per-application, rather than only large network zones",
+"Disabling host firewalls"
+],
+"answer": 2
+},
+{
+"id": "q093",
+"type": "mcq",
+"prompt": "A VPN conceptually provides:",
+"options": [
+"A replacement for patching VPN concentrators",
+"Guaranteed anonymity from the VPN operator and all destinations",
+"End-to-end authorization inside every application automatically",
+"An encrypted tunnel that protects confidentiality and integrity of traffic in transit between endpoints (or site gateways)"
+],
+"answer": 3
+},
+{
+"id": "q094",
+"type": "mcq",
+"prompt": "Split-tunnel VPN configurations can increase risk because:",
+"options": [
+"Some traffic bypasses the enterprise path and its controls, while the device may still reach internal resources",
+"They make MFA mandatory",
+"They disable TLS on internal sites",
+"All traffic is forced through inspection"
+],
+"answer": 0
+},
+{
+"id": "q095",
+"type": "mcq",
+"prompt": "A computer virus is classically distinguished from a worm by the idea that a virus typically:",
+"options": [
+"Never modifies files",
+"Requires a host file or program to replicate, whereas a worm can self-propagate across networks",
+"Is always ransomware",
+"Cannot be detected by signatures even in principle"
+],
+"answer": 1
+},
+{
+"id": "q096",
+"type": "mcq",
+"prompt": "A trojan horse in malware taxonomy is software that:",
+"options": [
+"Is a hardware implant exclusively",
+"Self-replicates through email address books by definition",
+"Appears legitimate or desirable while concealing a malicious function",
+"Only encrypts disks for authorized backup"
+],
+"answer": 2
+},
+{
+"id": "q097",
+"type": "mcq",
+"prompt": "Ransomware is malware whose typical objective is to:",
+"options": [
+"Issue trusted TLS certificates",
+"Enforce least privilege",
+"Improve SIEM correlation rules",
+"Deny access to data or systems (often via encryption) to extort payment or other concessions"
+],
+"answer": 3
+},
+{
+"id": "q098",
+"type": "mcq",
+"prompt": "A rootkit is of particular concern because it often:",
+"options": [
+"Conceals its presence by subverting operating-system integrity and visibility of files, processes, or logs",
+"Cannot persist across reboots by definition",
+"Is synonymous with a WAF bypass",
+"Only phishes via SMS"
+],
+"answer": 0
+},
+{
+"id": "q099",
+"type": "mcq",
+"prompt": "Spyware is primarily designed to:",
+"options": [
+"Patch CVEs automatically",
+"Collect information from a system or user without adequate consent, harming confidentiality",
+"Provide digital signatures",
+"Segment networks"
+],
+"answer": 1
+},
+{
+"id": "q100",
+"type": "mcq",
+"prompt": "A botnet is best described as:",
+"options": [
+"A GDPR lawful basis",
+"A single infected IoT camera",
+"A collection of compromised devices coordinated by an operator for tasks such as DDoS or spam",
+"A type of HSM"
+],
+"answer": 2
+},
+{
+"id": "q101",
+"type": "mcq",
+"prompt": "Phishing is a form of social engineering that typically:",
+"options": [
+"Requires SQL injection to succeed",
+"Cannot be reduced by user training and technical controls together",
+"Exploits a CPU speculative-execution bug",
+"Uses deceptive messages or sites to trick people into revealing secrets or running untrusted actions"
+],
+"answer": 3
+},
+{
+"id": "q102",
+"type": "mcq",
+"prompt": "Spear phishing differs from generic phishing primarily by:",
+"options": [
+"Targeting specific individuals or organizations with tailored context",
+"Never using HTTPS lookalike sites",
+"Being legal under GDPR if the target is an employee",
+"Using only postal mail"
+],
+"answer": 0
+},
+{
+"id": "q103",
+"type": "mcq",
+"prompt": "Business Email Compromise (BEC) often succeeds without malware because it:",
+"options": [
+"Relies on kernel exploits exclusively",
+"Abuses trust and payment or invoice processes via fraudulent instructions from a seeming insider or partner",
+"Always requires a zero-day in the mail server",
+"Is prevented solely by antimalware signatures"
+],
+"answer": 1
+},
+{
+"id": "q104",
+"type": "mcq",
+"prompt": "SPF, DKIM, and DMARC are complementary email-authentication controls that help:",
+"options": [
+"Hash user passwords",
+"Encrypt every mailbox at rest with a user password",
+"Receivers assess whether a message is authorized to use a domain and what to do on failure, reducing some spoofing",
+"Replace TLS for message transit"
+],
+"answer": 2
+},
+{
+"id": "q105",
+"type": "mcq",
+"prompt": "Pretexting as a social-engineering technique involves:",
+"options": [
+"Rotating HMAC keys",
+"Enabling HSTS preload",
+"Deploying a WAF rule",
+"Inventing a plausible scenario or identity to elicit information or actions"
+],
+"answer": 3
+},
+{
+"id": "q106",
+"type": "mcq",
+"prompt": "Log integrity controls (append-only storage, hashing, restricted access) exist so that:",
+"options": [
+"GDPR forbids all logging",
+"CVSS base scores increase automatically",
+"TLS handshakes complete faster",
+"Attackers who gain admin rights cannot attempt to cover tracks as easily, and investigations remain trustworthy"
+],
+"answer": 3
+},
+{
+"id": "q107",
+"type": "mcq",
+"prompt": "Vulnerability management is the lifecycle of:",
+"options": [
+"Ignoring scanner findings until an incident",
+"Identifying, prioritizing, remediating, and verifying weaknesses in systems and software",
+"Writing exploits for each CVE",
+"Publishing all secrets to a paste site for transparency"
+],
+"answer": 1
+},
+{
+"id": "q108",
+"type": "mcq",
+"prompt": "A CVE identifier is:",
+"options": [
+"A GDPR article number",
+"A CVSS vector string",
+"A public catalog ID for a known vulnerability (Common Vulnerabilities and Exposures)",
+"A TLS cipher suite name"
+],
+"answer": 2
+},
+{
+"id": "q109",
+"type": "mcq",
+"prompt": "CVSS is designed to provide:",
+"options": [
+"A replacement for business context in patching decisions",
+"Proof that a vulnerability is being exploited in the wild",
+"Legal advice on breach notification",
+"A standardized way to communicate relative severity of vulnerabilities (typically a 0–10 score plus a vector)"
+],
+"answer": 3
+},
+{
+"id": "q110",
+"type": "mcq",
+"prompt": "CVSS should not be used as the only input to patch priority because:",
+"options": [
+"Asset criticality, exposure, compensating controls, and threat activity also matter",
+"It always overestimates every bug equally",
+"It only applies to hardware",
+"Scores are never published"
+],
+"answer": 0
+},
+{
+"id": "q111",
+"type": "mcq",
+"prompt": "A secure SDLC (SSDLC) embeds security by:",
+"options": [
+"Adding a pentest only after release and never before",
+"Including requirements, threat modeling, secure coding, testing, review, and operational feedback across the lifecycle",
+"Banning all open-source libraries",
+"Storing production data in developer laptops for realism"
+],
+"answer": 1
+},
+{
+"id": "q112",
+"type": "mcq",
+"prompt": "‘Shift left’ in application security means:",
+"options": [
+"Deferring all cryptography until after launch",
+"Moving production incidents to the left of a Gantt chart after they occur",
+"Addressing security earlier in design and development rather than only at the end",
+"Disabling CI tests"
+],
+"answer": 2
+},
+{
+"id": "q113",
+"type": "mcq",
+"prompt": "Data classification programs exist to:",
+"options": [
+"Replace encryption with labeling alone",
+"Eliminate the need for least privilege",
+"Make all data public by default for transparency",
+"Label information by sensitivity so handling, encryption, retention, and access rules can be applied consistently"
+],
+"answer": 3
+},
+{
+"id": "q114",
+"type": "mcq",
+"prompt": "Under GDPR conceptual principles, data minimization means:",
+"options": [
+"Collecting and retaining only personal data that is adequate, relevant, and limited to what is necessary for the purpose",
+"Always storing full payment card PANs in application logs",
+"Sharing personal data with all processors without contracts",
+"Collecting as much data as storage allows"
+],
+"answer": 0
+},
+{
+"id": "q115",
+"type": "mcq",
+"prompt": "A typical GDPR-oriented expectation for a personal-data breach involving risk to individuals is to:",
+"options": [
+"Wait one year before any notification",
+"Notify the supervisory authority without undue delay and, where required, within 72 hours of becoming aware, and inform individuals when high risk exists",
+"Never notify anyone to preserve confidentiality of the company",
+"Publish all hashes of passwords on social media"
+],
+"answer": 1
+},
+{
+"id": "q116",
+"type": "mcq",
+"prompt": "The 3-2-1 backup rule recommends:",
+"options": [
+"Backups only when a ransomware note appears",
+"3 identical copies on one USB stick stored in the same drawer",
+"At least three copies of data, on two different media types, with one copy offsite (and preferably isolated from ransomware)",
+"One backup overwritten daily in the same folder as production"
+],
+"answer": 2
+},
+{
+"id": "q117",
+"type": "mcq",
+"prompt": "Immutable or offline backups help against ransomware because:",
+"options": [
+"They replace the need for MFA",
+"They make CVSS scores decrease",
+"Ransomware cannot encrypt files that are mounted read-write on the same share",
+"The attacker who compromises production identities should not be able to delete or encrypt the recovery copies"
+],
+"answer": 3
+},
+{
+"id": "q118",
+"type": "mcq",
+"prompt": "Recovery Time Objective (RTO) versus Recovery Point Objective (RPO) is:",
+"options": [
+"RTO is how quickly systems must be restored; RPO is how much data loss (in time) is tolerable",
+"They are both CVSS metrics",
+"RTO applies only to GDPR and RPO only to backups",
+"RTO is how much data loss is tolerable; RPO is how quickly to restore"
+],
+"answer": 0
+},
+{
+"id": "q119",
+"type": "mcq",
+"prompt": "Paying a ransom is generally discouraged as a resilience strategy because:",
+"options": [
+"It always restores data perfectly and cheaply",
+"Payment does not guarantee recovery, may fund crime, and does not replace tested backups and hardening",
+"It is required by most cyber-insurance policies as the first step",
+"It remediates the original vulnerability automatically"
+],
+"answer": 1
+},
+{
+"id": "q120",
+"type": "mcq",
+"prompt": "Which backup practice is weakest against ransomware that also steals credentials? Section B — True or False Questions 121–180  ·  Mark True or False",
+"options": [
+"An offsite copy with independent identity",
+"Offline encrypted copies tested regularly",
+"A continuously mounted network share using the same domain admin account as production, always writable",
+"Immutable object-lock storage with separate credentials"
+],
+"answer": 2
+},
+{
+"id": "q121",
+"type": "true_false",
+"prompt": "Confidentiality is preserved if data is publicly posted but the website remains online.",
+"answer": false
+},
+{
+"id": "q122",
+"type": "true_false",
+"prompt": "Integrity failures can occur even when systems remain available and data is not disclosed to outsiders.",
+"answer": true
+},
+{
+"id": "q123",
+"type": "true_false",
+"prompt": "Authorization should be performed after a principal has been authenticated, not instead of authentication.",
+"answer": true
+},
+{
+"id": "q124",
+"type": "true_false",
+"prompt": "Accounting in AAA is primarily about encrypting data at rest.",
+"answer": false
+},
+{
+"id": "q125",
+"type": "true_false",
+"prompt": "Least privilege implies that emergency break-glass accounts should still be tightly controlled and monitored.",
+"answer": true
+},
+{
+"id": "q126",
+"type": "true_false",
+"prompt": "Defense in depth is achieved by buying a single expensive firewall and disabling host controls.",
+"answer": false
+},
+{
+"id": "q127",
+"type": "true_false",
+"prompt": "A vulnerability is a weakness; a threat is a potential cause of harm that might exploit it.",
+"answer": true
+},
+{
+"id": "q128",
+"type": "true_false",
+"prompt": "Risk is commonly treated as a function of likelihood and impact, not merely the existence of a CVE ID.",
+"answer": true
+},
+{
+"id": "q129",
+"type": "true_false",
+"prompt": "STRIDE’s ‘information disclosure’ category maps most directly to loss of confidentiality.",
+"answer": true
+},
+{
+"id": "q130",
+"type": "true_false",
+"prompt": "DREAD scores are a cryptographic proof of security.",
+"answer": false
+},
+{
+"id": "q131",
+"type": "true_false",
+"prompt": "Threat modeling is only useful after an application is fully deployed and frozen.",
+"answer": false
+},
+{
+"id": "q132",
+"type": "true_false",
+"prompt": "Hashing is designed to be one-way; encryption is designed to be reversible with the correct key.",
+"answer": true
+},
+{
+"id": "q133",
+"type": "true_false",
+"prompt": "Base64 encoding provides confidentiality equivalent to AES-GCM when the alphabet is undocumented.",
+"answer": false
+},
+{
+"id": "q134",
+"type": "true_false",
+"prompt": "Symmetric encryption uses the same secret for encryption and decryption.",
+"answer": true
+},
+{
+"id": "q135",
+"type": "true_false",
+"prompt": "Kerckhoffs’s principle says a cryptosystem’s security should depend on keeping the algorithm secret, not the key.",
+"answer": false
+},
+{
+"id": "q136",
+"type": "true_false",
+"prompt": "A nonce should be reused with the same key whenever it is convenient for debugging.",
+"answer": false
+},
+{
+"id": "q137",
+"type": "true_false",
+"prompt": "HMAC uses a shared secret to provide message authenticity and integrity for parties that hold that secret.",
+"answer": true
+},
+{
+"id": "q138",
+"type": "true_false",
+"prompt": "Anyone with the signer’s public key can create a valid digital signature for that signer.",
+"answer": false
+},
+{
+"id": "q139",
+"type": "true_false",
+"prompt": "TLS typically authenticates the server to the client using a certificate during the handshake.",
+"answer": true
+},
+{
+"id": "q140",
+"type": "true_false",
+"prompt": "After the TLS handshake, bulk application data is usually protected with symmetric session keys.",
+"answer": true
+},
+{
+"id": "q141",
+"type": "true_false",
+"prompt": "A certificate binds a public key to an identity and is signed by a trusted issuer in a PKI.",
+"answer": true
+},
+{
+"id": "q142",
+"type": "true_false",
+"prompt": "Revoked certificates remain safe to trust until their not-after date even after a private-key compromise.",
+"answer": false
+},
+{
+"id": "q143",
+"type": "true_false",
+"prompt": "Unique salts prevent identical passwords from producing identical stored hashes.",
+"answer": true
+},
+{
+"id": "q144",
+"type": "true_false",
+"prompt": "MD5 is an appropriate modern password-hashing choice because it is fast.",
+"answer": false
+},
+{
+"id": "q145",
+"type": "true_false",
+"prompt": "Argon2 is designed to be memory-hard to increase the cost of large-scale offline password guessing.",
+"answer": true
+},
+{
+"id": "q146",
+"type": "true_false",
+"prompt": "MFA is still useful even if one factor (for example a password) is later stolen.",
+"answer": true
+},
+{
+"id": "q147",
+"type": "true_false",
+"prompt": "TOTP codes remain valid indefinitely until the user logs out.",
+"answer": false
+},
+{
+"id": "q148",
+"type": "true_false",
+"prompt": "OAuth 2.0 is primarily a delegated authorization framework, not by itself a complete authentication protocol.",
+"answer": true
+},
+{
+"id": "q149",
+"type": "true_false",
+"prompt": "OpenID Connect adds an identity layer on top of OAuth 2.0.",
+"answer": true
+},
+{
+"id": "q150",
+"type": "true_false",
+"prompt": "SSO means each application must store a copy of the user’s plaintext password.",
+"answer": false
+},
+{
+"id": "q151",
+"type": "true_false",
+"prompt": "Session IDs should be unpredictable and should be regenerated after login.",
+"answer": true
+},
+{
+"id": "q152",
+"type": "true_false",
+"prompt": "HttpOnly cookies are intended to be readable by JavaScript on the same origin.",
+"answer": false
+},
+{
+"id": "q153",
+"type": "true_false",
+"prompt": "SameSite cookie attributes can reduce CSRF risk for cookie-authenticated requests.",
+"answer": true
+},
+{
+"id": "q154",
+"type": "true_false",
+"prompt": "Broken Access Control is a leading OWASP Top 10 category covering missing authorization checks.",
+"answer": true
+},
+{
+"id": "q155",
+"type": "true_false",
+"prompt": "Parameterized queries are a primary defense against SQL injection.",
+"answer": true
+},
+{
+"id": "q156",
+"type": "true_false",
+"prompt": "XSS involves attacker-controlled script or markup running in a victim’s browser in the application’s origin.",
+"answer": true
+},
+{
+"id": "q157",
+"type": "true_false",
+"prompt": "CSP can help reduce the impact of XSS by restricting script sources.",
+"answer": true
+},
+{
+"id": "q158",
+"type": "true_false",
+"prompt": "CSRF tricks a victim’s browser into sending an unwanted request to a site where the victim is authenticated.",
+"answer": true
+},
+{
+"id": "q159",
+"type": "true_false",
+"prompt": "SSRF is the same problem as CSRF; only the acronym differs.",
+"answer": false
+},
+{
+"id": "q160",
+"type": "true_false",
+"prompt": "IDOR is mitigated by making object IDs long, without checking whether the user may access the object.",
+"answer": false
+},
+{
+"id": "q161",
+"type": "true_false",
+"prompt": "HSTS tells browsers to use HTTPS for the host for a stated time, reducing protocol downgrade on later visits.",
+"answer": true
+},
+{
+"id": "q162",
+"type": "true_false",
+"prompt": "X-Frame-Options is intended to help prevent clickjacking via framing.",
+"answer": true
+},
+{
+"id": "q163",
+"type": "true_false",
+"prompt": "An IDS always blocks matching traffic; an IPS only alerts.",
+"answer": false
+},
+{
+"id": "q164",
+"type": "true_false",
+"prompt": "A WAF inspects HTTP application traffic and is not a substitute for fixing the underlying code.",
+"answer": true
+},
+{
+"id": "q165",
+"type": "true_false",
+"prompt": "Zero Trust assumes that being inside the corporate network is sufficient proof of trustworthiness.",
+"answer": false
+},
+{
+"id": "q166",
+"type": "true_false",
+"prompt": "Network segmentation limits how far an attacker can move after compromising one system.",
+"answer": true
+},
+{
+"id": "q167",
+"type": "true_false",
+"prompt": "A VPN encrypts traffic in the tunnel but does not by itself implement application authorization.",
+"answer": true
+},
+{
+"id": "q168",
+"type": "true_false",
+"prompt": "A worm typically needs a user to open a document each time it spreads, unlike a virus.",
+"answer": false
+},
+{
+"id": "q169",
+"type": "true_false",
+"prompt": "Ransomware primarily targets availability (and often confidentiality if data is also stolen).",
+"answer": true
+},
+{
+"id": "q170",
+"type": "true_false",
+"prompt": "Phishing is a technical-only problem that user awareness cannot influence.",
+"answer": false
+},
+{
+"id": "q171",
+"type": "true_false",
+"prompt": "NIST-oriented incident response includes preparation before detection and analysis.",
+"answer": true
+},
+{
+"id": "q172",
+"type": "true_false",
+"prompt": "A SIEM correlates logs from multiple sources to support detection and investigation.",
+"answer": true
+},
+{
+"id": "q173",
+"type": "true_false",
+"prompt": "A CVE is a unique identifier for a publicly recorded vulnerability.",
+"answer": true
+},
+{
+"id": "q174",
+"type": "true_false",
+"prompt": "CVSS 10.0 means the vulnerability is being exploited in the wild at this moment.",
+"answer": false
+},
+{
+"id": "q175",
+"type": "true_false",
+"prompt": "Secure SDLC includes security activities throughout design, build, test, and operate—not only a final pentest.",
+"answer": true
+},
+{
+"id": "q176",
+"type": "true_false",
+"prompt": "GDPR data minimization requires collecting only personal data necessary for specified purposes.",
+"answer": true
+},
+{
+"id": "q177",
+"type": "true_false",
+"prompt": "The 3-2-1 backup rule includes keeping one copy offsite.",
+"answer": true
+},
+{
+"id": "q178",
+"type": "true_false",
+"prompt": "Fail-safe defaults mean the system should allow access when a policy engine errors, to preserve availability.",
+"answer": false
+},
+{
+"id": "q179",
+"type": "true_false",
+"prompt": "Digital signatures provide integrity and origin authentication of the signed content for verifiers with the public key.",
+"answer": true
+},
+{
+"id": "q180",
+"type": "true_false",
+"prompt": "Client-side validation alone is sufficient because attackers must use the official GUI.",
+"answer": false
+}
+]

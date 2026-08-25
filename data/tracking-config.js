@@ -3,7 +3,7 @@
 window.SYNCPEDIA_TRACKING = {
   siteUrl: "https://www.syncpedia.in",
   gaId: "G-43BR9LDM8X",
-  metaPixelId: "", // e.g. "123456789012345"
+  metaPixelId: "2321403888602996",
   googleAdsId: "", // e.g. "AW-XXXXXXXXX"
   appsApi: (typeof location !== "undefined" && /^(localhost|127\.0\.0\.1)$/.test(location.hostname))
     ? "http://localhost:8790"

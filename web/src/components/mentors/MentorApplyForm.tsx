@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useMemo, useState, type ReactNode } from "react";
 import { apiPost } from "@/lib/api";
 import { buildLeadAttribution } from "@/lib/lead-attribution";
+import { newMetaEventId, readMetaCookies, trackMetaPixel } from "@/components/MetaPixel";
 import { SITE } from "@/lib/site";
 import { useTurnstileToken } from "@/components/contact/useTurnstileToken";
 
@@ -156,7 +157,7 @@ function MentorAuthChrome({
     <div className="auth-page auth-page--mocco mentor-auth-page mentor-auth-page--form-only">
       <header className="auth-header">
         <Link className="brand auth-brand" href={SITE.url} aria-label="Syncpedia website">
-          <Image src="/assets/syncpedia-logo.png" alt="Syncpedia" width={168} height={44} priority />
+          <Image src="/assets/brand/lockup-orange-dark.png" alt="Syncpedia" width={168} height={44} priority />
         </Link>
         <Link className="auth-close" href={SITE.url} aria-label="Close">
           ×
@@ -316,6 +317,14 @@ export function MentorApplyForm() {
       }
     }
 
+    const eventId = newMetaEventId();
+    const cookies = readMetaCookies();
+    trackMetaPixel(
+      "SubmitApplication",
+      { content_name: answers.domain || "mentor", content_category: "mentor" },
+      eventId,
+    );
+
     const result = await apiPost<{ ok?: boolean; id?: string }>("/api/leads", {
       type: "mentor_apply",
       name: answers.name.trim(),
@@ -327,6 +336,11 @@ export function MentorApplyForm() {
       referrer: attr.referrer,
       userAgent: attr.userAgent,
       utm: attr.utm,
+      eventId,
+      eventSourceUrl:
+        typeof window !== "undefined" ? window.location.href : "https://www.syncpedia.in/mentor-apply",
+      fbp: cookies.fbp,
+      fbc: cookies.fbc,
       details: {
         ...attr.details,
         domain: answers.domain,
@@ -341,6 +355,7 @@ export function MentorApplyForm() {
         twitter: answers.twitter.trim(),
         bio: answers.note.trim(),
         company: answers.companies.trim(),
+        eventId,
       },
       ...(turnstileToken ? { turnstileToken } : {}),
     });
@@ -684,7 +699,7 @@ export function MentorApplyForm() {
       </div>
 
       <div className="mentor-wizard-foot">
-        <Image src="/assets/syncpedia-logo.png" alt="Syncpedia" width={120} height={32} />
+        <Image src="/assets/brand/lockup-orange-dark.png" alt="Syncpedia" width={120} height={32} />
       </div>
     </div>
   );

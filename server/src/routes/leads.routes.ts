@@ -31,6 +31,7 @@ const ALLOWED = [
   "course_interest",
   "internship_apply",
   "mentor_apply",
+  "partner_apply",
 ];
 
 function asDetails(raw: unknown): Record<string, unknown> {
@@ -46,7 +47,7 @@ leadsRoutes.post(
     const limiter = type === "pageview" ? rateLimiters.leadsPageview : rateLimiters.leads;
     return limiter(req, res, next);
   },
-  requireTurnstileForLeadTypes(["contact", "job_apply", "newsletter", "mentor_apply", "course_interest"]),
+  requireTurnstileForLeadTypes(["contact", "job_apply", "newsletter", "mentor_apply", "course_interest", "partner_apply"]),
   async (req, res, next) => {
   try {
     const data = req.body || {};
@@ -81,10 +82,43 @@ leadsRoutes.post(
       referrer: clean(data.referrer, 300),
       userAgent: clean(data.userAgent, 300),
       status:
-        type === "mentor_apply" || type === "course_interest" ? "New" : undefined,
+        type === "mentor_apply" || type === "course_interest" || type === "partner_apply" ? "New" : undefined,
       createdAt: new Date().toISOString(),
     };
     await createLead(lead);
+
+    // Meta Conversions API (server) — maps lead types to standard events
+    try {
+      const { META_EVENT_MAP, trackMetaCapi } = await import("../services/meta-capi.js");
+      if (META_EVENT_MAP[type]) {
+        trackMetaCapi({
+          eventName: type,
+          eventId: clean(String(data.eventId || details.eventId || lead.id), 100),
+          eventSourceUrl: clean(
+            String(
+              data.eventSourceUrl ||
+                details.pageUrl ||
+                details.sourceUrl ||
+                data.source ||
+                "https://www.syncpedia.in",
+            ),
+            1000,
+          ),
+          clientUserAgent: lead.userAgent || clean(String(req.headers["user-agent"] || ""), 300),
+          clientIp: String(details.clientIp || ""),
+          email: lead.email,
+          phone: lead.phone,
+          fbp: clean(String(data.fbp || details.fbp || ""), 200),
+          fbc: clean(String(data.fbc || details.fbc || ""), 200),
+          customData: {
+            content_name: lead.course || lead.jobTitle || type,
+            content_category: type,
+          },
+        });
+      }
+    } catch (err) {
+      console.error("[Syncpedia] lead meta-capi", err);
+    }
 
     // Best-effort WhatsApp: student ack + admin alert (never block lead create)
     void (async () => {

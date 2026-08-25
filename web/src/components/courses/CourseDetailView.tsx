@@ -10,6 +10,7 @@ import { DetailLeadCtas } from "./DetailLeadCtas";
 import { CourseInterestForm } from "./CourseInterestForm";
 import Image from "next/image";
 import Link from "next/link";
+import { CourseViewContent } from "./CourseViewContent";
 
 export function CourseDetailView({
   course,
@@ -46,6 +47,7 @@ export function CourseDetailView({
 
   return (
     <>
+      <CourseViewContent slug={course.slug} title={course.title} />
       <section className="detail-hero">
         <div className="detail-hero-inner">
           <div className="detail-hero-copy">

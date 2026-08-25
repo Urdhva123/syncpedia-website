@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { appsApiBase } from "@/lib/api";
 import { goPortal, studentsUrl } from "@/lib/site";
+import { trackMetaPixel, readMetaCookies } from "@/components/MetaPixel";
+import { useTurnstileToken } from "@/components/contact/useTurnstileToken";
 
 type Session = { email?: string; name?: string; phone?: string; token?: string };
 
@@ -54,11 +56,12 @@ export function BuyCourseButton({
 }) {
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
+  const { Host, getToken, enabled: turnstileOn } = useTurnstileToken();
 
   async function buy() {
     setStatus("");
     const user = readSession();
-    if (!user?.email) {
+    if (!user?.email || !user?.token) {
       const next = encodeURIComponent(`/courses/${slug}`);
       goPortal(studentsUrl(`/login?next=${next}`));
       return;
@@ -76,15 +79,33 @@ export function BuyCourseButton({
         return;
       }
 
+      let turnstileToken: string | null = null;
+      if (turnstileOn) {
+        try {
+          turnstileToken = await getToken("create_order");
+        } catch {
+          console.error("[Syncpedia] turnstile create_order");
+        }
+      }
+
+      const cookies = readMetaCookies();
       const orderRes = await fetch(`${base}/api/payments/create-order`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${user.token}`,
+          "X-Student-Email": user.email,
+        },
         body: JSON.stringify({
           slug,
           title,
           email: user.email,
           name: user.name || "",
           phone: user.phone || "",
+          fbp: cookies.fbp,
+          fbc: cookies.fbc,
+          eventSourceUrl: typeof window !== "undefined" ? window.location.href : undefined,
+          ...(turnstileToken ? { turnstileToken } : {}),
         }),
       });
       const order = (await orderRes.json().catch(() => ({}))) as {
@@ -98,6 +119,24 @@ export function BuyCourseButton({
         setStatus(SAFE_PAY);
         return;
       }
+
+      const valueInr = Number(order.amount || 0) / 100;
+      trackMetaPixel(
+        "InitiateCheckout",
+        {
+          content_ids: [slug],
+          content_name: title,
+          content_type: "product",
+          currency: "INR",
+          value: valueInr,
+        },
+        order.orderId,
+      );
+      trackMetaPixel(
+        "AddPaymentInfo",
+        { content_ids: [slug], currency: "INR", value: valueInr },
+        `payinfo_${order.orderId}`,
+      );
 
       if (!window.Razorpay) {
         setStatus(SAFE_PAY);
@@ -125,15 +164,18 @@ export function BuyCourseButton({
           try {
             const verifyRes = await fetch(`${base}/api/payments/verify`, {
               method: "POST",
-              headers: { "Content-Type": "application/json" },
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${user.token}`,
+                "X-Student-Email": user.email!,
+              },
               body: JSON.stringify({
-                slug,
-                title,
                 email: user.email,
-                name: user.name || "",
                 razorpay_order_id: response.razorpay_order_id,
                 razorpay_payment_id: response.razorpay_payment_id,
                 razorpay_signature: response.razorpay_signature,
+                fbp: cookies.fbp,
+                fbc: cookies.fbc,
               }),
             });
             if (!verifyRes.ok) {
@@ -141,6 +183,17 @@ export function BuyCourseButton({
               setStatus(SAFE_VERIFY);
               return;
             }
+            trackMetaPixel(
+              "Purchase",
+              {
+                content_ids: [slug],
+                content_name: title,
+                content_type: "product",
+                currency: "INR",
+                value: valueInr,
+              },
+              response.razorpay_payment_id || response.razorpay_order_id,
+            );
             setStatus("Payment successful. Opening your student dashboard…");
             goPortal(studentsUrl("/dashboard?panel=courses-panel"));
           } catch {
@@ -164,6 +217,7 @@ export function BuyCourseButton({
 
   return (
     <>
+      {Host}
       <button type="button" className={className} disabled={busy} onClick={() => void buy()}>
         {busy ? "Opening checkout…" : "Buy with Razorpay"}
       </button>

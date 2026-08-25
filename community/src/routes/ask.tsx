@@ -9,6 +9,7 @@ import { communities } from "@/lib/feed-data";
 import { useDeviceKey } from "@/lib/use-device-key";
 import { pageHead } from "@/lib/seo";
 import { friendlyErrorMessage } from "@/lib/friendly-error";
+import { triggerCoinBurst } from "@/lib/coin-burst-events";
 
 export const Route = createFileRoute("/ask")({
   head: () =>
@@ -57,7 +58,8 @@ function AskPage() {
         },
       });
     },
-    onSuccess: () => {
+    onSuccess: (res) => {
+      triggerCoinBurst(Number(res.coins || 0));
       qc.invalidateQueries({ queryKey: ["feed", "new"] });
       qc.invalidateQueries({ queryKey: ["admin", "posts"] });
       qc.invalidateQueries({ queryKey: ["admin", "recent"] });

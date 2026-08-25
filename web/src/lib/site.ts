@@ -5,6 +5,8 @@ export const SITE = {
   adminUrl: "https://admin.syncpedia.in",
   apiUrl: "https://api.syncpedia.in",
   appUrl: "https://app.syncpedia.in",
+  partnerUrl: "https://partner.syncpedia.in",
+  cyberUrl: "https://cyber.syncpedia.in",
 } as const;
 
 function hostnameOnly(host?: string | null) {

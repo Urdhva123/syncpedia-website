@@ -42,10 +42,10 @@ export function QuizPlayer({ questions, onSubmit, submitting, gaming = true }: P
 
   if (!q) return null;
 
-  const progressBg = gaming ? "bg-white/10" : "bg-surface";
-  const progressFill = gaming ? "bg-gradient-to-r from-[#7c3aed] to-[#e879f9]" : "bg-orange";
-  const labelCls = gaming ? "text-[#9ca3b8]" : "text-ink-muted";
-  const promptCls = gaming ? "text-white font-bold" : "text-foreground font-medium";
+  const progressBg = gaming ? "bg-[var(--arena-border)]" : "bg-surface";
+  const progressFill = gaming ? "bg-[var(--arena-gold)]" : "bg-orange";
+  const labelCls = gaming ? "text-[var(--arena-muted)]" : "text-ink-muted";
+  const promptCls = gaming ? "text-[var(--arena-text)] font-bold" : "text-foreground font-medium";
 
   return (
     <div className="px-5 pb-32 pt-4">
@@ -95,7 +95,7 @@ export function QuizPlayer({ questions, onSubmit, submitting, gaming = true }: P
             onClick={() => setIndex((i) => i - 1)}
             className={
               gaming
-                ? "flex-1 rounded-full border border-white/20 py-3.5 text-[14px] font-semibold text-white active:bg-white/5"
+                ? "flex-1 rounded-full border border-[var(--arena-border)] py-3.5 text-[14px] font-semibold text-[var(--arena-text)]"
                 : "flex-1 rounded-full border border-hairline py-3 text-[14px] font-medium"
             }
           >
@@ -109,7 +109,7 @@ export function QuizPlayer({ questions, onSubmit, submitting, gaming = true }: P
           className={
             gaming
               ? "quiz-arena-btn-primary flex-[2] py-3.5 text-[14px] disabled:opacity-40"
-              : "flex-[2] rounded-full bg-gradient-to-r from-[#3b5bdb] via-[#4f7cff] to-[#7c8cff] py-3 text-[14px] font-semibold text-white disabled:opacity-40"
+              : "flex-[2] rounded-full bg-gradient-to-r from-[#4f63d8] via-[#5b6ceb] to-[#3d9b8f] py-3 text-[14px] font-semibold text-white disabled:opacity-40"
           }
         >
           {submitting ? "Submitting…" : index < total - 1 ? "Next →" : "Submit quiz"}
@@ -134,16 +134,16 @@ function ChoiceBtn({
 }) {
   const cls = gaming
     ? active
-      ? "border-red-500/60 bg-red-500/15 font-semibold text-white"
-      : "border-white/10 bg-white/[0.04] text-white active:bg-white/[0.08]"
+      ? "border-[var(--arena-gold)]/70 bg-[var(--arena-gold)]/15 font-semibold text-[var(--arena-gold)]"
+      : "border-[var(--arena-border)] bg-[var(--arena-card)] text-[var(--arena-text)]"
     : active
       ? "border-forest bg-forest/10 font-medium text-forest"
       : "border-hairline bg-background text-foreground active:bg-surface";
 
   const dot = gaming
     ? active
-      ? " border-red-500 bg-red-500 text-white"
-      : " border-white/20"
+      ? " border-[var(--arena-gold)] bg-[var(--arena-gold)] text-[#111]"
+      : " border-[var(--arena-border)]"
     : active
       ? " border-forest bg-forest text-white"
       : " border-hairline";

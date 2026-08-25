@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { trackLeadClick } from "@/lib/lead-attribution";
+import { trackMetaPixel } from "@/components/MetaPixel";
 
 /** Admissions CTAs that record which page the lead started from. */
 export function DetailLeadCtas({
@@ -19,7 +20,13 @@ export function DetailLeadCtas({
 }) {
   return (
     <>
-      <Link className="button button-dark detail-side-secondary" href={contactHref}>
+      <Link
+        className="button button-dark detail-side-secondary"
+        href={contactHref}
+        onClick={() =>
+          trackMetaPixel("Contact", { content_name: course, content_category: "admissions" })
+        }
+      >
         Talk to admissions
       </Link>
       <a
@@ -27,13 +34,14 @@ export function DetailLeadCtas({
         href={whatsappHref}
         target="_blank"
         rel="noopener"
-        onClick={() =>
+        onClick={() => {
+          trackMetaPixel("Contact", { content_name: course, content_category: "whatsapp" });
           void trackLeadClick("whatsapp", `${formPrefix}-whatsapp`, {
             page,
             fromPage: page,
             course,
-          })
-        }
+          });
+        }}
       >
         WhatsApp Admissions
       </a>

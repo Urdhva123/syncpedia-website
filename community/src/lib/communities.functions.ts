@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { APP_COURSE_PRICE_INR, CERTIFICATION_COIN_REWARD, appPaymentSlug, withAppCoursePrice } from "./app-course-price";
 import { MAX_STORED_IMAGE_CHARS } from "./media-limits";
 
 async function adminOnly() {
@@ -50,6 +51,7 @@ export type DbInternship = {
   phone: string;
   college: string;
   year: string;
+  passing_year: string;
   branch: string;
   linkedin: string;
   role: string;
@@ -89,6 +91,7 @@ export type DbGig = {
   pay: number;
   coins: number;
   created_at: string;
+  source?: "local" | "website";
 };
 
 export type DbInternshipPosting = {
@@ -212,12 +215,20 @@ export const listCourses = createServerFn({ method: "GET" }).handler(async () =>
         const existing = (await s`SELECT count(*)::int AS n FROM courses WHERE id LIKE 'lms_%'`) as {
           n: number;
         }[];
+        const withMp4 = (await s`
+          SELECT count(*)::int AS n FROM courses
+          WHERE id LIKE 'lms_%' AND (
+            class_links LIKE '%storage.googleapis.com%'
+            OR class_links LIKE '%lmsclasses.com/videos/%'
+          )
+        `) as { n: number }[];
         const n = existing[0]?.n ?? 0;
+        const mp4n = withMp4[0]?.n ?? 0;
         if (n === 0) {
           await syncLmsCoursesToDb(s, { force: true, videos: false });
           await syncLmsCoursesToDb(s, { force: true, videos: true });
-        } else if (lmsSyncStale()) {
-          await syncLmsCoursesToDb(s, { videos: true });
+        } else if (mp4n === 0 || lmsSyncStale()) {
+          await syncLmsCoursesToDb(s, { force: mp4n === 0, videos: true });
         }
       } catch (e) {
         console.error("lms sync:", e);
@@ -247,7 +258,7 @@ export const listCourses = createServerFn({ method: "GET" }).handler(async () =>
       CASE WHEN id LIKE 'lms_%' THEN 0 ELSE 1 END,
       created_at DESC
   `) as DbCourse[];
-  return rows;
+  return rows.map(withAppCoursePrice);
 });
 
 export const getCourse = createServerFn({ method: "GET" })
@@ -275,8 +286,12 @@ export const getCourse = createServerFn({ method: "GET" })
              created_at
       FROM courses WHERE id = ${data.id} LIMIT 1
     `) as DbCourse[];
-    if (rows[0]) return rows[0];
-    return null;
+    if (!rows[0]) return null;
+    // Never block the course page on LMS recordings (that call can take 20s).
+    void import("./lms-sync.server")
+      .then(({ ensureCourseClassLinks }) => ensureCourseClassLinks(s, rows[0]!))
+      .catch((e) => console.error("course video hydrate:", e));
+    return withAppCoursePrice(rows[0]);
   });
 
 export type CourseEnrollment = {
@@ -308,7 +323,7 @@ async function resolveCourse(s: Awaited<ReturnType<typeof db>>, courseId: string
            created_at
     FROM courses WHERE id = ${courseId} LIMIT 1
   `) as DbCourse[];
-  if (rows[0]) return rows[0];
+  if (rows[0]) return withAppCoursePrice(rows[0]);
   return null;
 }
 
@@ -381,8 +396,8 @@ export const enrollInCourse = createServerFn({ method: "POST" })
       };
     }
 
-    const price = Math.max(0, Math.floor(Number(course.price) || 0));
-    const coinReward = Math.min(Math.max(0, Math.floor(Number(course.coins) || 0)), 10_000);
+    const price = APP_COURSE_PRICE_INR;
+    const coinReward = CERTIFICATION_COIN_REWARD;
     const regId = `crsreg_${data.courseId.slice(0, 16)}_${profile.unique_id.replace(/[^A-Z0-9]/gi, "").slice(0, 12)}`;
 
     if (price > 0) {
@@ -390,6 +405,38 @@ export const enrollInCourse = createServerFn({ method: "POST" })
         INSERT INTO course_enrollments (id, course_id, user_unique_id, device_key, price_snapshot, status, coins_credited)
         VALUES (${regId}, ${data.courseId}, ${profile.unique_id}, ${data.deviceKey}, ${price}, 'pending_payment', 0)
       `;
+      try {
+        const { trackMeta } = await import("./meta-capi.server");
+        const email = String(data.gmail || "").trim();
+        const phone = String(profile.mobile || "").trim();
+        trackMeta({
+          eventName: "InitiateCheckout",
+          eventId: `checkout_${regId}`,
+          eventSourceUrl: `https://app.syncpedia.in/courses/${encodeURIComponent(data.courseId)}`,
+          email,
+          phone,
+          externalId: profile.unique_id,
+          value: price,
+          currency: "INR",
+          customData: {
+            content_ids: [data.courseId],
+            content_name: course.title,
+            content_type: "product",
+          },
+        });
+        trackMeta({
+          eventName: "AddPaymentInfo",
+          eventId: `payinfo_${regId}`,
+          eventSourceUrl: `https://app.syncpedia.in/courses/${encodeURIComponent(data.courseId)}`,
+          email,
+          phone,
+          externalId: profile.unique_id,
+          value: price,
+          currency: "INR",
+        });
+      } catch {
+        /* optional */
+      }
       return {
         alreadyEnrolled: false as const,
         enrollment: {
@@ -448,6 +495,30 @@ export const enrollInCourse = createServerFn({ method: "POST" })
       }
     })();
 
+    try {
+      const { trackMeta } = await import("./meta-capi.server");
+      trackMeta({
+        eventName: "StartTrial",
+        eventId: `enroll_${regId}`,
+        eventSourceUrl: `https://app.syncpedia.in/courses/${encodeURIComponent(data.courseId)}`,
+        email: String(data.gmail || ""),
+        phone: String(profile.mobile || ""),
+        externalId: profile.unique_id,
+        customData: { content_ids: [data.courseId], content_name: course.title },
+      });
+      trackMeta({
+        eventName: "ViewContent",
+        eventId: `vc_enroll_${regId}`,
+        eventSourceUrl: `https://app.syncpedia.in/courses/${encodeURIComponent(data.courseId)}`,
+        email: String(data.gmail || ""),
+        phone: String(profile.mobile || ""),
+        externalId: profile.unique_id,
+        customData: { content_name: course.title, content_category: "course" },
+      });
+    } catch {
+      /* optional */
+    }
+
     return {
       alreadyEnrolled: false as const,
       enrollment: {
@@ -461,17 +532,139 @@ export const enrollInCourse = createServerFn({ method: "POST" })
       },
       message:
         coinsCredited > 0
-          ? `You're in! +${coinsCredited} coins added. Your class links are below.`
-          : "You're enrolled! Your class links are below.",
+          ? `You're in! +${coinsCredited} coins added. Open the course to start.`
+          : "You're enrolled! Open the course to start.",
       coinsPending: false,
       coinReward: coinsCredited,
     };
   });
 
-export const confirmCoursePayment = createServerFn({ method: "POST" })
-  .inputValidator((d: { courseId: string; deviceKey: string }) => {
+export const startCourseCheckout = createServerFn({ method: "POST" })
+  .inputValidator((d: { courseId: string; deviceKey: string; uniqueId?: string; gmail?: string }) => {
     if (!d.courseId?.trim()) throw new Error("courseId required");
-    return { courseId: d.courseId.trim().slice(0, 80), deviceKey: d.deviceKey };
+    return {
+      courseId: d.courseId.trim().slice(0, 80),
+      deviceKey: d.deviceKey,
+      uniqueId: d.uniqueId?.trim().toUpperCase(),
+      gmail: d.gmail?.trim(),
+    };
+  })
+  .handler(async ({ data }) => {
+    const { isValidDeviceKey, rateLimit } = await import("./security.server");
+    if (!isValidDeviceKey(data.deviceKey)) throw new Error("Invalid session");
+    rateLimit(`course-checkout:${data.deviceKey}`, 8, 60_000);
+
+    const s = await db();
+    const { resolveProfileForDevice } = await import("./profile-auth.server");
+    const profile = await resolveProfileForDevice(
+      s,
+      data.deviceKey,
+      data.uniqueId,
+      data.gmail,
+    );
+    if (!profile) {
+      throw new Error(
+        "We could not find your Syncpedia profile on this device. Open Settings and sign in with Google, then try again.",
+      );
+    }
+
+    const course = await resolveCourse(s, data.courseId);
+    if (!course) throw new Error("Course not found.");
+
+    let enrollment = (
+      (await s`
+        SELECT id, course_id, user_unique_id, status, price_snapshot, coins_credited, created_at
+        FROM course_enrollments
+        WHERE course_id = ${data.courseId} AND user_unique_id = ${profile.unique_id}
+        LIMIT 1
+      `) as CourseEnrollment[]
+    )[0];
+
+    if (enrollment?.status === "confirmed") {
+      return { alreadyPaid: true as const, enrollment };
+    }
+
+    const price = APP_COURSE_PRICE_INR;
+    if (!enrollment) {
+      const regId = `crsreg_${data.courseId.slice(0, 16)}_${profile.unique_id.replace(/[^A-Z0-9]/gi, "").slice(0, 12)}`;
+      await s`
+        INSERT INTO course_enrollments (id, course_id, user_unique_id, device_key, price_snapshot, status, coins_credited)
+        VALUES (${regId}, ${data.courseId}, ${profile.unique_id}, ${data.deviceKey}, ${price}, 'pending_payment', 0)
+      `;
+      enrollment = {
+        id: regId,
+        course_id: data.courseId,
+        user_unique_id: profile.unique_id,
+        status: "pending_payment",
+        price_snapshot: price,
+        coins_credited: 0,
+        created_at: new Date().toISOString(),
+      };
+    }
+
+    const gmailRows = (await s`
+      SELECT COALESCE(gmail, '') AS gmail FROM profiles WHERE unique_id = ${profile.unique_id} LIMIT 1
+    `) as { gmail: string }[];
+    const { appsPaymentConfig, appsCreateOrder, checkoutEmail } = await import("./apps-payments.server");
+    const email = checkoutEmail(profile.unique_id, data.gmail || gmailRows[0]?.gmail);
+    const [cfg, order] = await Promise.all([
+      appsPaymentConfig(),
+      appsCreateOrder({
+        slug: appPaymentSlug(data.courseId),
+        title: course.title,
+        email,
+        name: profile.unique_id,
+        phone: profile.mobile,
+        eventSourceUrl: `https://app.syncpedia.in/courses/${encodeURIComponent(data.courseId)}`,
+      }),
+    ]);
+
+    await s`
+      UPDATE course_enrollments
+      SET razorpay_order_id = ${order.orderId}, payer_email = ${email}, price_snapshot = ${price}
+      WHERE id = ${enrollment.id}
+    `;
+
+    return {
+      alreadyPaid: false as const,
+      keyId: cfg.keyId,
+      orderId: order.orderId,
+      amount: order.amount,
+      currency: order.currency,
+      email,
+      title: course.title,
+      name: profile.unique_id,
+      phone: profile.mobile || "",
+      enrollmentId: enrollment.id,
+    };
+  });
+
+export const confirmCoursePayment = createServerFn({ method: "POST" })
+  .inputValidator((d: {
+    courseId: string;
+    deviceKey: string;
+    uniqueId?: string;
+    gmail?: string;
+    razorpay_order_id: string;
+    razorpay_payment_id: string;
+    razorpay_signature: string;
+  }) => {
+    if (!d.courseId?.trim()) throw new Error("courseId required");
+    const orderId = String(d.razorpay_order_id || "").trim().slice(0, 80);
+    const paymentId = String(d.razorpay_payment_id || "").trim().slice(0, 80);
+    const signature = String(d.razorpay_signature || "").trim().slice(0, 200);
+    if (!orderId || !paymentId || !signature) {
+      throw new Error("Payment could not be verified. If money was deducted, contact Syncpedia support.");
+    }
+    return {
+      courseId: d.courseId.trim().slice(0, 80),
+      deviceKey: d.deviceKey,
+      uniqueId: d.uniqueId?.trim().toUpperCase(),
+      gmail: d.gmail?.trim(),
+      razorpay_order_id: orderId,
+      razorpay_payment_id: paymentId,
+      razorpay_signature: signature,
+    };
   })
   .handler(async ({ data }) => {
     const { isValidDeviceKey, rateLimit } = await import("./security.server");
@@ -479,28 +672,50 @@ export const confirmCoursePayment = createServerFn({ method: "POST" })
     rateLimit(`course-pay:${data.deviceKey}`, 6, 60_000);
 
     const s = await db();
-    const profiles = (await s`
-      SELECT unique_id, name, mobile FROM profiles WHERE device_key = ${data.deviceKey} LIMIT 1
-    `) as { unique_id: string; name: string; mobile: string }[];
-    const profile = profiles[0];
+    const { resolveProfileForDevice } = await import("./profile-auth.server");
+    const profile = await resolveProfileForDevice(
+      s,
+      data.deviceKey,
+      data.uniqueId,
+      data.gmail,
+    );
     if (!profile) throw new Error("Profile required.");
 
     const course = await resolveCourse(s, data.courseId);
     if (!course) throw new Error("Course not found.");
 
     const rows = (await s`
-      SELECT id, status, price_snapshot, coins_credited
+      SELECT id, status, price_snapshot, coins_credited, razorpay_order_id, payer_email
       FROM course_enrollments
       WHERE course_id = ${data.courseId} AND user_unique_id = ${profile.unique_id}
       LIMIT 1
-    `) as CourseEnrollment[];
+    `) as (CourseEnrollment & { razorpay_order_id?: string; payer_email?: string })[];
     const enrollment = rows[0];
     if (!enrollment) throw new Error("Enroll first before confirming payment.");
     if (enrollment.status === "confirmed") {
       return { ok: true as const, message: "Playlist already unlocked.", enrollment };
     }
 
-    const coinReward = Math.min(Math.max(0, Math.floor(Number(course.coins) || 0)), 10_000);
+    const storedOrder = String(enrollment.razorpay_order_id || "").trim();
+    if (storedOrder && storedOrder !== data.razorpay_order_id) {
+      throw new Error("Payment could not be verified. If money was deducted, contact Syncpedia support.");
+    }
+
+    const { appsVerifyPayment, checkoutEmail } = await import("./apps-payments.server");
+    const email = checkoutEmail(profile.unique_id, data.gmail || enrollment.payer_email);
+    await appsVerifyPayment({
+      slug: appPaymentSlug(data.courseId),
+      title: course.title,
+      email,
+      name: profile.unique_id,
+      phone: profile.mobile,
+      razorpay_order_id: data.razorpay_order_id,
+      razorpay_payment_id: data.razorpay_payment_id,
+      razorpay_signature: data.razorpay_signature,
+      eventSourceUrl: `https://app.syncpedia.in/courses/${encodeURIComponent(data.courseId)}`,
+    });
+
+    const coinReward = CERTIFICATION_COIN_REWARD;
     let coinsCredited = 0;
     if (coinReward > 0) {
       const actionKey = `course:${data.courseId}`;
@@ -515,7 +730,10 @@ export const confirmCoursePayment = createServerFn({ method: "POST" })
 
     await s`
       UPDATE course_enrollments
-      SET status = 'confirmed', coins_credited = ${coinsCredited}
+      SET status = 'confirmed',
+          coins_credited = ${coinsCredited},
+          razorpay_order_id = ${data.razorpay_order_id},
+          payment_id = ${data.razorpay_payment_id}
       WHERE id = ${enrollment.id}
     `;
 
@@ -542,6 +760,27 @@ export const confirmCoursePayment = createServerFn({ method: "POST" })
         console.error("[Syncpedia] pay-confirm WhatsApp congrats", err);
       }
     })();
+
+    try {
+      const { trackMeta } = await import("./meta-capi.server");
+      const price = Math.max(0, Math.floor(Number(enrollment.price_snapshot) || Number(course.price) || 0));
+      trackMeta({
+        eventName: "Purchase",
+        eventId: `purchase_${enrollment.id}`,
+        eventSourceUrl: `https://app.syncpedia.in/courses/${encodeURIComponent(data.courseId)}`,
+        phone: String(profile.mobile || ""),
+        externalId: profile.unique_id,
+        value: price,
+        currency: "INR",
+        customData: {
+          content_ids: [data.courseId],
+          content_name: course.title,
+          content_type: "product",
+        },
+      });
+    } catch {
+      /* optional */
+    }
 
     return {
       ok: true as const,
@@ -601,8 +840,8 @@ export const createCourse = createServerFn({ method: "POST" })
       VALUES (
         ${id}, ${data.communitySlug}, ${data.title.slice(0, 200)},
         ${(data.description || "").slice(0, 2000)}, ${(data.url || "").slice(0, 500)},
-        ${Math.max(0, Math.floor(Number(data.price) || 0))},
-        ${Math.max(0, Math.floor(Number(data.coins) || 0))},
+        ${APP_COURSE_PRICE_INR},
+        ${CERTIFICATION_COIN_REWARD},
         ${(data.imageUrl || "").slice(0, MAX_STORED_IMAGE_CHARS)},
         ${(data.category || "").slice(0, 80)},
         ${(data.programDuration || "").slice(0, 80)},
@@ -640,8 +879,8 @@ export const updateCourse = createServerFn({ method: "POST" })
     videoUrl?: string;
     classLinks?: string;
   }) => {
-    if (d.price != null) d.price = Math.max(0, Math.floor(Number(d.price) || 0));
-    if (d.coins != null) d.coins = Math.max(0, Math.floor(Number(d.coins) || 0));
+    d.price = APP_COURSE_PRICE_INR;
+    d.coins = CERTIFICATION_COIN_REWARD;
     if (d.lecturesCount != null) d.lecturesCount = Math.max(0, Math.floor(Number(d.lecturesCount) || 0));
     return d;
   })
@@ -693,6 +932,7 @@ export const listInternships = createServerFn({ method: "GET" }).handler(async (
            COALESCE(phone, '') AS phone,
            COALESCE(college, '') AS college,
            COALESCE(year, '') AS year,
+           COALESCE(passing_year, '') AS passing_year,
            COALESCE(branch, '') AS branch,
            COALESCE(linkedin, '') AS linkedin,
            role, community_slug, message,
@@ -1069,16 +1309,27 @@ export const registerForEvent = createServerFn({ method: "POST" })
 // ---------------- Gigs ----------------
 
 export const listGigs = createServerFn({ method: "GET" }).handler(async () => {
-  const { getDb } = await import("./db-access.server");
-  const s = await getDb();
-  if (!s) return [] as DbGig[];
-  const rows = (await s`
-    SELECT id, community_slug, title, poster, description, image_url, location, duration,
-           COALESCE(pay, 0)::float AS pay,
-           COALESCE(coins, 0)::int AS coins, created_at
-    FROM gigs ORDER BY created_at DESC
-  `) as DbGig[];
-  return rows;
+  const { fetchWebsiteGigs } = await import("./website-gigs.server");
+  const remote = await fetchWebsiteGigs();
+
+  let local: DbGig[] = [];
+  try {
+    const { getDb } = await import("./db-access.server");
+    const s = await getDb();
+    if (s) {
+      local = (await s`
+        SELECT id, community_slug, title, poster, description, image_url, location, duration,
+               COALESCE(pay, 0)::float AS pay,
+               COALESCE(coins, 0)::int AS coins, created_at
+        FROM gigs ORDER BY created_at DESC
+      `) as DbGig[];
+    }
+  } catch {
+    local = [];
+  }
+
+  const seen = new Set(remote.map((g) => g.id));
+  return [...remote, ...local.filter((g) => !seen.has(g.id))];
 });
 
 export const getGig = createServerFn({ method: "GET" })
@@ -1087,6 +1338,10 @@ export const getGig = createServerFn({ method: "GET" })
     return { id: d.id.trim().slice(0, 80) };
   })
   .handler(async ({ data }) => {
+    const { fetchWebsiteGig } = await import("./website-gigs.server");
+    const remote = await fetchWebsiteGig(data.id);
+    if (remote) return remote;
+
     const s = await db();
     const rows = (await s`
       SELECT id, community_slug, title, poster, description, image_url, location, duration,
@@ -1203,6 +1458,7 @@ export const getMyInternshipApplication = createServerFn({ method: "POST" })
              COALESCE(phone, '') AS phone,
              COALESCE(college, '') AS college,
              COALESCE(year, '') AS year,
+             COALESCE(passing_year, '') AS passing_year,
              COALESCE(branch, '') AS branch,
              COALESCE(linkedin, '') AS linkedin,
              role, community_slug, message,
@@ -1225,6 +1481,7 @@ export const submitInternshipApplication = createServerFn({ method: "POST" })
     phone?: string;
     college?: string;
     year?: string;
+    passingYear?: string;
     branch?: string;
     linkedin?: string;
     message?: string;
@@ -1235,6 +1492,12 @@ export const submitInternshipApplication = createServerFn({ method: "POST" })
     if (!d.applicantName?.trim()) throw new Error("Name required");
     if (!d.email?.trim()) throw new Error("Email required");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email.trim())) throw new Error("Valid email required");
+    if (!d.college?.trim() || d.college.trim().length < 2) throw new Error("College required");
+    if (!d.year?.trim()) throw new Error("Academic year required");
+    if (!d.passingYear?.trim() || !/^\d{4}$/.test(d.passingYear.trim())) {
+      throw new Error("Passing year required");
+    }
+    if (!d.branch?.trim()) throw new Error("Branch required");
     if (d.resumeData && d.resumeData.length > 600_000) throw new Error("Resume file is too large (max ~400KB)");
     return d;
   })
@@ -1285,7 +1548,7 @@ export const submitInternshipApplication = createServerFn({ method: "POST" })
     const id = rid("int");
     await s`
       INSERT INTO internship_applications (
-        id, posting_id, applicant_name, email, phone, college, year, branch, linkedin,
+        id, posting_id, applicant_name, email, phone, college, year, passing_year, branch, linkedin,
         role, community_slug, message, resume_name, resume_data, user_unique_id, status
       )
       VALUES (
@@ -1293,8 +1556,9 @@ export const submitInternshipApplication = createServerFn({ method: "POST" })
         ${data.applicantName.slice(0, 80)},
         ${data.email.trim().slice(0, 120)},
         ${(data.phone || "").slice(0, 20)},
-        ${(data.college || "").slice(0, 120)},
+        ${(data.college || "").trim().slice(0, 120)},
         ${(data.year || "").slice(0, 40)},
+        ${(data.passingYear || "").trim().slice(0, 10)},
         ${(data.branch || "").slice(0, 80)},
         ${(data.linkedin || "").slice(0, 200)},
         ${posting.role.slice(0, 120)},
@@ -1315,6 +1579,32 @@ export const submitInternshipApplication = createServerFn({ method: "POST" })
         VALUES (${profile.unique_id}, ${actionKey}, ${coinReward})
         ON CONFLICT (user_unique_id, action_key) DO NOTHING
       `;
+    }
+
+    try {
+      const { trackMeta } = await import("./meta-capi.server");
+      trackMeta({
+        eventName: "SubmitApplication",
+        eventId: `app_${id}`,
+        eventSourceUrl: `https://app.syncpedia.in/internships/${encodeURIComponent(data.postingId)}`,
+        email: data.email.trim(),
+        phone: data.phone || "",
+        externalId: profile.unique_id,
+        customData: {
+          content_name: posting.role,
+          content_category: "internship",
+        },
+      });
+      trackMeta({
+        eventName: "Lead",
+        eventId: `lead_int_${id}`,
+        eventSourceUrl: `https://app.syncpedia.in/internships/${encodeURIComponent(data.postingId)}`,
+        email: data.email.trim(),
+        phone: data.phone || "",
+        externalId: profile.unique_id,
+      });
+    } catch {
+      /* optional */
     }
 
     return {

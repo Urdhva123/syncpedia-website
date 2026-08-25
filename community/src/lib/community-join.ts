@@ -17,6 +17,10 @@ function write(slugs: string[]) {
   localStorage.setItem(KEY, JSON.stringify([...new Set(slugs)]));
 }
 
+export function writeJoinedCache(slugs: string[]) {
+  write(slugs);
+}
+
 export function isCommunityJoined(slug: string): boolean {
   return read().includes(slug);
 }

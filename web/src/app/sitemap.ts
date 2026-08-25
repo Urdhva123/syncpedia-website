@@ -11,6 +11,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/courses",
     "/jobs",
     "/about",
+    "/testimonypage",
     "/contact",
     "/mentor-apply",
   ].map((path) => ({
@@ -40,5 +41,23 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     dailyRoutes = [];
   }
 
-  return [...staticRoutes, ...dailyRoutes, ...blogRoutes];
+  const cyberRoutes: MetadataRoute.Sitemap = [
+    "",
+    "/challenge",
+    "/leaderboard",
+    "/colleges",
+    "/colleges/partner",
+    "/cohort",
+    "/curriculum",
+    "/how-it-works",
+    "/campus",
+    "/teams",
+  ].map((path) => ({
+    url: `${SITE.cyberUrl}${path || "/"}`,
+    lastModified: now,
+    changeFrequency: "weekly" as const,
+    priority: path === "" ? 1 : 0.8,
+  }));
+
+  return [...staticRoutes, ...dailyRoutes, ...blogRoutes, ...cyberRoutes];
 }

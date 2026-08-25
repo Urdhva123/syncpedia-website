@@ -113,6 +113,25 @@ model Job {
   @@map("jobs")
 }
 
+model Gig {
+  id            String    @id
+  communitySlug String    @default("")
+  title         String
+  poster        String    @default("")
+  description   String    @default("")
+  imageUrl      String    @default("")
+  location      String    @default("")
+  duration      String    @default("")
+  pay           Int       @default(0)
+  coins         Int       @default(0)
+  active        Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime?
+
+  @@index([active])
+  @@map("gigs")
+}
+
 model Reel {
   id        String   @id
   name      String
@@ -259,4 +278,210 @@ model StudentNotification {
   @@index([studentEmail, read])
   @@index([createdAt])
   @@map("student_notifications")
+}
+
+/* ---------- CyberSync (cyber.syncpedia.in) ---------- */
+
+model CsExamCycle {
+  id                   String    @id
+  slug                 String    @unique
+  label                String
+  month                Int
+  year                 Int
+  statusOverride       String    @default("")
+  registrationStartsAt DateTime
+  examStartsAt         DateTime
+  examEndsAt           DateTime
+  resultsAt            DateTime
+  leaderboardAt        DateTime
+  cohortApplyStartsAt  DateTime
+  cohortStartsAt       DateTime
+  capstoneAt           DateTime
+  internshipAt         DateTime
+  published            Boolean   @default(false)
+  createdAt            DateTime
+  updatedAt            DateTime
+
+  @@index([year, month])
+  @@map("cs_exam_cycles")
+}
+
+model CsCollege {
+  id           String   @id
+  slug         String   @unique
+  name         String
+  university   String   @default("")
+  city         String
+  state        String
+  website      String   @default("")
+  officialEmail String  @default("")
+  adminName    String   @default("")
+  status       String   @default("PENDING")
+  createdAt    DateTime
+  updatedAt    DateTime
+
+  @@index([state, city])
+  @@index([status])
+  @@map("cs_colleges")
+}
+
+model CsStudent {
+  id                 String   @id
+  publicId           String   @unique
+  name               String
+  email              String   @unique
+  phone              String   @default("")
+  collegeId          String
+  degree             String   @default("")
+  branch             String   @default("")
+  year               String   @default("")
+  city               String   @default("")
+  state              String   @default("")
+  campusCode         String   @default("")
+  publicVisible      Boolean  @default(true)
+  sessionToken       String   @unique
+  createdAt          DateTime
+  updatedAt          DateTime
+
+  @@index([collegeId])
+  @@map("cs_students")
+}
+
+model CsQuestion {
+  id           String   @id
+  category     String
+  difficulty   String
+  prompt       String
+  options      Json
+  correctIndex Int
+  marks        Int      @default(1)
+  explanation  String   @default("")
+  examMonth    String   @default("")
+  status       String   @default("active")
+  createdAt    DateTime
+
+  @@index([status, category])
+  @@map("cs_questions")
+}
+
+model CsExamAttempt {
+  id            String    @id
+  cycleId       String
+  studentId     String
+  questionIds   Json
+  optionOrders  Json
+  answers       Json
+  marked        Json
+  startedAt     DateTime
+  submittedAt   DateTime?
+  durationSec   Int       @default(1800)
+  status        String    @default("in_progress")
+  score         Int?
+  ipHash        String    @default("")
+
+  @@unique([cycleId, studentId])
+  @@index([studentId])
+  @@map("cs_exam_attempts")
+}
+
+model CsExamResult {
+  id           String   @id
+  cycleId      String
+  studentId    String
+  collegeId    String
+  score        Int
+  maxScore     Int
+  percentile   Float
+  durationSec  Int
+  submittedAt  DateTime
+
+  @@unique([cycleId, studentId])
+  @@index([cycleId, score])
+  @@map("cs_exam_results")
+}
+
+model CsLeaderboardSnapshot {
+  id          String   @id
+  cycleId     String
+  monthSlug   String
+  publishedAt DateTime
+  status      String   @default("published")
+
+  @@unique([cycleId])
+  @@map("cs_leaderboard_snapshots")
+}
+
+model CsStudentRanking {
+  id           String @id
+  snapshotId   String
+  cycleId      String
+  rank         Int
+  studentId    String
+  collegeId    String
+  score        Int
+  percentile   Float
+  scholarship  String @default("")
+  status       String @default("")
+
+  @@index([snapshotId, rank])
+  @@index([cycleId, collegeId])
+  @@map("cs_student_rankings")
+}
+
+model CsCollegeRanking {
+  id                 String @id
+  snapshotId         String
+  cycleId            String
+  rank               Int
+  collegeId          String
+  participants       Int
+  averageScore       Float
+  topScore           Int
+  top10              Int
+  top50              Int
+  scholarshipWinners Int
+  rankingScore       Float
+
+  @@index([snapshotId, rank])
+  @@map("cs_college_rankings")
+}
+
+model CsCampusCode {
+  id        String @id
+  collegeId String
+  cycleId   String
+  code      String @unique
+  active    Boolean @default(true)
+
+  @@index([collegeId, cycleId])
+  @@map("cs_campus_codes")
+}
+
+model CsCollegeRequest {
+  id           String   @id
+  collegeName  String
+  university   String   @default("")
+  city         String
+  state        String
+  website      String   @default("")
+  contactName  String   @default("")
+  officialEmail String  @default("")
+  phone        String   @default("")
+  status       String   @default("NEW")
+  createdAt    DateTime
+
+  @@map("cs_college_requests")
+}
+
+model CsAuditLog {
+  id        String   @id
+  actor     String
+  action    String
+  entity    String
+  entityId  String   @default("")
+  detail    Json?
+  createdAt DateTime
+
+  @@index([createdAt])
+  @@map("cs_audit_logs")
 }

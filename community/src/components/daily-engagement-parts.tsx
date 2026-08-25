@@ -18,6 +18,9 @@ export const MISSION_LABELS: Record<string, string> = {
   certify: "Explore a certification",
 };
 
+const cardClass =
+  "flex items-center gap-3 rounded-2xl border border-[rgba(70,90,140,0.16)] bg-[#fbfcfe] px-4 py-3.5 shadow-[0_10px_24px_rgba(55,70,110,0.10)]";
+
 export function SpotlightCard({
   to,
   params,
@@ -37,25 +40,25 @@ export function SpotlightCard({
     <Link
       to={to}
       params={params}
-      className="group flex items-start gap-4 rounded-2xl border border-hairline bg-surface p-4 shadow-[0_10px_24px_-16px_rgba(0,0,0,0.45)] transition-transform active:scale-[0.99]"
+      className="group flex items-start gap-4 rounded-2xl border border-[rgba(70,90,140,0.16)] bg-[#fbfcfe] p-4 shadow-[0_10px_24px_rgba(55,70,110,0.10)] transition-transform active:scale-[0.99]"
     >
-      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-orange/20 bg-orange/10 text-orange">
+      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-[#5b6ceb]/25 bg-[#5b6ceb]/12 text-[#5b6ceb]">
         <Icon className="h-5 w-5" strokeWidth={1.75} />
       </span>
       <div className="min-w-0 flex-1">
-        <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-ink-muted">{label}</p>
-        <p className="mt-1 text-[16px] font-semibold leading-snug tracking-tight text-foreground">{title}</p>
+        <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#5b6678]">{label}</p>
+        <p className="mt-1 text-[16px] font-bold leading-snug tracking-tight text-[#243447]">{title}</p>
         {coins > 0 ? (
-          <p className="mt-2 inline-flex items-center gap-1 text-[12px] font-medium text-ink-muted">
+          <p className="mt-2 inline-flex items-center gap-1 text-[12px] font-medium text-[#5b6678]">
             Up to
-            <span className="inline-flex items-center gap-0.5 font-semibold text-foreground">
+            <span className="inline-flex items-center gap-0.5 font-bold text-[#243447]">
               {coins}
               <img src={goldCoin} alt="" className="h-3.5 w-3.5" />
             </span>
           </p>
         ) : null}
       </div>
-      <ChevronRight className="mt-1 h-4 w-4 shrink-0 text-ink-muted transition-transform group-active:translate-x-0.5" />
+      <ChevronRight className="mt-1 h-4 w-4 shrink-0 text-[#5b6678] transition-transform group-active:translate-x-0.5" />
     </Link>
   );
 }
@@ -71,34 +74,38 @@ export function MissionRow({ mission }: { mission: MissionStatus }) {
         className={
           "grid h-10 w-10 shrink-0 place-items-center rounded-full border " +
           (mission.done
-            ? "border-lime/25 bg-lime/10 text-lime"
-            : "border-hairline bg-background text-ink-muted")
+            ? "border-[#3d9b8f]/35 bg-[#3d9b8f]/12 text-[#2f7a6e]"
+            : "border-[rgba(70,90,140,0.18)] bg-[#e8eef4] text-[#5b6678]")
         }
       >
         {mission.done ? <Check className="h-4 w-4" strokeWidth={2.5} /> : <Icon className="h-4 w-4" strokeWidth={1.75} />}
       </span>
       <div className="min-w-0 flex-1">
-        <p className={mission.done ? "text-[14px] text-ink-muted line-through" : "text-[14px] font-medium text-foreground"}>
+        <p
+          className={
+            mission.done
+              ? "text-[14px] font-medium text-[#5b6678] line-through"
+              : "text-[14px] font-semibold text-[#243447]"
+          }
+        >
           {label}
         </p>
-        <p className="mt-0.5 text-[12px] text-ink-muted">
+        <p className="mt-0.5 text-[12px] font-medium text-[#5b6678]">
           {mission.done ? "Completed" : `+${mission.reward} coins on completion`}
         </p>
       </div>
       {!mission.done ? (
-        <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-lime/10 px-2 py-0.5 text-[12px] font-bold text-lime">
+        <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-[#d4a017]/15 px-2.5 py-1 text-[12px] font-bold text-[#8a6a10]">
           +{mission.reward}
           <img src={goldCoin} alt="" className="h-3.5 w-3.5" />
         </span>
       ) : (
-        <ChevronRight className="h-4 w-4 shrink-0 text-ink-muted opacity-0" />
+        <ChevronRight className="h-4 w-4 shrink-0 text-[#5b6678] opacity-0" />
       )}
     </>
   );
 
-  const className =
-    "flex items-center gap-3 rounded-2xl border border-hairline bg-surface px-4 py-3.5 shadow-[0_8px_18px_-14px_rgba(0,0,0,0.45)] " +
-    (mission.done ? "opacity-75" : "active:scale-[0.99]");
+  const className = cardClass + (mission.done ? " opacity-80" : " active:scale-[0.99]");
 
   if (href && !mission.done) {
     if (mission.id === "certify") {
@@ -123,13 +130,13 @@ export function AchievementsLink({ count }: { count: number }) {
   return (
     <Link
       to="/profile"
-      className="social-card flex items-center justify-between px-4 py-3.5 active:scale-[0.99]"
+      className="flex items-center justify-between rounded-2xl border border-[rgba(70,90,140,0.16)] bg-[#fbfcfe] px-4 py-3.5 shadow-[0_10px_24px_rgba(55,70,110,0.10)] active:scale-[0.99]"
     >
-      <span className="inline-flex items-center gap-2 text-[13px] text-foreground">
-        <Award className="h-4 w-4 text-orange" strokeWidth={1.75} />
+      <span className="inline-flex items-center gap-2 text-[13px] font-semibold text-[#243447]">
+        <Award className="h-4 w-4 text-[#5b6ceb]" strokeWidth={1.75} />
         {count} achievement{count === 1 ? "" : "s"} unlocked
       </span>
-      <span className="inline-flex items-center gap-0.5 text-[12px] font-bold text-orange">
+      <span className="inline-flex items-center gap-0.5 text-[12px] font-bold text-[#5b6ceb]">
         Profile
         <ChevronRight className="h-3.5 w-3.5" />
       </span>

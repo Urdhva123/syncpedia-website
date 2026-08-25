@@ -8,6 +8,7 @@ export type JobApplicationDraft = {
   dob: string;
   gender: string;
   qualification: string;
+  college: string;
   fieldOfStudy: string;
   experienceLevel: string;
   salesBd: string; // "yes" | "no" | ""
@@ -32,6 +33,7 @@ export const EMPTY_DRAFT: JobApplicationDraft = {
   dob: "",
   gender: "",
   qualification: "",
+  college: "",
   fieldOfStudy: "",
   experienceLevel: "",
   salesBd: "",
@@ -107,6 +109,7 @@ export function validateStep1(d: JobApplicationDraft): FieldErrors {
 export function validateStep2(d: JobApplicationDraft): FieldErrors {
   const errors: FieldErrors = {};
   if (!d.qualification) errors.qualification = "Select your highest qualification";
+  if (d.college.trim().length < 2) errors.college = "Enter your college name";
   if (!d.experienceLevel) errors.experienceLevel = "Select your work experience";
   if (!d.salesBd) errors.salesBd = "Select yes or no";
   else if (d.salesBd === "yes" && d.salesBdNotes.trim().length < 10) {

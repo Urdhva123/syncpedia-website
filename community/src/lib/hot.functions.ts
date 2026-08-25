@@ -248,14 +248,29 @@ export const updateHotPin = createServerFn({ method: "POST" })
 
 export const fetchHotArticle = createServerFn({ method: "GET" })
   .inputValidator((data: { url: string }) => {
-    if (!data?.url || !/^https?:\/\//i.test(data.url)) throw new Error("Invalid URL");
-    return { url: data.url };
+    if (!data?.url || !/^https:\/\//i.test(data.url)) throw new Error("Invalid URL");
+    return { url: data.url.trim().slice(0, 2000) };
   })
   .handler(async ({ data }) => {
+    const { rateLimit, rateLimitAuth } = await import("./security.server");
+    rateLimitAuth("hot-article-fetch");
+    rateLimit(`hot-article:${data.url.slice(0, 120)}`, 20, 60_000);
+
+    // Only allow URLs already present in the curated hot cache (not an open proxy).
+    const { sql } = await import("./db.server");
+    const allowed = (await sql`
+      SELECT 1 FROM hot_cache WHERE url = ${data.url} LIMIT 1
+    `) as unknown[];
+    if (!allowed.length) {
+      throw new Error("Article is not on the Hot feed.");
+    }
+
+    const { assertSafePublicHttpsUrl } = await import("./safe-fetch-url.server");
+    await assertSafePublicHttpsUrl(data.url);
+
     const UA =
       "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
 
-    // 1) Try direct fetch + HTML paragraph extraction.
     const direct = await (async () => {
       try {
         const res = await fetch(data.url, {
@@ -264,52 +279,37 @@ export const fetchHotArticle = createServerFn({ method: "GET" })
             Accept: "text/html,application/xhtml+xml",
             "Accept-Language": "en-US,en;q=0.9",
           },
-          redirect: "follow",
+          redirect: "manual",
+          signal: AbortSignal.timeout(10_000),
         });
+        if (res.status >= 300 && res.status < 400) {
+          const loc = res.headers.get("location");
+          if (!loc) return { ok: false as const, error: `HTTP ${res.status}` };
+          const next = new URL(loc, data.url).toString();
+          await assertSafePublicHttpsUrl(next);
+          const res2 = await fetch(next, {
+            headers: {
+              "User-Agent": UA,
+              Accept: "text/html,application/xhtml+xml",
+            },
+            redirect: "error",
+            signal: AbortSignal.timeout(10_000),
+          });
+          if (!res2.ok) return { ok: false as const, error: `HTTP ${res2.status}` };
+          const html2 = await res2.text();
+          return extractHtmlContent(html2);
+        }
         if (!res.ok) return { ok: false as const, error: `HTTP ${res.status}` };
         const html = await res.text();
-        const pick = (re: RegExp) => {
-          const m = html.match(re);
-          return m ? m[1] : "";
-        };
-        let scope =
-          pick(/<article[^>]*>([\s\S]*?)<\/article>/i) ||
-          pick(/<main[^>]*>([\s\S]*?)<\/main>/i) ||
-          pick(/<body[^>]*>([\s\S]*?)<\/body>/i) ||
-          html;
-        scope = scope
-          .replace(/<script[\s\S]*?<\/script>/gi, "")
-          .replace(/<style[\s\S]*?<\/style>/gi, "")
-          .replace(/<noscript[\s\S]*?<\/noscript>/gi, "")
-          .replace(/<(nav|aside|header|footer|form|figure|figcaption)[\s\S]*?<\/\1>/gi, "");
-        const paragraphs: string[] = [];
-        const pRe = /<p[^>]*>([\s\S]*?)<\/p>/gi;
-        let m: RegExpExecArray | null;
-        while ((m = pRe.exec(scope))) {
-          const text = m[1]
-            .replace(/<br\s*\/?>/gi, "\n")
-            .replace(/<[^>]+>/g, "")
-            .replace(/&nbsp;/g, " ")
-            .replace(/&amp;/g, "&")
-            .replace(/&lt;/g, "<")
-            .replace(/&gt;/g, ">")
-            .replace(/&quot;/g, '"')
-            .replace(/&#39;/g, "'")
-            .replace(/\s+/g, " ")
-            .trim();
-          if (text.length > 40) paragraphs.push(text);
-        }
-        const content = paragraphs.join("\n\n").slice(0, 12000);
-        if (!content) return { ok: false as const, error: "No readable content" };
-        return { ok: true as const, content };
+        return extractHtmlContent(html);
       } catch (e) {
         return { ok: false as const, error: e instanceof Error ? e.message : "Failed" };
       }
     })();
     if (direct.ok) return direct;
 
-    // 2) Fallback: Jina Reader proxy (returns clean markdown for blocked sites).
     try {
+      await assertSafePublicHttpsUrl(data.url);
       const proxied = `https://r.jina.ai/${data.url}`;
       const res = await fetch(proxied, {
         headers: {
@@ -317,19 +317,17 @@ export const fetchHotArticle = createServerFn({ method: "GET" })
           Accept: "text/plain",
           "X-Return-Format": "text",
         },
-        redirect: "follow",
+        redirect: "error",
+        signal: AbortSignal.timeout(12_000),
       });
       if (!res.ok) return { ok: false as const, error: `HTTP ${res.status}` };
       let text = await res.text();
-      // Strip Jina's header block: "Title: ...\nURL Source: ...\n\nMarkdown Content:\n"
       text = text.replace(/^[\s\S]*?Markdown Content:\s*\n/i, "").trim();
-      // Strip markdown image syntax and links to plain text
       text = text
         .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
         .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
         .replace(/^#{1,6}\s+/gm, "")
         .replace(/[*_`>]+/g, "");
-      // Collapse blank lines, keep paragraphs
       const paras = text
         .split(/\n\s*\n+/)
         .map((p) => p.replace(/\s+/g, " ").trim())
@@ -341,3 +339,40 @@ export const fetchHotArticle = createServerFn({ method: "GET" })
       return { ok: false as const, error: e instanceof Error ? e.message : "Failed" };
     }
   });
+
+function extractHtmlContent(html: string): { ok: true; content: string } | { ok: false; error: string } {
+  const pick = (re: RegExp) => {
+    const m = html.match(re);
+    return m ? m[1] : "";
+  };
+  let scope =
+    pick(/<article[^>]*>([\s\S]*?)<\/article>/i) ||
+    pick(/<main[^>]*>([\s\S]*?)<\/main>/i) ||
+    pick(/<body[^>]*>([\s\S]*?)<\/body>/i) ||
+    html;
+  scope = scope
+    .replace(/<script[\s\S]*?<\/script>/gi, "")
+    .replace(/<style[\s\S]*?<\/style>/gi, "")
+    .replace(/<noscript[\s\S]*?<\/noscript>/gi, "")
+    .replace(/<(nav|aside|header|footer|form|figure|figcaption)[\s\S]*?<\/\1>/gi, "");
+  const paragraphs: string[] = [];
+  const pRe = /<p[^>]*>([\s\S]*?)<\/p>/gi;
+  let m: RegExpExecArray | null;
+  while ((m = pRe.exec(scope))) {
+    const text = m[1]
+      .replace(/<br\s*\/?>/gi, "\n")
+      .replace(/<[^>]+>/g, "")
+      .replace(/&nbsp;/g, " ")
+      .replace(/&amp;/g, "&")
+      .replace(/&lt;/g, "<")
+      .replace(/&gt;/g, ">")
+      .replace(/&quot;/g, '"')
+      .replace(/&#39;/g, "'")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (text.length > 40) paragraphs.push(text);
+  }
+  const content = paragraphs.join("\n\n").slice(0, 12000);
+  if (!content) return { ok: false, error: "No readable content" };
+  return { ok: true, content };
+}

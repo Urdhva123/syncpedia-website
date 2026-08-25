@@ -51,6 +51,13 @@ export const restoreUserSession = createServerFn({ method: "GET" }).handler(
       /* non-fatal */
     }
 
+    try {
+      const { recordProfileOpen } = await import("./activity-retention.server");
+      await recordProfileOpen(s, profile.unique_id);
+    } catch {
+      /* non-fatal */
+    }
+
     return profile;
   },
 );

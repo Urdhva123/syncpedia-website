@@ -57,9 +57,14 @@ export function safeEqual(a: string, b: string): boolean {
 
 export function clientIp(): string {
   const req = getRequest();
+  // Prefer headers set by our nginx / Cloudflare edge — do not trust client XFF alone.
+  const cf = req.headers.get("cf-connecting-ip");
+  if (cf?.trim()) return cf.trim();
+  const real = req.headers.get("x-real-ip");
+  if (real?.trim()) return real.trim();
   const forwarded = req.headers.get("x-forwarded-for");
   if (forwarded) return forwarded.split(",")[0]?.trim() || "unknown";
-  return req.headers.get("x-real-ip") || req.headers.get("cf-connecting-ip") || "unknown";
+  return "unknown";
 }
 
 /** Simple in-memory rate limit per key (IP + action). */
@@ -77,7 +82,8 @@ export function rateLimit(key: string, max = 12, windowMs = 60_000): void {
 }
 
 export function rateLimitAuth(action: string): void {
-  rateLimit(`${action}:${clientIp()}`, 10, 60_000);
+  // Tight auth window — stops online brute-force / OTP bombing from a single IP.
+  rateLimit(`${action}:${clientIp()}`, 5, 15 * 60_000);
 }
 
 export const SECURITY_HEADERS: Record<string, string> = {
@@ -86,9 +92,11 @@ export const SECURITY_HEADERS: Record<string, string> = {
   "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
   "X-DNS-Prefetch-Control": "off",
   "Cross-Origin-Opener-Policy": "same-origin-allow-popups",
-  // Allow admin.syncpedia.in to embed the community console (ops hub)
+  // Allow admin.syncpedia.in to embed the community console (ops hub). No localhost in prod CSP.
   "Content-Security-Policy":
-    "frame-ancestors 'self' https://admin.syncpedia.in https://www.admin.syncpedia.in http://localhost:3000 http://127.0.0.1:3000 http://localhost:3001 http://127.0.0.1:3001",
+    process.env.NODE_ENV === "production"
+      ? "frame-ancestors 'self' https://admin.syncpedia.in"
+      : "frame-ancestors 'self' https://admin.syncpedia.in http://localhost:3000 http://127.0.0.1:3000 http://localhost:3001 http://127.0.0.1:3001",
 };
 
 export function applySecurityHeaders(headers: Headers): void {

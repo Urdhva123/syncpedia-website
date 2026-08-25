@@ -6,6 +6,7 @@ import { COURSES } from "@/data/courses";
 import { apiPost } from "@/lib/api";
 import { buildLeadAttribution } from "@/lib/lead-attribution";
 import { useTurnstileToken } from "./useTurnstileToken";
+import { newMetaEventId, readMetaCookies, trackMetaPixel } from "@/components/MetaPixel";
 
 type Channel = "whatsapp" | "email";
 
@@ -63,6 +64,10 @@ export function ContactLeadForm() {
       }
     }
 
+    const eventId = newMetaEventId();
+    const cookies = readMetaCookies();
+    trackMetaPixel("Lead", { content_name: lead.course || "contact", status: true }, eventId);
+
     const result = await apiPost<{ ok?: boolean; id?: string }>("/api/leads", {
       type: "contact",
       name: lead.name,
@@ -70,6 +75,10 @@ export function ContactLeadForm() {
       phone: lead.phone,
       intent: lead.intent,
       course: lead.course,
+      eventId,
+      eventSourceUrl: typeof window !== "undefined" ? window.location.href : "https://www.syncpedia.in/contact",
+      fbp: cookies.fbp,
+      fbc: cookies.fbc,
       details: {
         ...attr.details,
         intent: lead.intent,
@@ -79,6 +88,7 @@ export function ContactLeadForm() {
         course: lead.course,
         message: lead.message,
         channel,
+        eventId,
       },
       source: attr.source,
       referrer: attr.referrer,

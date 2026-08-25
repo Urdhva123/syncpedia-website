@@ -35,13 +35,15 @@ import {
   getQuizAttemptReview,
   getQuizLeaderboard,
   getQuizPlay,
+  startQuizExam,
   submitQuizAttempt,
   type QuizReviewResult,
   type QuizSubmitResult,
 } from "@/lib/quiz.functions";
-import type { QuizAttemptAnswer } from "@/lib/quiz.types";
+import type { QuizAttemptAnswer, QuizQuestionPublic } from "@/lib/quiz.types";
 import { useCoinBalance } from "@/lib/use-coin-balance";
 import { invalidateEngagementWallet } from "@/lib/engagement-sync";
+import { triggerCoinBurst } from "@/lib/coin-burst-events";
 import { pageHead } from "@/lib/seo";
 
 const DEVICE_KEY = "syncpedia_device_key";
@@ -56,7 +58,7 @@ export const Route = createFileRoute("/quizzes/$id/")({
       path: `/quizzes/${params.id}`,
     }),
   notFoundComponent: () => (
-    <MobileShell immersive>
+    <MobileShell immersive className="earn-gold quiz-arena">
       <div className="px-6 pt-20 text-center text-ink-muted">Quiz not found.</div>
     </MobileShell>
   ),
@@ -72,6 +74,7 @@ function QuizDetailPage() {
   const [result, setResult] = useState<QuizSubmitResult | null>(null);
   const [review, setReview] = useState<QuizReviewResult | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const [examQuestions, setExamQuestions] = useState<QuizQuestionPublic[] | null>(null);
 
   const deviceKey =
     typeof window !== "undefined" ? localStorage.getItem(DEVICE_KEY) ?? "" : "";
@@ -79,6 +82,7 @@ function QuizDetailPage() {
   const fetchPlay = useServerFn(getQuizPlay);
   const fetchBoard = useServerFn(getQuizLeaderboard);
   const fetchReview = useServerFn(getQuizAttemptReview);
+  const startExam = useServerFn(startQuizExam);
   const submit = useServerFn(submitQuizAttempt);
 
   const playQ = useQuery({
@@ -107,6 +111,19 @@ function QuizDetailPage() {
     onError: () => setToast("Could not load your answers."),
   });
 
+  const startM = useMutation({
+    mutationFn: () => startExam({ data: { quizId: id, deviceKey } }),
+    onSuccess: (res) => {
+      setExamQuestions(res.questions);
+      setResult(null);
+      setToast(null);
+      setPhase("playing");
+    },
+    onError: (err) => {
+      setToast(err instanceof Error ? err.message : "Could not start quiz.");
+    },
+  });
+
   const submitM = useMutation({
     mutationFn: (payload: { answers: Record<string, QuizAttemptAnswer>; durationSec: number }) =>
       submit({
@@ -125,6 +142,12 @@ function QuizDetailPage() {
       qc.invalidateQueries({ queryKey: ["quiz-play", id] });
       qc.invalidateQueries({ queryKey: ["quiz-leaderboard", id] });
       qc.invalidateQueries({ queryKey: ["my-quiz-statuses"] });
+      const added =
+        Number(res.coinsEarned || 0) +
+        Number(res.perfectBonus || 0) +
+        Number(res.top3Bonus || 0) +
+        Number(res.engagement?.missionCoins || 0);
+      triggerCoinBurst(added);
     },
     onError: (err) => {
       setToast(err instanceof Error ? err.message : "Could not submit quiz.");
@@ -133,7 +156,7 @@ function QuizDetailPage() {
 
   if (playQ.isLoading) {
     return (
-      <MobileShell immersive>
+      <MobileShell immersive className="earn-gold quiz-arena">
         <div className="grid place-items-center py-24">
           <Loader2 className="h-6 w-6 animate-spin text-ink-muted" />
         </div>
@@ -143,7 +166,7 @@ function QuizDetailPage() {
 
   if (playQ.isError || !playQ.data) {
     return (
-      <MobileShell immersive>
+      <MobileShell immersive className="earn-gold quiz-arena">
         <div className="px-6 pt-20 text-center">
           <p className="text-[15px] text-foreground">Could not load this quiz.</p>
           <button
@@ -161,7 +184,7 @@ function QuizDetailPage() {
     );
   }
 
-  const { quiz, questions, previousAttempt } = playQ.data;
+  const { quiz, previousAttempt } = playQ.data;
   const participated = !!previousAttempt;
   const userRank = findUserRow(boardQ.data ?? [], identity.uniqueId);
 
@@ -179,7 +202,7 @@ function QuizDetailPage() {
   const quizIndex = QUIZ_BANK_LIST.findIndex((q) => q.id === id);
 
   return (
-    <MobileShell immersive className="!bg-background">
+    <MobileShell immersive className="earn-gold quiz-arena">
       <QuizGamingShell>
       <QuizGamingHeader
         title="Quiz details"
@@ -193,7 +216,7 @@ function QuizDetailPage() {
               navigator.clipboard?.writeText(window.location.href);
               setToast("Link copied");
             }}
-            className="grid h-9 w-9 place-items-center rounded-full bg-white/[0.08] text-white"
+            className="grid h-9 w-9 place-items-center rounded-full border border-[var(--arena-border)] bg-[var(--arena-gold)]/10 text-[var(--arena-gold)]"
             aria-label="Share"
           >
             <Share2 strokeWidth={1.75} className="h-4 w-4" />
@@ -201,12 +224,16 @@ function QuizDetailPage() {
         }
       />
 
-      {phase === "playing" ? (
+      {phase === "playing" && examQuestions?.length ? (
         <QuizPlayer
-          questions={questions}
+          questions={examQuestions}
           submitting={submitM.isPending}
           onSubmit={(answers, durationSec) => submitM.mutate({ answers, durationSec })}
         />
+      ) : phase === "playing" ? (
+        <div className="grid place-items-center py-24">
+          <Loader2 className="h-6 w-6 animate-spin text-ink-muted" />
+        </div>
       ) : phase === "results" && result ? (
         <QuizResultsView
           result={result}
@@ -215,6 +242,7 @@ function QuizDetailPage() {
           quizId={id}
           onBack={() => {
             setResult(null);
+            setExamQuestions(null);
             setPhase("intro");
           }}
         />
@@ -243,7 +271,7 @@ function QuizDetailPage() {
               <QuizParticipationBadge participated={participated} pct={previousAttempt?.pct} />
             </div>
 
-            <p className="mt-4 text-[14px] leading-relaxed text-[#9ca3b8]">
+            <p className="mt-4 text-[14px] leading-relaxed text-[var(--arena-muted)]">
               {quiz.description || "Battle through questions, climb the leaderboard, and stack Syncpedia coins."}
             </p>
 
@@ -271,7 +299,7 @@ function QuizDetailPage() {
               <QuizSectionTitle>Leaderboard</QuizSectionTitle>
               <div className="mt-1">
                 {boardQ.isLoading ? (
-                  <p className="text-[13px] text-[#9ca3b8]">Loading warriors…</p>
+                  <p className="text-[13px] text-[var(--arena-muted)]">Loading warriors…</p>
                 ) : (
                   <QuizLeaderboardPreview
                     rows={boardQ.data ?? []}
@@ -285,7 +313,7 @@ function QuizDetailPage() {
 
           <QuizArenaBottomBar>
             {!identity.uniqueId ? (
-              <p className="mb-2 text-center text-[11px] text-[#9ca3b8]">Sign in to enter the arena</p>
+              <p className="mb-2 text-center text-[11px] text-[var(--arena-muted)]">Sign in to enter the arena</p>
             ) : null}
 
             {participated ? (
@@ -304,14 +332,14 @@ function QuizDetailPage() {
                 </div>
                 <button
                   type="button"
-                  disabled={!deviceKey || !identity.uniqueId}
+                  disabled={!deviceKey || !identity.uniqueId || startM.isPending}
                   onClick={() => {
                     setToast(null);
-                    setPhase("playing");
+                    startM.mutate();
                   }}
                   className="w-full py-2 text-[13px] font-semibold text-red-400"
                 >
-                  Retake to climb ranks
+                  {startM.isPending ? "Drawing questions…" : "Retake to climb ranks"}
                 </button>
               </div>
             ) : (
@@ -320,15 +348,15 @@ function QuizDetailPage() {
                   Leaderboard
                 </QuizArenaLinkBtn>
                 <QuizArenaBtn
-                  variant="primary"
-                  disabled={!deviceKey || !identity.uniqueId}
-                  onClick={() => {
-                    setToast(null);
-                    setPhase("playing");
-                  }}
-                >
-                  Start quiz
-                </QuizArenaBtn>
+                    variant="primary"
+                    disabled={!deviceKey || !identity.uniqueId || startM.isPending}
+                    onClick={() => {
+                      setToast(null);
+                      startM.mutate();
+                    }}
+                  >
+                    {startM.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : "Start quiz"}
+                  </QuizArenaBtn>
               </div>
             )}
 
@@ -357,12 +385,12 @@ function QuizResultsView({
   return (
     <div className="px-5 pb-32 pt-5">
       <div className="quiz-arena-card p-5 text-center">
-        <p className="text-[11px] font-bold uppercase tracking-wider text-[#9ca3b8]">Victory score</p>
-        <p className="mt-2 text-[52px] font-black leading-none tracking-tight text-white">{result.pct}%</p>
-        <p className="mt-1 text-[15px] text-white/90">
+        <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--arena-muted)]">Victory score</p>
+        <p className="mt-2 text-[52px] font-black leading-none tracking-tight text-[var(--arena-gold)]">{result.pct}%</p>
+        <p className="mt-1 text-[15px] text-[var(--arena-text)]">
           {result.score} / {result.maxScore} marks
         </p>
-        <p className="mt-3 text-[13px] text-[#9ca3b8]">{result.message}</p>
+        <p className="mt-3 text-[13px] text-[var(--arena-muted)]">{result.message}</p>
         {(result.coinsEarned > 0 || result.perfectBonus > 0 || result.top3Bonus > 0) && (
           <div className="mt-2 space-y-1">
             {(result.coinsEarned > 0 || result.perfectBonus > 0) && (
@@ -380,9 +408,9 @@ function QuizResultsView({
           </div>
         )}
         {result.engagement ? (
-          <div className="mt-4 space-y-2 rounded-xl border border-lime-400/20 bg-lime-400/10 px-3 py-3 text-left">
+          <div className="mt-4 space-y-2 rounded-xl border border-[var(--arena-gold)]/20 bg-[var(--arena-gold)]/10 px-3 py-3 text-left">
             {result.engagement.xpGained > 0 ? (
-              <p className="text-[13px] font-bold text-lime-300">+{result.engagement.xpGained} XP</p>
+              <p className="text-[13px] font-bold text-[var(--arena-gold)]">+{result.engagement.xpGained} XP</p>
             ) : null}
             {result.engagement.levelUp ? (
               <p className="inline-flex items-center gap-2 text-[13px] font-bold text-orange">
@@ -416,9 +444,9 @@ function QuizReviewView({ review, onBack }: { review: QuizReviewResult; onBack: 
   return (
     <div className="px-5 pb-32 pt-5">
       <div className="quiz-arena-card p-4">
-        <p className="text-[11px] font-bold uppercase tracking-wider text-[#9ca3b8]">Your run</p>
-        <p className="mt-2 text-[40px] font-black leading-none text-white">{review.pct}%</p>
-        <p className="mt-1 text-[13px] text-[#9ca3b8]">
+        <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--arena-muted)]">Your run</p>
+        <p className="mt-2 text-[40px] font-black leading-none text-[var(--arena-gold)]">{review.pct}%</p>
+        <p className="mt-1 text-[13px] text-[var(--arena-muted)]">
           {review.score}/{review.maxScore} marks · {formatDuration(review.durationSec)}
         </p>
       </div>
@@ -445,15 +473,15 @@ function BreakdownList({
       {breakdown.map((item, i) => (
         <li
           key={item.questionId}
-          className="flex items-center gap-2 rounded-xl border border-white/[0.08] bg-white/[0.04] px-3 py-2.5 text-[13px]"
+          className="flex items-center gap-2 rounded-xl border border-[var(--arena-border)] bg-[var(--arena-card)] px-3 py-2.5 text-[13px]"
         >
           {item.correct ? (
-            <CheckCircle2 className="h-4 w-4 shrink-0 text-lime-400" />
+            <CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--arena-gold)]" />
           ) : (
-            <XCircle className="h-4 w-4 shrink-0 text-red-400" />
+            <XCircle className="h-4 w-4 shrink-0 text-[var(--arena-red)]" />
           )}
-          <span className="flex-1 text-[#9ca3b8]">Q{i + 1}</span>
-          <span className={item.correct ? "font-bold text-lime-300" : "text-[#9ca3b8]"}>
+          <span className="flex-1 text-[var(--arena-muted)]">Q{i + 1}</span>
+          <span className={item.correct ? "font-bold text-[var(--arena-gold)]" : "text-[var(--arena-muted)]"}>
             {item.earned}/{item.points}
           </span>
         </li>

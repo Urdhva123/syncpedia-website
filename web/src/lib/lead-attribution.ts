@@ -160,7 +160,10 @@ export function buildLeadAttribution(
   const surface = opts?.surface || surfaceFromHostname(hostname);
   const label = (opts?.label || formId.split("-")[0] || "lead").slice(0, 40);
   const originHint = fromPage || (page !== "/" ? page : landingPage);
-  const source = `${label} · ${surface} · ${originHint || page}`.slice(0, 200);
+  const sourceParts = [label.toLowerCase() === surface ? "" : label, surface, originHint || page].filter(
+    (p) => String(p || "").trim(),
+  );
+  const source = Array.from(new Set(sourceParts.map((p) => String(p).trim()))).join(" · ").slice(0, 200);
 
   const details: Record<string, unknown> = {
     formId,

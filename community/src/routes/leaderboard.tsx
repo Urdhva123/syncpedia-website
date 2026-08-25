@@ -59,9 +59,9 @@ function LeaderboardPage() {
             </div>
           ) : !hasScores ? (
             <div className="quiz-arena-card px-5 py-10 text-center">
-              <Trophy className="mx-auto h-10 w-10 text-[#c8cdd8]" />
-              <p className="mt-3 text-[15px] font-bold text-white">No scores yet</p>
-              <p className="mt-1 text-[13px] text-[#c8cdd8]">Complete quizzes to climb the leaderboard.</p>
+              <Trophy className="mx-auto h-10 w-10 text-[#5b6678]" />
+              <p className="mt-3 text-[15px] font-bold text-[#243447]">No scores yet</p>
+              <p className="mt-1 text-[13px] text-[#5b6678]">Complete quizzes to climb the leaderboard.</p>
               <Link
                 to="/quizzes"
                 search={{ tab: "quizzes" }}
@@ -74,7 +74,7 @@ function LeaderboardPage() {
             <>
               <section>
                 <QuizSectionTitle>Overall ranking</QuizSectionTitle>
-                <p className="mb-3 text-[12px] text-[#c8cdd8]">Total marks across all quizzes completed</p>
+                <p className="mb-3 text-[12px] text-[#5b6678]">Total marks across all quizzes completed</p>
                 <GlobalQuizLeaderboard
                   rows={data?.global ?? []}
                   highlightId={identity.uniqueId}
@@ -84,7 +84,7 @@ function LeaderboardPage() {
 
               <section className="mt-10">
                 <QuizSectionTitle>By quiz</QuizSectionTitle>
-                <p className="mb-4 text-[12px] text-[#c8cdd8]">Top 10 per quiz · ties broken by fastest time</p>
+                <p className="mb-4 text-[12px] text-[#5b6678]">Top 10 per quiz · ties broken by fastest time</p>
                 <ul className="space-y-4">
                   {(data?.byQuiz ?? []).map((quiz) => (
                     <li key={quiz.quizId} className="quiz-arena-card p-4">
@@ -94,8 +94,8 @@ function LeaderboardPage() {
                         className="flex items-center justify-between gap-2"
                       >
                         <div className="min-w-0">
-                          <p className="truncate text-[15px] font-bold text-white">{quiz.title}</p>
-                          <p className="text-[11px] text-[#c8cdd8]">
+                          <p className="truncate text-[15px] font-bold text-[#243447]">{quiz.title}</p>
+                          <p className="text-[11px] text-[#5b6678]">
                             {quiz.rows.length ? `${quiz.rows.length} ranked` : "No scores yet"}
                           </p>
                         </div>

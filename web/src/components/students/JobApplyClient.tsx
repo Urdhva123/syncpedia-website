@@ -24,7 +24,9 @@ import {
   type JobApplicationDraft,
 } from "@/lib/job-application";
 import { buildLeadAttribution } from "@/lib/lead-attribution";
-import { readStudentSession } from "@/lib/session";
+import { readStudentSession, type StudentSession } from "@/lib/session";
+import { newMetaEventId, readMetaCookies, trackMetaPixel } from "@/components/MetaPixel";
+import { StudentProfileGate } from "@/components/students/StudentProfileGate";
 
 const SAFE = "Something went wrong. Please try again shortly.";
 
@@ -60,6 +62,8 @@ export function JobApplyClient() {
   const [busy, setBusy] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [sessionToken, setSessionToken] = useState("");
+  const [session, setSession] = useState<StudentSession | null>(null);
+  const [profileReady, setProfileReady] = useState(false);
   const [draft, setDraft] = useState<JobApplicationDraft>(EMPTY_DRAFT);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [jobOpen, setJobOpen] = useState(false);
@@ -72,6 +76,7 @@ export function JobApplyClient() {
       router.replace(`/students/login?next=${encodeURIComponent(`/students/job-apply?job=${jobId}`)}`);
       return;
     }
+    setSession(s);
     setSessionToken(s.token);
 
     let cancelled = false;
@@ -205,7 +210,7 @@ export function JobApplyClient() {
     if (Object.keys(errs).length) {
       setStatus("Please fix the highlighted fields.");
       if (errs.fullName || errs.phone || errs.email || errs.city || errs.dob) setStep(1);
-      else if (errs.qualification || errs.experienceLevel || errs.resumeName || errs.salesBd) setStep(2);
+      else if (errs.qualification || errs.college || errs.experienceLevel || errs.resumeName || errs.salesBd) setStep(2);
       return;
     }
     if (!job) return;
@@ -231,6 +236,14 @@ export function JobApplyClient() {
         extra: { jobId: job.id, jobTitle: job.title },
       });
 
+      const eventId = newMetaEventId();
+      const cookies = readMetaCookies();
+      trackMetaPixel(
+        "SubmitApplication",
+        { content_name: job.title, content_ids: [job.id], content_category: "job" },
+        eventId,
+      );
+
       const payload: Record<string, unknown> = {
         jobId: job.id,
         jobTitle: job.title,
@@ -241,6 +254,7 @@ export function JobApplyClient() {
         dob: draft.dob,
         gender: draft.gender,
         qualification: draft.qualification,
+        college: draft.college.trim(),
         fieldOfStudy: draft.fieldOfStudy.trim(),
         experienceLevel: draft.experienceLevel,
         salesBd: draft.salesBd,
@@ -261,6 +275,10 @@ export function JobApplyClient() {
         userAgent: attr.userAgent,
         utm: attr.utm,
         attribution: attr.details,
+        eventId,
+        eventSourceUrl: typeof window !== "undefined" ? window.location.href : undefined,
+        fbp: cookies.fbp,
+        fbc: cookies.fbc,
       };
       if (turnstileToken) payload.turnstileToken = turnstileToken;
 
@@ -304,6 +322,23 @@ export function JobApplyClient() {
 
   const minJoin = useMemo(() => todayIsoDate(), []);
 
+  if (session && !profileReady) {
+    return (
+      <StudentProfileGate
+        session={session}
+        onComplete={(p) => {
+          setProfileReady(true);
+          setDraft((d) => ({
+            ...d,
+            fullName: d.fullName || p.name || "",
+            phone: d.phone || p.phone || "",
+            college: d.college || p.college || "",
+          }));
+        }}
+      />
+    );
+  }
+
   if (jobLoading || !job || !hydrated) {
     return (
       <div className="dash-page apply-page">
@@ -317,7 +352,7 @@ export function JobApplyClient() {
       <div className="dash-page apply-page">
         <header className="apply-top">
           <Link className="brand" href="/students/dashboard">
-            <Image src="/assets/syncpedia-logo.png" alt="Syncpedia" width={140} height={38} />
+            <Image src="/assets/brand/lockup-orange-dark.png" alt="Syncpedia" width={140} height={38} />
           </Link>
         </header>
         <main className="apply-success">
@@ -364,7 +399,7 @@ export function JobApplyClient() {
       {Host}
       <header className="apply-top">
         <Link className="brand" href="/students/dashboard">
-          <Image src="/assets/syncpedia-logo.png" alt="Syncpedia" width={140} height={38} />
+          <Image src="/assets/brand/lockup-orange-dark.png" alt="Syncpedia" width={140} height={38} />
         </Link>
         <Link className="apply-back" href="/students/dashboard?panel=jobs-panel">
           ← Back to jobs
@@ -489,6 +524,20 @@ export function JobApplyClient() {
                     ))}
                   </select>
                   <FieldError message={errors.qualification} />
+                </label>
+                <label className={errors.college ? "has-error" : undefined}>
+                  College / university <span className="apply-required">*</span>
+                  <input
+                    value={draft.college}
+                    onChange={(e) => setField("college", e.target.value)}
+                    maxLength={160}
+                    minLength={2}
+                    required
+                    placeholder="Your college / university"
+                    autoComplete="organization"
+                    aria-required="true"
+                  />
+                  <FieldError message={errors.college} />
                 </label>
                 <label>
                   Field of study <span className="apply-optional">(optional)</span>
@@ -684,6 +733,10 @@ export function JobApplyClient() {
                     <div>
                       <dt>Qualification</dt>
                       <dd>{draft.qualification || "—"}</dd>
+                    </div>
+                    <div>
+                      <dt>College</dt>
+                      <dd>{draft.college || "—"}</dd>
                     </div>
                     <div>
                       <dt>Field</dt>

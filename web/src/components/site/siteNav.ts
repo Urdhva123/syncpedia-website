@@ -7,6 +7,7 @@ export type SiteNavLink = {
 export const SITE_NAV_LINKS: SiteNavLink[] = [
   { href: "/courses", label: "Courses" },
   { href: "/about", label: "About" },
+  { href: "/testimonypage", label: "Testimonial" },
   { href: "/contact", label: "Contact" },
   { href: "/blogs", label: "Blogs" },
 ];
@@ -15,6 +16,7 @@ export const SITE_NAV_LINKS: SiteNavLink[] = [
 export const SITE_FOOTER_LINKS: SiteNavLink[] = [
   { href: "/courses", label: "Courses" },
   { href: "/about", label: "About" },
+  { href: "/testimonypage", label: "Testimonial" },
   { href: "/contact", label: "Contact" },
   { href: "/blogs", label: "Blogs" },
 ];

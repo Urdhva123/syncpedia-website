@@ -145,6 +145,12 @@ export const authWithGoogle = createServerFn({ method: "POST" })
             await s`UPDATE profiles SET name = ${claims.name} WHERE id = ${found.id}`;
           }
           await ensureSignupBonus(s, found.unique_id);
+          try {
+            const { recordProfileOpen } = await import("./activity-retention.server");
+            await recordProfileOpen(s, found.unique_id);
+          } catch {
+            /* non-fatal */
+          }
           const profile = await loadProfileById(s, found.id);
           if (!profile) throw new Error("Could not load profile after sign-in.");
           const { setUserSessionCookie } = await import("./user-session.server");
@@ -227,7 +233,15 @@ export const getProfileByDevice = createServerFn({ method: "POST" })
       WHERE unique_id = ${linked.unique_id}
       LIMIT 1
     `) as DbProfile[];
-    if (rows[0]) await ensureSignupBonus(s, rows[0].unique_id);
+    if (rows[0]) {
+      await ensureSignupBonus(s, rows[0].unique_id);
+      try {
+        const { recordProfileOpen } = await import("./activity-retention.server");
+        await recordProfileOpen(s, rows[0].unique_id);
+      } catch {
+        /* non-fatal */
+      }
+    }
     return rows[0] ?? null;
   });
 
@@ -261,7 +275,7 @@ export const createProfile = createServerFn({ method: "POST" })
     if (d.role !== "student" && d.role !== "professional") throw new Error("Invalid role");
     if (d.role === "student") {
       if (!d.year?.trim()) throw new Error("Year required");
-      if (!d.college?.trim()) throw new Error("College required");
+      if (!d.college?.trim() || d.college.trim().length < 2) throw new Error("College required");
     } else {
       if (!d.company?.trim()) throw new Error("Company required");
     }
@@ -357,6 +371,12 @@ export const createProfile = createServerFn({ method: "POST" })
 
     // One-time signup bonus: 50 coins per account (enforced by coin_ledger PK).
     await ensureSignupBonus(s, uniqueId);
+    try {
+      const { recordProfileOpen } = await import("./activity-retention.server");
+      await recordProfileOpen(s, uniqueId);
+    } catch {
+      /* non-fatal */
+    }
 
     // Referral: both members get +50 when a valid Syncpedia ID was provided.
     if (data.referredBy) {
@@ -366,7 +386,7 @@ export const createProfile = createServerFn({ method: "POST" })
         /* ignore */
       }
       const { applyReferralBonus } = await import("./coins.server");
-      await applyReferralBonus(s, uniqueId, data.referredBy);
+      await applyReferralBonus(s, uniqueId, data.referredBy, { mobile: mobileNorm });
     }
 
     const rows = (await s`
@@ -378,6 +398,18 @@ export const createProfile = createServerFn({ method: "POST" })
     const created = rows[0]!;
     const { setUserSessionCookie } = await import("./user-session.server");
     setUserSessionCookie(created.unique_id, data.deviceKey);
+
+    try {
+      const { trackCommunityMetaRegistration } = await import("./meta-capi.server");
+      trackCommunityMetaRegistration({
+        uniqueId: created.unique_id,
+        email: emailNorm || undefined,
+        phone: mobileNorm,
+      });
+    } catch {
+      /* optional */
+    }
+
     return { status: "created", profile: created };
     });
   });
@@ -418,6 +450,12 @@ export const loginProfile = createServerFn({ method: "POST" })
       WHERE id = ${rows[0].id}
     `;
     await ensureSignupBonus(s, rows[0].unique_id);
+    try {
+      const { recordProfileOpen } = await import("./activity-retention.server");
+      await recordProfileOpen(s, rows[0].unique_id);
+    } catch {
+      /* non-fatal */
+    }
     const profile = await loadProfileById(s, rows[0].id);
     if (!profile) throw new Error("Could not load profile after sign-in.");
     const { setUserSessionCookie } = await import("./user-session.server");
@@ -464,6 +502,12 @@ export const resumeProfileSession = createServerFn({ method: "POST" })
     const profile = idRows[0] ? await loadProfileById(s, idRows[0].id) : null;
     if (profile) {
       await ensureSignupBonus(s, profile.unique_id);
+      try {
+        const { recordProfileOpen } = await import("./activity-retention.server");
+        await recordProfileOpen(s, profile.unique_id);
+      } catch {
+        /* non-fatal */
+      }
       const { setUserSessionCookie } = await import("./user-session.server");
       setUserSessionCookie(profile.unique_id, data.deviceKey);
     }
@@ -709,6 +753,34 @@ export const updateAvatarPreferences = createServerFn({ method: "POST" })
       UPDATE profiles
       SET avatar_icon = ${data.icon.slice(0, 20)}, avatar_color = ${data.color.slice(0, 20)}
       WHERE device_key = ${data.deviceKey}
+    `;
+    const rows = (await sql()`
+      SELECT id, device_key, name, mobile, gmail, year, college, role, unique_id, company, experience, branch, department,
+             COALESCE(avatar_icon, '') AS avatar_icon, COALESCE(avatar_color, '') AS avatar_color, created_at
+      FROM profiles WHERE device_key = ${data.deviceKey} LIMIT 1
+    `) as DbProfile[];
+    if (!rows[0]) throw new Error("Profile not found");
+    return rows[0];
+  });
+
+export const updateStudentCollege = createServerFn({ method: "POST" })
+  .inputValidator((d: { deviceKey: string; college: string }) => {
+    if (!isValidDeviceKey(d.deviceKey)) throw new Error("Device key required");
+    const college = String(d.college || "").trim();
+    if (college.length < 2) throw new Error("College required");
+    return { deviceKey: d.deviceKey, college: college.slice(0, 120) };
+  })
+  .handler(async ({ data }) => {
+    const { sql } = await import("./db.server");
+    const { ensureSchema } = await import("./db-ensure.server");
+    await ensureSchema();
+    const existing = (await sql()`
+      SELECT id, role FROM profiles WHERE device_key = ${data.deviceKey} LIMIT 1
+    `) as { id: string; role: string }[];
+    if (!existing[0]) throw new Error("Profile not found");
+    if (existing[0].role !== "student") throw new Error("College is only for students");
+    await sql()`
+      UPDATE profiles SET college = ${data.college} WHERE device_key = ${data.deviceKey}
     `;
     const rows = (await sql()`
       SELECT id, device_key, name, mobile, gmail, year, college, role, unique_id, company, experience, branch, department,

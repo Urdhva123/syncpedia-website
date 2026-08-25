@@ -9,6 +9,7 @@ export type InternshipApplyValues = {
   phone: string;
   college: string;
   year: string;
+  passingYear: string;
   branch: string;
   linkedin: string;
   message: string;
@@ -27,6 +28,13 @@ type Props = {
 
 const YEARS = ["1st Year", "2nd Year", "3rd Year", "4th Year", "Graduate", "Professional"];
 
+function passingYearOptions(): string[] {
+  const now = new Date().getFullYear();
+  const years: string[] = [];
+  for (let y = now + 4; y >= now - 8; y -= 1) years.push(String(y));
+  return years;
+}
+
 export function InternshipApplyForm({
   open,
   onClose,
@@ -40,12 +48,14 @@ export function InternshipApplyForm({
   const [phone, setPhone] = useState("");
   const [college, setCollege] = useState("");
   const [year, setYear] = useState("");
+  const [passingYear, setPassingYear] = useState("");
   const [branch, setBranch] = useState("");
   const [linkedin, setLinkedin] = useState("");
   const [message, setMessage] = useState("");
   const [resumeName, setResumeName] = useState("");
   const [resumeData, setResumeData] = useState("");
   const [resumeError, setResumeError] = useState<string | null>(null);
+  const [collegeError, setCollegeError] = useState<string | null>(null);
   const [profileFilled, setProfileFilled] = useState(false);
 
   useEffect(() => {
@@ -57,12 +67,14 @@ export function InternshipApplyForm({
     setPhone(fromProfile.phone);
     setCollege(fromProfile.college);
     setYear(fromProfile.year);
+    setPassingYear("");
     setBranch(fromProfile.branch);
     setLinkedin("");
     setMessage("");
     setResumeName("");
     setResumeData("");
     setResumeError(null);
+    setCollegeError(null);
     setProfileFilled(
       Boolean(
         fromProfile.applicantName ||
@@ -105,6 +117,10 @@ export function InternshipApplyForm({
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (college.trim().length < 2) {
+      setCollegeError("Please enter your college name.");
+      return;
+    }
     if (!resumeData) {
       setResumeError("Resume is required.");
       return;
@@ -115,6 +131,7 @@ export function InternshipApplyForm({
       phone: phone.trim(),
       college: college.trim(),
       year,
+      passingYear,
       branch: branch.trim(),
       linkedin: linkedin.trim(),
       message: message.trim(),
@@ -174,12 +191,24 @@ export function InternshipApplyForm({
 
         <label className="mt-3 block text-[12px] font-medium text-ink-muted">
           College / University *
-          <input required value={college} onChange={(e) => setCollege(e.target.value)} className={inputClass} />
+          <input
+            required
+            minLength={2}
+            maxLength={120}
+            value={college}
+            onChange={(e) => {
+              setCollege(e.target.value);
+              if (collegeError) setCollegeError(null);
+            }}
+            className={inputClass}
+            placeholder="Your college / university"
+          />
         </label>
+        {collegeError ? <p className="mt-1 text-[11px] text-red-600">{collegeError}</p> : null}
 
         <div className="mt-3 grid grid-cols-2 gap-3">
           <label className="block text-[12px] font-medium text-ink-muted">
-            Year *
+            Academic year *
             <select required value={year} onChange={(e) => setYear(e.target.value)} className={inputClass}>
               <option value="">Select</option>
               {YEARS.map((y) => (
@@ -188,10 +217,25 @@ export function InternshipApplyForm({
             </select>
           </label>
           <label className="block text-[12px] font-medium text-ink-muted">
-            Branch *
-            <input required value={branch} onChange={(e) => setBranch(e.target.value)} className={inputClass} placeholder="CSE" />
+            Passing year *
+            <select
+              required
+              value={passingYear}
+              onChange={(e) => setPassingYear(e.target.value)}
+              className={inputClass}
+            >
+              <option value="">Select</option>
+              {passingYearOptions().map((y) => (
+                <option key={y} value={y}>{y}</option>
+              ))}
+            </select>
           </label>
         </div>
+
+        <label className="mt-3 block text-[12px] font-medium text-ink-muted">
+          Branch *
+          <input required value={branch} onChange={(e) => setBranch(e.target.value)} className={inputClass} placeholder="CSE" />
+        </label>
 
         <p className="mt-5 text-[11px] font-medium uppercase tracking-wider text-ink-muted">Application</p>
 

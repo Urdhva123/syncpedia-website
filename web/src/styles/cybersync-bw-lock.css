@@ -1,0 +1,249 @@
+/* === Color lock: Northumbria B&W everywhere (init) === */
+.cs-theme-nu {
+  --cs-lime: #000000;
+  --cs-orange: #111111;
+  --cs-glow: transparent;
+  --cs-glow-orange: transparent;
+  --cs-on-accent: #ffffff;
+  --cs-ink: #111111;
+  --cs-muted: #555555;
+  --cs-line: rgba(0, 0, 0, 0.14);
+  --cs-surface: #ffffff;
+  --cs-surface-2: #f2f2f2;
+  --cs-paper: #ffffff;
+  --cs-card: #ffffff;
+}
+
+.cs-theme-nu .cs-btn-lime,
+.cs-theme-nu .cs-btn-orange,
+.cs-theme-nu .cs-btn-primary,
+.cs-theme-nu a.cs-btn-lime,
+.cs-theme-nu button.cs-btn-lime {
+  background: #000000 !important;
+  color: #ffffff !important;
+  border: 1px solid #000000 !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+
+.cs-theme-nu .cs-btn-lime:hover,
+.cs-theme-nu .cs-btn-orange:hover,
+.cs-theme-nu .cs-btn-primary:hover {
+  background: #ffffff !important;
+  color: #000000 !important;
+  border-color: #000000 !important;
+  box-shadow: none !important;
+}
+
+.cs-theme-nu .cs-btn-ghost {
+  background: #ffffff !important;
+  color: #000000 !important;
+  border: 1px solid #000000 !important;
+}
+
+.cs-theme-nu .cs-btn-ghost:hover {
+  background: #000000 !important;
+  color: #ffffff !important;
+}
+
+/* Cohort posters → black / white only */
+.cs-theme-nu .cs-poster,
+.cs-theme-nu .cs-poster-rail {
+  background: #ffffff;
+}
+
+.cs-theme-nu .cs-poster-inner,
+.cs-theme-nu .cs-poster-inner.is-blue,
+.cs-theme-nu .cs-poster-inner.is-mix,
+.cs-theme-nu .cs-poster-inner.is-orange,
+.cs-theme-nu .cs-poster-inner.is-soon {
+  background: #111111 !important;
+  border: 1px solid #000000 !important;
+  box-shadow: none !important;
+  color: #ffffff !important;
+  border-radius: 0 !important;
+}
+
+.cs-theme-nu .cs-poster-title-light,
+.cs-theme-nu .cs-poster-month,
+.cs-theme-nu .cs-poster-hash,
+.cs-theme-nu .cs-poster-url,
+.cs-theme-nu .cs-poster-features strong,
+.cs-theme-nu .cs-poster-hello,
+.cs-theme-nu .cs-poster-hello-track,
+.cs-theme-nu .cs-poster-cta p {
+  color: #ffffff !important;
+  text-shadow: none !important;
+}
+
+.cs-theme-nu .cs-poster-hello-track span:nth-child(3n + 1) {
+  color: #ffffff !important;
+  background: rgba(255, 255, 255, 0.3) !important;
+  text-shadow: none !important;
+}
+
+.cs-theme-nu .cs-poster-hello-track span:nth-child(3n + 2) {
+  color: rgba(255, 255, 255, 0.9) !important;
+  background: rgba(255, 255, 255, 0.12) !important;
+  text-shadow: none !important;
+}
+
+.cs-theme-nu .cs-poster-hello-track span:nth-child(3n + 3) {
+  color: rgba(255, 255, 255, 0.7) !important;
+  background: rgba(0, 0, 0, 0.4) !important;
+  text-shadow: none !important;
+}
+
+.cs-theme-nu .cs-poster-title-dark,
+.cs-theme-nu .cs-poster-deadline em,
+.cs-theme-nu .cs-poster-deadline b,
+.cs-theme-nu .cs-poster-feature-icon,
+.cs-theme-nu .cs-poster-demo-icon,
+.cs-theme-nu .cs-poster-demo strong {
+  color: #ffffff !important;
+  background: transparent !important;
+}
+
+.cs-theme-nu .cs-poster-cta p span {
+  background: #ffffff !important;
+  color: #000000 !important;
+  border-radius: 0 !important;
+}
+
+.cs-theme-nu .cs-poster-demo,
+.cs-theme-nu .cs-poster-deadline {
+  background: rgba(255, 255, 255, 0.12) !important;
+  border: 1px solid rgba(255, 255, 255, 0.35) !important;
+  border-radius: 0 !important;
+  color: #ffffff !important;
+}
+
+.cs-theme-nu .cs-poster-rule {
+  background: rgba(255, 255, 255, 0.35) !important;
+}
+
+.cs-theme-nu .cs-poster-soon-pill,
+.cs-theme-nu .cs-poster-soon-badge {
+  background: #ffffff !important;
+  color: #000000 !important;
+  border: 1px solid #ffffff !important;
+  border-radius: 0 !important;
+}
+
+.cs-theme-nu .cs-poster-features {
+  border-top: 0 !important;
+  background: transparent !important;
+  gap: 10px !important;
+}
+
+.cs-theme-nu .cs-poster-features li.is-shade-1 {
+  background: #000000 !important;
+  border-color: rgba(255, 255, 255, 0.28) !important;
+}
+
+.cs-theme-nu .cs-poster-features li.is-shade-2 {
+  background: #3a3a3a !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
+}
+
+.cs-theme-nu .cs-poster-features li.is-shade-3 {
+  background: #6a6a6a !important;
+  border-color: rgba(255, 255, 255, 0.18) !important;
+}
+
+.cs-theme-nu .cs-poster-features strong,
+.cs-theme-nu .cs-poster-feature-icon {
+  color: #ffffff !important;
+}
+
+.cs-theme-nu .cs-poster-qr {
+  border-radius: 0 !important;
+  background: #ffffff !important;
+}
+
+.cs-theme-nu .cs-poster-inner .cs-btn,
+.cs-theme-nu .cs-poster-cta .cs-btn {
+  background: #ffffff !important;
+  color: #000000 !important;
+  border: 1px solid #ffffff !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+.cs-theme-nu .cs-poster-inner .cs-btn:hover,
+.cs-theme-nu .cs-poster-cta .cs-btn:hover {
+  background: #000000 !important;
+  color: #ffffff !important;
+  border-color: #ffffff !important;
+}
+
+.cs-theme-nu .cs-poster-inner .cs-btn.is-disabled {
+  background: #666666 !important;
+  color: #ffffff !important;
+  border-color: #666666 !important;
+  opacity: 1;
+}
+
+/* Gold / colored cards → gray */
+.cs-theme-nu .cs-gui-panel.is-gold,
+.cs-theme-nu .cs-gui-panel.is-orange,
+.cs-theme-nu .cs-gui-panel,
+.cs-theme-nu .cs-schol-prize.is-gold,
+.cs-theme-nu .cs-schol-prize {
+  background: #f2f2f2 !important;
+  color: #111111 !important;
+  border: 1px solid rgba(0, 0, 0, 0.14) !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+
+.cs-theme-nu .cs-top6-bar,
+.cs-theme-nu .cs-bar,
+.cs-theme-nu [class*="bar-fill"] {
+  background: #000000 !important;
+  box-shadow: none !important;
+}
+
+.cs-theme-nu .cs-table a,
+.cs-theme-nu .cs-sub a,
+.cs-theme-nu .cs-status-view {
+  color: #000000 !important;
+}
+
+.cs-theme-nu .cs-kicker {
+  color: #111111 !important;
+}
+
+.cs-theme-nu .cs-empty,
+.cs-theme-nu .cs-status,
+.cs-theme-nu .cs-card,
+.cs-theme-nu .cs-panel,
+.cs-theme-nu .cs-filters,
+.cs-theme-nu .cs-form,
+.cs-theme-nu .cs-table-wrap {
+  background: #ffffff !important;
+  border: 1px solid rgba(0, 0, 0, 0.14) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+.cs-theme-nu .cs-table th {
+  background: #f2f2f2 !important;
+  color: #111111 !important;
+}
+
+.cs-theme-nu .cs-lb-popup,
+.cs-theme-nu .cs-modal {
+  background: #ffffff !important;
+  color: #111111 !important;
+  border-radius: 0 !important;
+  border: 1px solid #000000 !important;
+}
+
+/* Soft gray band sections like Featured Courses */
+.cs-theme-nu .cs-section.is-band,
+.cs-theme-nu .cs-home-top6,
+.cs-theme-nu .cs-podium {
+  background: #f2f2f2;
+  border-radius: 0;
+}

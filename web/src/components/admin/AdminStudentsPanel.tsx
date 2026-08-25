@@ -22,13 +22,29 @@ function StatCard({
   value,
   label,
   accent = "orange",
+  onClick,
+  active = false,
 }: {
   value: number | string;
   label: string;
   accent?: "orange" | "green" | "ink" | "blue";
+  onClick?: () => void;
+  active?: boolean;
 }) {
+  const className =
+    `admin-stat admin-stat--${accent}` +
+    (onClick ? " is-clickable" : "") +
+    (active ? " is-active" : "");
+  if (onClick) {
+    return (
+      <button type="button" className={className} onClick={onClick} aria-pressed={active} title="Show related records">
+        <strong>{value}</strong>
+        <span>{label}</span>
+      </button>
+    );
+  }
   return (
-    <div className={`admin-stat admin-stat--${accent}`}>
+    <div className={className}>
       <strong>{value}</strong>
       <span>{label}</span>
     </div>
@@ -48,13 +64,19 @@ export function AdminStudentsPanel({
 }) {
   const [openingId, setOpeningId] = useState<string | null>(null);
   const [resumeError, setResumeError] = useState("");
+  const [kpi, setKpi] = useState<"all" | "complete" | "incomplete" | "missing_college" | "resume">("all");
   const q = query.trim().toLowerCase();
   const filtered = students.filter((s) => {
+    if (kpi === "complete" && !s.complete) return false;
+    if (kpi === "incomplete" && s.complete) return false;
+    if (kpi === "missing_college" && String(s.college || "").trim().length >= 2) return false;
+    if (kpi === "resume" && !s.resumeName) return false;
     if (!q) return true;
     const hay = `${s.name} ${s.email} ${s.phone} ${s.college} ${s.degree} ${s.studentId}`.toLowerCase();
     return hay.includes(q);
   });
   const complete = students.filter((s) => s.complete).length;
+  const missingCollege = students.filter((s) => String(s.college || "").trim().length < 2).length;
 
   async function viewResume(s: StudentRow) {
     if (!s.id || !s.resumeName) return;
@@ -79,17 +101,59 @@ export function AdminStudentsPanel({
         <div>
           <p className="admin-kicker">Learners</p>
           <h2>Student directory</h2>
-          <p>Profiles, colleges, and resumes on file — open any resume securely.</p>
+          <p>College is required on every student profile. Incomplete rows still need to fill it.</p>
         </div>
       </div>
       <div className="admin-stats">
-        <StatCard value={students.length} label="Students" accent="orange" />
-        <StatCard value={complete} label="Profiles complete" accent="green" />
-        <StatCard value={students.length - complete} label="Incomplete" accent="ink" />
+        <StatCard
+          value={students.length}
+          label="Students"
+          accent="orange"
+          active={kpi === "all"}
+          onClick={() => {
+            setKpi("all");
+            document.getElementById("admin-students-table")?.scrollIntoView({ behavior: "smooth", block: "start" });
+          }}
+        />
+        <StatCard
+          value={complete}
+          label="Profiles complete"
+          accent="green"
+          active={kpi === "complete"}
+          onClick={() => {
+            setKpi("complete");
+            document.getElementById("admin-students-table")?.scrollIntoView({ behavior: "smooth", block: "start" });
+          }}
+        />
+        <StatCard
+          value={students.length - complete}
+          label="Incomplete"
+          accent="ink"
+          active={kpi === "incomplete"}
+          onClick={() => {
+            setKpi("incomplete");
+            document.getElementById("admin-students-table")?.scrollIntoView({ behavior: "smooth", block: "start" });
+          }}
+        />
+        <StatCard
+          value={missingCollege}
+          label="Missing college"
+          accent="orange"
+          active={kpi === "missing_college"}
+          onClick={() => {
+            setKpi("missing_college");
+            document.getElementById("admin-students-table")?.scrollIntoView({ behavior: "smooth", block: "start" });
+          }}
+        />
         <StatCard
           value={students.filter((s) => s.resumeName).length}
           label="Resumes on file"
           accent="blue"
+          active={kpi === "resume"}
+          onClick={() => {
+            setKpi("resume");
+            document.getElementById("admin-students-table")?.scrollIntoView({ behavior: "smooth", block: "start" });
+          }}
         />
       </div>
       <div className="admin-filters">
@@ -101,7 +165,7 @@ export function AdminStudentsPanel({
         />
       </div>
       {resumeError ? <p className="admin-inline-error">{resumeError}</p> : null}
-      <div className="admin-table-wrap">
+      <div className="admin-table-wrap" id="admin-students-table">
         {filtered.length ? (
           <table className="admin-table">
             <thead>
@@ -127,7 +191,11 @@ export function AdminStudentsPanel({
                     </small>
                   </td>
                   <td>
-                    {s.college || "—"}
+                    {String(s.college || "").trim() ? (
+                      s.college
+                    ) : (
+                      <span className="admin-table-muted">Required — not filled</span>
+                    )}
                     <br />
                     <small>{s.passoutYear || ""}</small>
                   </td>

@@ -33,7 +33,7 @@ export type FollowState = "none" | "pending_out" | "pending_in" | "following" | 
 export const getFollowState = createServerFn({ method: "POST" })
   .inputValidator((d: { deviceKey: string; meId?: string; otherId: string }) => {
     requireDeviceKey(d.deviceKey);
-    const other = clean(d.otherId);
+    const other = clean(d.otherId).toUpperCase();
     if (!other) throw new Error("Invalid user");
     return { deviceKey: d.deviceKey.trim(), meId: d.meId?.trim(), otherId: other };
   })
@@ -63,10 +63,31 @@ export const getFollowState = createServerFn({ method: "POST" })
     return { state: "none" as FollowState };
   });
 
+export const lookupMemberByUniqueId = createServerFn({ method: "POST" })
+  .inputValidator((d: { deviceKey: string; uniqueId: string }) => {
+    requireDeviceKey(d.deviceKey);
+    const uniqueId = clean(d.uniqueId).toUpperCase().replace(/^@/, "");
+    if (!uniqueId) throw new Error("Enter a Syncpedia ID");
+    return { deviceKey: d.deviceKey.trim(), uniqueId };
+  })
+  .handler(async ({ data }) => {
+    const { rateLimit } = await import("./security.server");
+    rateLimit(`lookup-member:${data.deviceKey}`, 30, 60_000);
+    const s = await db();
+    const rows = (await s`
+      SELECT unique_id
+      FROM profiles
+      WHERE unique_id = ${data.uniqueId}
+      LIMIT 1
+    `) as { unique_id: string }[];
+    if (!rows[0]) return { found: false as const, uniqueId: data.uniqueId };
+    return { found: true as const, uniqueId: rows[0].unique_id };
+  });
+
 export const sendFollowRequest = createServerFn({ method: "POST" })
   .inputValidator((d: { deviceKey: string; targetId: string; requesterId?: string }) => {
     requireDeviceKey(d.deviceKey);
-    const target = clean(d.targetId);
+    const target = clean(d.targetId).toUpperCase();
     if (!target) throw new Error("Missing id");
     return { deviceKey: d.deviceKey.trim(), targetId: target, requesterId: d.requesterId?.trim() };
   })
@@ -77,6 +98,10 @@ export const sendFollowRequest = createServerFn({ method: "POST" })
     const target = data.targetId;
     if (me === target) throw new Error("Cannot follow yourself");
     const s = await db();
+    const exists = (await s`
+      SELECT 1 FROM profiles WHERE unique_id = ${target} LIMIT 1
+    `) as unknown[];
+    if (!exists.length) throw new Error("No member with that ID");
     // If they already requested me → auto-accept both ways
     const incoming = (await s`
       SELECT id FROM follow_requests
@@ -163,6 +188,69 @@ export const listFollowing = createServerFn({ method: "POST" })
     const rows = (await s`SELECT following_id FROM follows WHERE follower_id = ${me}`) as
       { following_id: string }[];
     return rows.map((r) => r.following_id);
+  });
+
+/** Top mutual friends for “Your circle” — ranked by message count (highest connection). */
+export const listCircleTop = createServerFn({ method: "POST" })
+  .inputValidator((d: { deviceKey: string; meId?: string; limit?: number }) => {
+    requireDeviceKey(d.deviceKey);
+    const limit = Math.min(8, Math.max(1, Number(d.limit) || 4));
+    return { deviceKey: d.deviceKey.trim(), meId: d.meId?.trim(), limit };
+  })
+  .handler(async ({ data }) => {
+    const me = await actorFromDevice(data.deviceKey, data.meId, `circle-top:${data.deviceKey}`);
+    const s = await db();
+    await ensureDmExtras(s);
+    const rows = (await s`
+      SELECT
+        f1.following_id AS "otherId",
+        COALESCE((
+          SELECT COUNT(*)::int
+          FROM dm_messages m
+          JOIN dm_threads t ON t.id = m.thread_id
+          WHERE m.deleted_at IS NULL
+            AND ((t.user_a = ${me} AND t.user_b = f1.following_id)
+              OR (t.user_b = ${me} AND t.user_a = f1.following_id))
+        ), 0) AS "messageCount",
+        COALESCE((
+          SELECT t.last_message_at
+          FROM dm_threads t
+          WHERE (t.user_a = ${me} AND t.user_b = f1.following_id)
+             OR (t.user_b = ${me} AND t.user_a = f1.following_id)
+          LIMIT 1
+        ), f1.created_at) AS "lastActiveAt"
+      FROM follows f1
+      INNER JOIN follows f2
+        ON f2.follower_id = f1.following_id
+       AND f2.following_id = f1.follower_id
+      WHERE f1.follower_id = ${me}
+      ORDER BY "messageCount" DESC, "lastActiveAt" DESC NULLS LAST
+      LIMIT ${data.limit}
+    `) as { otherId: string; messageCount: number; lastActiveAt: string | null }[];
+
+    const out = rows.map((r) => ({
+      uniqueId: r.otherId,
+      messageCount: r.messageCount ?? 0,
+    }));
+
+    if (out.length < data.limit) {
+      const have = new Set(out.map((x) => x.uniqueId));
+      const more = (await s`
+        SELECT following_id AS "otherId"
+        FROM follows
+        WHERE follower_id = ${me}
+        ORDER BY created_at DESC
+        LIMIT ${data.limit * 2}
+      `) as { otherId: string }[];
+      for (const r of more) {
+        if (have.has(r.otherId)) continue;
+        out.push({ uniqueId: r.otherId, messageCount: 0 });
+        have.add(r.otherId);
+        if (out.length >= data.limit) break;
+      }
+    }
+
+    return out;
   });
 
 async function isMutual(a: string, b: string) {
@@ -615,6 +703,7 @@ export type DbQuiz = {
   description: string;
   difficulty?: "easy" | "medium" | "hard";
   questions_count: number;
+  bank_size?: number;
   minutes: number;
   coins: number;
   created_at: string;
@@ -632,7 +721,16 @@ export const listQuizzes = createServerFn({ method: "GET" }).handler(async () =>
     if (rows.length > 0) {
       return rows.map((r) => {
         const bank = quizMetaFromBank(r.id);
-        return bank ? ({ ...r, difficulty: bank.difficulty } as DbQuiz) : r;
+        return bank
+          ? ({
+              ...r,
+              difficulty: bank.difficulty,
+              questions_count: bank.questions_count,
+              bank_size: bank.bank_size,
+              minutes: bank.minutes,
+              description: r.description || bank.description,
+            } as DbQuiz)
+          : r;
       });
     }
   } catch {
@@ -656,7 +754,16 @@ export const getQuiz = createServerFn({ method: "GET" })
       `) as DbQuiz[];
       if (rows[0]) {
         const bank = quizMetaFromBank(data.id);
-        return bank ? ({ ...rows[0], difficulty: bank.difficulty } as DbQuiz) : rows[0];
+        return bank
+          ? ({
+              ...rows[0],
+              difficulty: bank.difficulty,
+              questions_count: bank.questions_count,
+              bank_size: bank.bank_size,
+              minutes: bank.minutes,
+              description: rows[0].description || bank.description,
+            } as DbQuiz)
+          : rows[0];
       }
     } catch {
       /* fall through */

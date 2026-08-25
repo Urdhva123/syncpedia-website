@@ -54,7 +54,7 @@ function QuizLeaderboardPage() {
   const title = playQ.data?.quiz.title ?? meta?.title ?? "Quiz";
 
   return (
-    <MobileShell immersive className="!bg-background">
+    <MobileShell immersive className="earn-gold quiz-arena">
       <QuizGamingShell>
         <QuizGamingHeader
           title="Leaderboard"
@@ -64,7 +64,7 @@ function QuizLeaderboardPage() {
         />
 
         <div className={"px-5 pb-32 pt-2 " + (userRow && userRow.rank > 3 ? "pb-28" : "")}>
-          <p className="mb-4 text-center text-[12px] font-medium text-[#9ca3b8]">{title}</p>
+          <p className="mb-4 text-center text-[12px] font-medium text-[var(--arena-muted)]">{title}</p>
 
           {boardQ.isLoading ? (
             <div className="grid place-items-center py-20">

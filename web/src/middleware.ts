@@ -45,7 +45,13 @@ function matchesBait(pathname: string, list: string[]): boolean {
 
 function isMarketingHost(host: string): boolean {
   if (isLocalDevHost(host)) return false;
-  if (host.startsWith("admin.") || host.startsWith("students.") || host.startsWith("api.")) {
+  if (
+    host.startsWith("admin.") ||
+    host.startsWith("students.") ||
+    host.startsWith("partner.") ||
+    host.startsWith("cyber.") ||
+    host.startsWith("api.")
+  ) {
     return false;
   }
   return true;
@@ -74,6 +80,15 @@ export function middleware(req: NextRequest) {
     url.protocol = "http:";
     url.pathname = path;
     return NextResponse.rewrite(url);
+  };
+
+  const rewriteCyber = (path: string) => {
+    const reqHeaders = new Headers(req.headers);
+    reqHeaders.set("x-cyber-site", "1");
+    const url = req.nextUrl.clone();
+    url.protocol = "http:";
+    url.pathname = path;
+    return NextResponse.rewrite(url, { request: { headers: reqHeaders } });
   };
 
   if (host.startsWith("admin.")) {
@@ -111,6 +126,47 @@ export function middleware(req: NextRequest) {
       !pathname.startsWith("/honey")
     ) {
       return rewritePath(`/students${pathname}`);
+    }
+  }
+
+  if (host.startsWith("cyber.")) {
+    if (pathname === "/" || pathname === "") {
+      return rewriteCyber("/cyber");
+    }
+    if (
+      !pathname.startsWith("/cyber") &&
+      !pathname.startsWith("/_next") &&
+      !pathname.startsWith("/api") &&
+      !pathname.startsWith("/assets") &&
+      pathname !== "/favicon.ico" &&
+      pathname !== "/icon.png" &&
+      pathname !== "/apple-icon.png"
+    ) {
+      return rewriteCyber(`/cyber${pathname}`);
+    }
+  }
+
+  if (host.startsWith("partner.")) {
+    // Partner site serves the cyber partnership page at the root URL.
+    if (pathname === "/" || pathname === "" || pathname === "/partner") {
+      return rewritePath("/partner/cyber");
+    }
+    // Old /cyber bookmark → clean root
+    if (pathname === "/cyber" || pathname === "/cyber/") {
+      const dest = req.nextUrl.clone();
+      dest.pathname = "/";
+      return NextResponse.redirect(dest, 308);
+    }
+    if (
+      !pathname.startsWith("/partner") &&
+      !pathname.startsWith("/_next") &&
+      !pathname.startsWith("/api") &&
+      !pathname.startsWith("/assets") &&
+      pathname !== "/favicon.ico" &&
+      pathname !== "/icon.png" &&
+      pathname !== "/apple-icon.png"
+    ) {
+      return rewritePath(`/partner${pathname}`);
     }
   }
 

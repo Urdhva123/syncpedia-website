@@ -148,14 +148,15 @@ export const createQuestion = createServerFn({ method: "POST" })
         const s = await getDb();
         if (s) {
           const { tryDailyMission } = await import("./engagement.server");
-          await tryDailyMission(s, uniqueId, "ask");
+          const mission = await tryDailyMission(s, uniqueId, "ask");
+          return { id, coins: mission.coins || 0 };
         }
       } catch {
         /* optional */
       }
     }
 
-    return { id };
+    return { id, coins: 0 };
   });
 
 export const setQuestionHidden = createServerFn({ method: "POST" })
@@ -192,7 +193,12 @@ export const votePost = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const { isValidDeviceKey, rateLimit } = await import("./security.server");
     if (!isValidDeviceKey(data.deviceKey)) throw new Error("Invalid session");
-    rateLimit(`vote:${data.deviceKey}`, 80, 60_000);
+    rateLimit(`vote:${data.deviceKey}`, 40, 60_000);
+    const { requireProfileFromDevice } = await import("./profile-auth.server");
+    await requireProfileFromDevice(data.deviceKey, {
+      rateKey: `vote-profile:${data.deviceKey}`,
+      rateMax: 60,
+    });
     const { sql } = await import("./db.server");
     await sql()`ALTER TABLE questions ADD COLUMN IF NOT EXISTS dislikes integer DEFAULT 0`;
     const existing = (await sql()`

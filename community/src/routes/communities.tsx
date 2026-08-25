@@ -1,11 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Search, BadgeCheck, ChevronLeft, Users, CalendarDays } from "lucide-react";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { MobileShell, MobileHeader } from "@/components/mobile-shell";
+import { trackMetaPixel } from "@/components/meta-pixel";
 import {
-  ArenaDualTabs,
   EventArenaHeroBanner,
   EventArenaStatsStrip,
   EventListCard,
@@ -18,6 +18,8 @@ import { buildCommunityList, type DisplayCommunity } from "@/lib/community-displ
 import { CommunityIcon } from "@/components/community-icon";
 import { pageHead } from "@/lib/seo";
 import { isEventUpcoming, sortEventsByStartsAt } from "@/lib/event-time";
+
+type NetworkTab = "communities" | "events";
 
 export const Route = createFileRoute("/communities")({
   head: () =>
@@ -32,15 +34,24 @@ export const Route = createFileRoute("/communities")({
   component: NetworkPage,
 });
 
-
 function NetworkPage() {
   const { tab } = Route.useSearch();
   const navigate = Route.useNavigate();
-  const setTab = (t: "communities" | "events") =>
-    navigate({ search: { tab: t }, replace: true });
+  const setTab = (t: NetworkTab) => navigate({ search: { tab: t }, replace: true });
 
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState<"all" | "pros">("all");
+  const lastSearch = useRef("");
+  useEffect(() => {
+    const term = q.trim();
+    if (term.length < 2) return;
+    const t = window.setTimeout(() => {
+      if (term === lastSearch.current) return;
+      lastSearch.current = term;
+      trackMetaPixel("Search", { search_string: term, content_category: "communities" });
+    }, 800);
+    return () => window.clearTimeout(t);
+  }, [q]);
   const listCom = useServerFn(listCommunities);
   const comQuery = useQuery({ queryKey: ["public", "communities"], queryFn: () => listCom() });
   const communityList = useMemo(
@@ -84,14 +95,14 @@ function NetworkPage() {
         </SocialMesh>
       ) : (
         <MobileHeader
-          theme="arena"
           title="Event arena"
           subtitle="RSVP · meet · earn coins"
+          className="!border-[rgba(70,90,140,0.14)] !bg-[#f4f7fb]/95"
           left={
             <Link
               to="/"
               aria-label="Back to home"
-              className="grid h-9 w-9 place-items-center rounded-full bg-white/10 text-white active:scale-95"
+              className="grid h-9 w-9 place-items-center rounded-full bg-[#5b6ceb]/10 text-[#243447] active:scale-95"
             >
               <ChevronLeft strokeWidth={1.75} className="h-[18px] w-[18px]" />
             </Link>
@@ -100,36 +111,25 @@ function NetworkPage() {
       )}
 
       <div className="px-5 pt-4">
-        {tab === "events" ? (
-          <ArenaDualTabs
-            tab={tab}
-            onLeft={() => setTab("communities")}
-            onRight={() => setTab("events")}
-            left={{
-              id: "communities",
+        <SocialPillTabs
+          options={[
+            {
+              id: "communities" as const,
               label: "Communities",
-              icon: <Users strokeWidth={1.75} className="h-3.5 w-3.5" />,
-            }}
-            right={{
-              id: "events",
+              icon: <Users strokeWidth={1.75} className="h-[14px] w-[14px]" />,
+            },
+            {
+              id: "events" as const,
               label: "Events",
-              icon: <CalendarDays strokeWidth={1.75} className="h-3.5 w-3.5" />,
-            }}
-          />
-        ) : (
-          <SocialPillTabs
-            options={[
-              { id: "communities" as const, label: "Communities", icon: <Users strokeWidth={1.75} className="h-[14px] w-[14px]" /> },
-              { id: "events" as const, label: "Events", icon: <CalendarDays strokeWidth={1.75} className="h-[14px] w-[14px]" /> },
-            ]}
-            value={tab}
-            onChange={setTab}
-            className="grid-cols-2 text-[13px]"
-          />
-        )}
+              icon: <CalendarDays strokeWidth={1.75} className="h-[14px] w-[14px]" />,
+            },
+          ]}
+          value={tab}
+          onChange={setTab}
+          className="grid-cols-2 text-[13px]"
+        />
       </div>
 
-      {/* Tab content — only active pane mounts so height matches the list */}
       <div className="mt-4">
         {tab === "communities" ? (
           <CommunitiesView
@@ -207,9 +207,7 @@ function CommunitiesView({
 
       <ul className="mt-4 space-y-2.5 px-5 pb-4 md:pb-6">
         {filtered.length === 0 ? (
-          <li className="py-10 text-center text-[13px] text-ink-muted">
-            No communities match.
-          </li>
+          <li className="py-10 text-center text-[13px] text-ink-muted">No communities match.</li>
         ) : null}
         {filtered.map((c) => (
           <li key={c.slug}>
@@ -245,8 +243,7 @@ function EventsView() {
     [all],
   );
   const past = useMemo(
-    () =>
-      sortEventsByStartsAt(all.filter((e) => !isEventUpcoming(e.starts_at))).reverse(),
+    () => sortEventsByStartsAt(all.filter((e) => !isEventUpcoming(e.starts_at))).reverse(),
     [all],
   );
   const freeCount = upcoming.filter((e) => e.price <= 0).length;
@@ -319,4 +316,3 @@ function EventsView() {
     </div>
   );
 }
-

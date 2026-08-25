@@ -405,6 +405,11 @@ export function StudentDashboardClient() {
     setSettingsSaving(true);
     setSettingsStatus("Saving…");
     try {
+      if (editCollege.trim().length < 2) {
+        setSettingsStatus("Please enter your college name.");
+        setSettingsSaving(false);
+        return;
+      }
       const payload: Record<string, unknown> = {
         name: editName.trim(),
         phone: editPhone.trim(),
@@ -484,7 +489,7 @@ export function StudentDashboardClient() {
         <aside className={`dash-sidebar${sideOpen ? " is-open" : ""}`}>
           <div className="dash-side-head">
             <Link className="dash-brand" href={SITE.url}>
-              <Image src="/assets/syncpedia-logo.png" alt="Syncpedia" width={132} height={36} priority />
+              <Image src="/assets/brand/lockup-orange-dark.png" alt="Syncpedia" width={132} height={36} priority />
             </Link>
             <div className="dash-side-intro">
               <strong>{session.name || "Learner"}</strong>
@@ -1039,8 +1044,17 @@ export function StudentDashboardClient() {
                   <input value={editPhone} onChange={(e) => setEditPhone(e.target.value)} required maxLength={15} />
                 </label>
                 <label>
-                  College
-                  <input value={editCollege} onChange={(e) => setEditCollege(e.target.value)} required maxLength={160} />
+                  College / university <span className="apply-required">*</span>
+                  <input
+                    value={editCollege}
+                    onChange={(e) => setEditCollege(e.target.value)}
+                    required
+                    minLength={2}
+                    maxLength={160}
+                    placeholder="Your college / university"
+                    autoComplete="organization"
+                    aria-required="true"
+                  />
                 </label>
                 <div className="dash-settings-row">
                   <label>

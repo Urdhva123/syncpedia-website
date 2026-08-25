@@ -2,14 +2,14 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Flame, Target, Trophy } from "lucide-react";
-import goldCoin from "@/assets/syncpedia-gold-coin.png";
+import { ArrowLeft, ShieldCheck, Sparkles } from "lucide-react";
 import {
   createProfile,
   getProfileByDevice,
   resumeProfileSession,
   authWithGoogle,
   relinkProfileByGmail,
+  updateStudentCollege,
   type DbProfile,
 } from "@/lib/profiles.functions";
 import { restoreUserSession, logoutUserSession } from "@/lib/auth-session.functions";
@@ -42,6 +42,7 @@ import {
   writeStoredReferral,
 } from "@/lib/referral";
 import { REFERRAL_BONUS_COINS } from "@/lib/coin-rewards";
+import { trackMetaPixel } from "@/components/meta-pixel";
 
 const INTERESTS: Interest[] = [
   { id: "tech", label: "Technology", emoji: "💻", gradient: "from-sky-400 to-indigo-500" },
@@ -100,6 +101,7 @@ export function OnboardingGate() {
   const submitProfile = useServerFn(createProfile);
   const submitGoogle = useServerFn(authWithGoogle);
   const submitRelinkGmail = useServerFn(relinkProfileByGmail);
+  const saveStudentCollege = useServerFn(updateStudentCollege);
   const sendOtp = useServerFn(requestWhatsAppOtp);
   const checkOtp = useServerFn(verifyWhatsAppOtp);
   const fetchHub = useServerFn(getEngagementHub);
@@ -107,6 +109,7 @@ export function OnboardingGate() {
   const { setUniqueId, applyAvatar } = useIdentity();
   const fetchProfileRef = useRef(fetchProfile);
   fetchProfileRef.current = fetchProfile;
+  const otpFormRef = useRef<HTMLFormElement>(null);
 
   // Capture ?ref=SP-XXXX from invite links so both get +50 on signup
   useEffect(() => {
@@ -334,6 +337,29 @@ export function OnboardingGate() {
     return <AuthResolvingSplash />;
   }
 
+  if (profile && profile.role === "student" && String(profile.college || "").trim().length < 2) {
+    return (
+      <CollegeRequiredGate
+        error={error}
+        submitting={submitting}
+        onSave={async (college) => {
+          setError(null);
+          setSubmitting(true);
+          try {
+            const updated = await saveStudentCollege({
+              data: { deviceKey: getOrCreateDeviceKey(), college },
+            });
+            saveProfile(updated);
+          } catch (err) {
+            setError(err instanceof Error ? err.message : "Could not save college");
+          } finally {
+            setSubmitting(false);
+          }
+        }}
+      />
+    );
+  }
+
   if (profile) return null;
 
   const update = (k: keyof typeof form, v: string) => setForm((f) => ({ ...f, [k]: v as never }));
@@ -455,6 +481,14 @@ export function OnboardingGate() {
       setScreen("welcome");
       return;
     }
+    if (form.role === "student" && form.college.trim().length < 2) {
+      setError("Please enter your college name.");
+      return;
+    }
+    if (form.role === "professional" && !form.company.trim()) {
+      setError("Please enter your company.");
+      return;
+    }
     setSubmitting(true);
     try {
       const key = getOrCreateDeviceKey();
@@ -510,6 +544,16 @@ export function OnboardingGate() {
           /* ignore */
         }
         clearStoredReferral();
+        trackMetaPixel(
+          "CompleteRegistration",
+          { content_name: "app_signup", status: true },
+          `reg_${result.profile.unique_id}`,
+        );
+        trackMetaPixel(
+          "StartTrial",
+          { content_name: "app_signup" },
+          `trial_${result.profile.unique_id}`,
+        );
         saveProfile(result.profile);
         return;
       }
@@ -553,48 +597,69 @@ export function OnboardingGate() {
   if (screen === "phone") {
     return (
       <OnboardingShell onBack={() => setScreen("welcome")}>
-        <form onSubmit={onSendPhone} className="onboard-form">
-          <SyncpediaLogo size={64} className="mx-auto mb-5" rounded="xl" />
-          <h2 className="font-serif text-[26px] leading-tight tracking-tight text-white sm:text-[28px]">
-            Continue with WhatsApp
-          </h2>
-          <p className="mt-2 text-[14px] text-white/70">
-            We&apos;ll send a one-time code to your WhatsApp to sign in or create your account.
-          </p>
-          <div className="mt-6 space-y-3">
-            <Field label="Mobile number">
-              <input
-                autoFocus
-                required
-                inputMode="tel"
-                placeholder="9876543210"
-                value={form.mobile}
-                onChange={(e) => update("mobile", e.target.value)}
-                className="onboard-input"
-              />
-            </Field>
-            {error && <p className="text-sm text-rose-300">{error}</p>}
-            {whatsappFailCount > 0 && whatsappFailCount < 2 ? (
-              <p className="text-[12px] text-white/50">
-                Attempt {whatsappFailCount}/2 failed. Try again — Google unlocks after 2 failures.
-              </p>
-            ) : null}
-          </div>
-          <button type="submit" disabled={submitting} className="onboard-primary mt-6 w-full">
-            {submitting ? "Sending code…" : "Send WhatsApp code"}
-          </button>
-          {showGoogleFallback && googleEnabled ? (
-            <div className="mt-5 space-y-2">
-              <p className="text-center text-[12px] text-white/50">WhatsApp failed twice — continue with Google</p>
-              <GoogleContinueButton
-                variant="brand"
-                disabled={submitting}
-                onSuccess={handleGoogleCredential}
-                onError={() => setError("Google sign-in was cancelled or failed.")}
-              />
+        <AuthGateCard narrow>
+          <form onSubmit={onSendPhone} className="onboard-form text-center">
+            <LogoHalo size={72} className="mb-5" />
+            <p className="onboard-eyebrow mx-auto">Sign in</p>
+            <h2 className="mt-3 font-serif text-[28px] leading-tight tracking-tight text-foreground sm:text-[32px]">
+              Continue with WhatsApp
+            </h2>
+            <p className="mx-auto mt-2 max-w-[280px] text-[14px] leading-relaxed text-ink-muted">
+              We&apos;ll send a one-time code to your WhatsApp to sign in or create your account.
+            </p>
+            <div className="mt-7 space-y-3 text-left">
+              <Field label="Mobile number">
+                <div className="onboard-phone">
+                  <span className="onboard-phone-cc" aria-hidden>
+                    +91
+                  </span>
+                  <input
+                    autoFocus
+                    required
+                    inputMode="tel"
+                    autoComplete="tel"
+                    placeholder="9876543210"
+                    value={form.mobile}
+                    onChange={(e) => update("mobile", e.target.value.replace(/[^\d+\s-]/g, "").slice(0, 16))}
+                    className="onboard-input"
+                    aria-label="10-digit mobile number"
+                  />
+                </div>
+              </Field>
+              <p className="text-[12px] font-medium text-ink-muted">Use your 10-digit Indian mobile. OTP arrives on WhatsApp.</p>
+              {error && <p className="text-sm font-medium text-destructive">{error}</p>}
+              {whatsappFailCount > 0 && whatsappFailCount < 2 ? (
+                <p className="text-[12px] font-medium text-ink-muted">
+                  Attempt {whatsappFailCount}/2 failed. Try again — Google unlocks after 2 failures.
+                </p>
+              ) : null}
             </div>
-          ) : null}
-        </form>
+            <button type="submit" disabled={submitting} className="onboard-primary-btn mt-6">
+              <WhatsAppMark />
+              {submitting ? "Sending code…" : "Send WhatsApp code"}
+            </button>
+            <div className="onboard-trust">
+              <span>
+                <ShieldCheck className="h-3 w-3 text-forest" strokeWidth={2.4} />
+                Code on WhatsApp
+              </span>
+              <span>No password needed</span>
+            </div>
+            {showGoogleFallback && googleEnabled ? (
+              <div className="mt-5 space-y-2">
+                <p className="text-center text-[12px] font-medium text-ink-muted">
+                  WhatsApp failed twice — continue with Google
+                </p>
+                <GoogleContinueButton
+                  variant="brand"
+                  disabled={submitting}
+                  onSuccess={handleGoogleCredential}
+                  onError={() => setError("Google sign-in was cancelled or failed.")}
+                />
+              </div>
+            ) : null}
+          </form>
+        </AuthGateCard>
       </OnboardingShell>
     );
   }
@@ -602,59 +667,62 @@ export function OnboardingGate() {
   if (screen === "otp") {
     return (
       <OnboardingShell onBack={() => setScreen("phone")}>
-        <form onSubmit={onVerifyOtp} className="onboard-form">
-          <SyncpediaLogo size={64} className="mx-auto mb-5" rounded="xl" />
-          <h2 className="font-serif text-[26px] leading-tight tracking-tight text-white sm:text-[28px]">
-            Enter OTP
-          </h2>
-          <p className="mt-2 text-[14px] text-white/70">
-            Check WhatsApp on <span className="font-medium text-white">{form.mobile}</span>
-            {otpExpiresIn > 0 ? ` · code expires in about ${Math.ceil(otpExpiresIn / 60)} min` : ""}.
-          </p>
-          <div className="mt-6 space-y-3">
-            <Field label="6-digit code">
-              <input
-                autoFocus
-                required
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                maxLength={6}
-                placeholder="••••••"
-                value={otpCode}
-                onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
-                className="onboard-input tracking-[0.35em]"
-              />
-            </Field>
-            {error && <p className="text-sm text-rose-300">{error}</p>}
-          </div>
-          <button type="submit" disabled={submitting} className="onboard-primary mt-6 w-full">
-            {submitting ? "Verifying…" : "Verify & continue"}
-          </button>
-          <button
-            type="button"
-            disabled={submitting}
-            onClick={() => requestCode(form.mobile)}
-            className="mt-4 w-full text-center text-[13px] font-medium text-white/70 underline"
-          >
-            Resend code
-          </button>
-          {whatsappFailCount > 0 && whatsappFailCount < 2 ? (
-            <p className="mt-3 text-center text-[12px] text-white/50">
-              Attempt {whatsappFailCount}/2 failed. Try again — Google unlocks after 2 failures.
+        <AuthGateCard narrow>
+          <form ref={otpFormRef} onSubmit={onVerifyOtp} className="onboard-form text-center">
+            <LogoHalo size={64} className="mb-5" />
+            <p className="onboard-eyebrow mx-auto">WhatsApp code</p>
+            <h2 className="mt-3 font-serif text-[28px] leading-tight tracking-tight text-foreground sm:text-[32px]">
+              Enter OTP
+            </h2>
+            <p className="mx-auto mt-2 max-w-[300px] text-[14px] leading-relaxed text-ink-muted">
+              Check WhatsApp on <span className="font-medium text-foreground">{form.mobile}</span>
+              {otpExpiresIn > 0 ? ` · expires in about ${Math.ceil(otpExpiresIn / 60)} min` : ""}.
             </p>
-          ) : null}
-          {showGoogleFallback && googleEnabled ? (
-            <div className="mt-5 space-y-2">
-              <p className="text-center text-[12px] text-white/50">WhatsApp failed twice — continue with Google</p>
-              <GoogleContinueButton
-                variant="brand"
-                disabled={submitting}
-                onSuccess={handleGoogleCredential}
-                onError={() => setError("Google sign-in was cancelled or failed.")}
-              />
+            <div className="mt-7 space-y-3 text-left">
+              <Field label="6-digit code">
+                <OtpBoxes
+                  value={otpCode}
+                  onChange={(next) => {
+                    setOtpCode(next);
+                    if (next.length === 6 && !submitting) {
+                      otpFormRef.current?.requestSubmit();
+                    }
+                  }}
+                />
+              </Field>
+              {error && <p className="text-sm font-medium text-destructive">{error}</p>}
             </div>
-          ) : null}
-        </form>
+            <button type="submit" disabled={submitting} className="onboard-primary-btn mt-6">
+              {submitting ? "Verifying…" : "Verify & continue"}
+            </button>
+            <button
+              type="button"
+              disabled={submitting}
+              onClick={() => requestCode(form.mobile)}
+              className="mt-4 w-full text-center text-[13px] font-semibold text-primary underline"
+            >
+              Resend code
+            </button>
+            {whatsappFailCount > 0 && whatsappFailCount < 2 ? (
+              <p className="mt-3 text-center text-[12px] font-medium text-ink-muted">
+                Attempt {whatsappFailCount}/2 failed. Try again — Google unlocks after 2 failures.
+              </p>
+            ) : null}
+            {showGoogleFallback && googleEnabled ? (
+              <div className="mt-5 space-y-2">
+                <p className="text-center text-[12px] font-medium text-ink-muted">
+                  WhatsApp failed twice — continue with Google
+                </p>
+                <GoogleContinueButton
+                  variant="brand"
+                  disabled={submitting}
+                  onSuccess={handleGoogleCredential}
+                  onError={() => setError("Google sign-in was cancelled or failed.")}
+                />
+              </div>
+            ) : null}
+          </form>
+        </AuthGateCard>
       </OnboardingShell>
     );
   }
@@ -671,12 +739,13 @@ export function OnboardingGate() {
       progress={step + 1}
       total={3}
     >
+        <AuthGateCard narrow>
       <form onSubmit={step === 2 ? onSubmit : goNext} className="onboard-form">
-        <SyncpediaLogo size={56} className="mx-auto mb-4" rounded="xl" />
-        <h2 className="font-serif text-[26px] leading-tight tracking-tight text-white sm:text-[28px]">
+        <LogoHalo size={56} className="mb-4" />
+        <h2 className="text-center font-serif text-[26px] leading-tight tracking-tight text-foreground sm:text-[28px]">
           {step === 0 ? "What interests you?" : step === 1 ? "About you" : "Almost there"}
         </h2>
-        <p className="mt-2 text-[14px] leading-relaxed text-white/70">
+        <p className="mt-2 text-center text-[14px] leading-relaxed text-ink-muted">
           {step === 0
             ? "Pick a few topics — we'll tailor your feed."
             : step === 1
@@ -704,8 +773,8 @@ export function OnboardingGate() {
                     }
                     className={`relative flex flex-col items-center gap-1 rounded-2xl border p-2 transition ${
                       active
-                        ? "border-white/50 bg-white/15"
-                        : "border-white/15 bg-white/5 hover:bg-white/10"
+                        ? "border-primary bg-primary/12 shadow-[0_6px_16px_rgba(91,108,235,0.16)]"
+                        : "border-hairline bg-card hover:border-primary/40"
                     }`}
                   >
                     <span
@@ -713,9 +782,9 @@ export function OnboardingGate() {
                     >
                       {it.emoji}
                     </span>
-                    <span className="text-[10px] font-medium leading-tight text-white">{it.label}</span>
+                    <span className="text-[10px] font-medium leading-tight text-foreground">{it.label}</span>
                     {active && (
-                      <span className="absolute right-1 top-1 grid h-4 w-4 place-items-center rounded-full bg-white text-[10px] font-bold text-forest">
+                      <span className="absolute right-1 top-1 grid h-4 w-4 place-items-center rounded-full bg-primary text-[10px] font-bold text-white">
                         ✓
                       </span>
                     )}
@@ -723,7 +792,7 @@ export function OnboardingGate() {
                 );
               })}
             </div>
-            <p className="mt-3 text-center text-[11px] text-white/50">{interests.length}/3 selected (min)</p>
+            <p className="mt-3 text-center text-[11px] font-medium text-ink-muted">{interests.length}/3 selected (min)</p>
           </div>
         ) : step === 1 ? (
           <div className="mt-6 space-y-3">
@@ -743,13 +812,13 @@ export function OnboardingGate() {
                 readOnly={googleVerified}
                 value={form.gmail}
                 onChange={(e) => update("gmail", e.target.value)}
-                className={`onboard-input ${googleVerified ? "truncate opacity-80" : ""}`}
+                className={`onboard-input ${googleVerified ? "truncate" : ""}`}
               />
             </Field>
             {googleVerified ? (
-              <p className="text-[12px] text-emerald-200/90">✓ Verified with Google</p>
+              <p className="text-[12px] font-medium text-forest">✓ Verified with Google</p>
             ) : (
-              <p className="text-[12px] text-emerald-200/90">✓ WhatsApp verified · {form.mobile}</p>
+              <p className="text-[12px] font-medium text-forest">✓ WhatsApp verified · {form.mobile}</p>
             )}
             <Field label={`Referral ID (optional · +${REFERRAL_BONUS_COINS} coins each)`}>
               <input
@@ -761,7 +830,7 @@ export function OnboardingGate() {
                 maxLength={16}
               />
             </Field>
-            <p className="text-[11px] text-white/45">
+            <p className="text-[11px] font-medium text-ink-muted">
               Got an invite? Enter their Syncpedia ID — you both earn +{REFERRAL_BONUS_COINS} coins.
             </p>
           </div>
@@ -776,7 +845,7 @@ export function OnboardingGate() {
                 placeholder="+91 98765 43210"
                 value={form.mobile}
                 onChange={(e) => update("mobile", e.target.value)}
-                className={`onboard-input ${phoneSession ? "opacity-80" : ""}`}
+                className="onboard-input"
               />
             </Field>
             <Field label="I am a">
@@ -805,12 +874,16 @@ export function OnboardingGate() {
                       <option>Passed out</option>
                     </select>
                   </Field>
-                  <Field label="College">
+                  <Field label="College *">
                     <input
                       required
+                      minLength={2}
+                      maxLength={120}
+                      placeholder="Your college / university"
                       value={form.college}
                       onChange={(e) => update("college", e.target.value)}
                       className="onboard-input"
+                      aria-required="true"
                     />
                   </Field>
                 </div>
@@ -854,12 +927,13 @@ export function OnboardingGate() {
           </div>
         )}
 
-        {error && <p className="mt-3 text-sm text-rose-300">{error}</p>}
+        {error && <p className="mt-3 text-sm font-medium text-destructive">{error}</p>}
 
-        <button type="submit" disabled={submitting} className="onboard-primary mt-6 w-full">
+        <button type="submit" disabled={submitting} className="onboard-primary-btn mt-6">
           {step === 0 ? "Continue" : step === 1 ? "Next" : submitting ? "Setting up…" : "Enter Syncpedia"}
         </button>
       </form>
+      </AuthGateCard>
     </OnboardingShell>
   );
 }
@@ -867,21 +941,98 @@ export function OnboardingGate() {
 function AuthResolvingSplash() {
   return (
     <div
-      className="syncpedia-splash-3d fixed inset-0 z-[100] grid place-items-center bg-[#0c0e1a]"
+      className="syncpedia-splash-3d fixed inset-0 z-[100] grid place-items-center bg-background"
       aria-live="polite"
       aria-busy="true"
       suppressHydrationWarning
     >
-      <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
-        <div className="absolute left-1/2 top-1/2 h-[380px] w-[380px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#4f7cff]/15 blur-3xl" />
-        <div className="absolute left-[35%] top-[40%] h-52 w-52 rounded-full bg-[#e879f9]/12 blur-3xl" />
+      <div className="onboard-auth-ambient" aria-hidden>
+        <div className="onboard-auth-glow-a" />
+        <div className="onboard-auth-glow-b" />
       </div>
       <div className="relative flex flex-col items-center gap-6">
         <SyncpediaLogo size={96} animate3d />
-        <div className="h-1.5 w-28 overflow-hidden rounded-full bg-white/10">
-          <div className="syncpedia-splash-bar h-full w-1/2 rounded-full bg-gradient-to-r from-[#4f7cff] via-[#e879f9] to-[#4f7cff]" />
+        <div className="h-1.5 w-28 overflow-hidden rounded-full bg-primary/10">
+          <div className="syncpedia-splash-bar h-full w-1/2 rounded-full bg-gradient-to-r from-[#4f63d8] via-primary to-forest" />
         </div>
       </div>
+    </div>
+  );
+}
+
+function AuthGateCard({
+  children,
+  narrow,
+}: {
+  children: React.ReactNode;
+  narrow?: boolean;
+}) {
+  return (
+    <div
+      className={
+        "social-card onboard-auth-card w-full overflow-hidden rounded-[28px] px-6 py-8 sm:rounded-[32px] sm:px-10 sm:py-10 " +
+        (narrow ? "onboard-auth-card--narrow mx-auto max-sm:max-w-[380px]" : "")
+      }
+    >
+      {children}
+    </div>
+  );
+}
+
+function LogoHalo({ size, className = "" }: { size: number; className?: string }) {
+  return (
+    <div className={`onboard-logo-halo mx-auto ${className}`.trim()}>
+      <SyncpediaLogo size={size} animate3d rounded="xl" />
+    </div>
+  );
+}
+
+function WhatsAppMark() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-[18px] w-[18px] shrink-0" aria-hidden>
+      <path
+        fill="currentColor"
+        d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2m0 18.15c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24 4.54 0 8.24 3.7 8.24 8.24 0 4.54-3.7 8.24-8.23 8.24m4.52-6.16c-.25-.12-1.47-.72-1.7-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.42h-.48c-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07s.89 2.4 1.01 2.56c.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.23-.17-.48-.29"
+      />
+    </svg>
+  );
+}
+
+function OtpBoxes({
+  value,
+  onChange,
+}: {
+  value: string;
+  onChange: (next: string) => void;
+}) {
+  const active = Math.min(value.length, 5);
+  return (
+    <div className="onboard-otp">
+      <div className="onboard-otp-boxes" aria-hidden>
+        {Array.from({ length: 6 }, (_, i) => (
+          <span
+            key={i}
+            className={
+              "onboard-otp-box" +
+              (value[i] ? " is-filled" : "") +
+              (i === active ? " is-active" : "")
+            }
+          >
+            {value[i] ?? ""}
+          </span>
+        ))}
+      </div>
+      <input
+        className="onboard-otp-input"
+        autoFocus
+        required
+        inputMode="numeric"
+        autoComplete="one-time-code"
+        maxLength={6}
+        value={value}
+        aria-label="6-digit WhatsApp code"
+        onChange={(e) => onChange(e.target.value.replace(/\D/g, "").slice(0, 6))}
+      />
     </div>
   );
 }
@@ -903,115 +1054,57 @@ function WelcomeScreen({
   onGoogle: (credential: string) => void;
   onGoogleError: () => void;
 }) {
-  const perks = [
-    {
-      key: "coins",
-      title: "50 coins",
-      subtitle: "Welcome bonus",
-      icon: (
-        <img src={goldCoin} alt="" className="h-[18px] w-[18px] object-contain" aria-hidden />
-      ),
-      accent: "from-fuchsia-400/25 to-purple-500/10",
-    },
-    {
-      key: "streak",
-      title: "Daily streaks",
-      subtitle: "Grow rewards",
-      icon: <Flame className="h-[18px] w-[18px] text-orange" strokeWidth={2} />,
-      accent: "from-violet-400/25 to-fuchsia-500/10",
-    },
-    {
-      key: "quiz",
-      title: "Tech quizzes",
-      subtitle: "Learn & earn",
-      icon: <Target className="h-[18px] w-[18px] text-emerald-300" strokeWidth={2} />,
-      accent: "from-blue-400/25 to-indigo-500/10",
-    },
-    {
-      key: "rank",
-      title: "Rank up",
-      subtitle: "Leaderboard",
-      icon: <Trophy className="h-[18px] w-[18px] text-amber-200" strokeWidth={2} />,
-      accent: "from-sky-400/20 to-blue-500/10",
-    },
-  ] as const;
-
   return (
-    <div className="welcome-luxury fixed inset-0 z-[100] flex flex-col overflow-x-hidden overflow-y-auto overscroll-y-contain text-white touch-pan-y">
-      {/* Saturn space-dark glow */}
-      <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute inset-0 bg-[#0c0e1a]" />
-        <div className="absolute -left-24 -top-28 h-80 w-80 rounded-full bg-[#e879f9]/12 blur-3xl" />
-        <div className="absolute -right-16 top-[35%] h-72 w-72 rounded-full bg-[#1e3a5f]/40 blur-3xl" />
-        <div className="absolute bottom-[-8%] left-1/2 h-96 w-96 -translate-x-1/2 rounded-full bg-[#e879f9]/08 blur-3xl" />
-        <div
-          className="absolute inset-0 opacity-[0.045]"
-          style={{
-            backgroundImage: `radial-gradient(circle at 1px 1px, #a855f7 1px, transparent 0)`,
-            backgroundSize: "28px 28px",
-          }}
-        />
+    <div className="welcome-luxury fixed inset-0 z-[100] flex flex-col overflow-x-hidden overflow-y-auto overscroll-y-contain text-foreground touch-pan-y">
+      <div className="onboard-auth-ambient" aria-hidden>
+        <div className="onboard-auth-glow-a" />
+        <div className="onboard-auth-glow-b" />
+        <div className="onboard-auth-glow-c" />
       </div>
 
       <div className="relative flex flex-1 flex-col items-center justify-center px-4 py-8 sm:px-10 lg:px-16">
-        {/* Mobile: app card · Laptop: full-page website panel */}
-        <div className="welcome-luxury-card w-full max-w-6xl overflow-hidden rounded-[28px] border border-[#e879f9]/25 bg-[#15182b]/88 shadow-[0_24px_80px_rgba(0,0,0,0.55)] backdrop-blur-xl max-sm:max-w-[380px] sm:rounded-[32px] sm:border-[#e879f9]/20 sm:bg-[#15182b]/75 sm:shadow-[0_32px_100px_rgba(0,0,0,0.45)] lg:max-w-7xl">
-          <div className="px-6 pb-7 pt-8 sm:grid sm:grid-cols-2 sm:items-center sm:gap-12 sm:px-12 sm:pb-14 sm:pt-14 lg:gap-16 lg:px-16">
+        <div className="welcome-luxury-card social-card onboard-auth-card w-full max-w-6xl overflow-hidden rounded-[28px] max-sm:max-w-[380px] sm:rounded-[32px] lg:max-w-7xl">
+          <div className="px-6 pb-8 pt-8 sm:grid sm:grid-cols-2 sm:items-center sm:gap-12 sm:px-12 sm:pb-14 sm:pt-14 lg:gap-16 lg:px-16">
             <div className="text-center sm:text-left">
-              <SyncpediaLogo
-                size={88}
-                animate3d
-                className="mx-auto mb-5 sm:mx-0 sm:mb-7"
-              />
-              <p className="font-serif text-[34px] leading-none tracking-tight sm:text-[48px] lg:text-[58px]">
-                <span className="text-white">Welcome</span>
-                <span className="text-[#e879f9]">!</span>
+              <LogoHalo size={88} className="mb-5 sm:!mx-0 sm:mb-7" />
+              <p className="onboard-eyebrow mx-auto sm:mx-0">
+                <Sparkles className="h-3 w-3" strokeWidth={2.4} />
+                Community
               </p>
-              <p className="mx-auto mt-3 max-w-[280px] text-[13px] leading-relaxed text-white/60 sm:mx-0 sm:mt-5 sm:max-w-md sm:text-[17px]">
+              <p className="mt-4 font-serif text-[36px] leading-none tracking-tight sm:text-[52px] lg:text-[62px]">
+                <span className="text-foreground">Welcome</span>
+                <span className="text-primary">!</span>
+              </p>
+              <p className="mx-auto mt-4 max-w-[280px] text-[14px] leading-relaxed text-ink-muted sm:mx-0 sm:mt-5 sm:max-w-md sm:text-[17px]">
                 Learn tech, earn coins, and climb the leaderboard with your community.
               </p>
             </div>
 
             <div>
-            <div className="mt-7 space-y-2.5 sm:mt-0 sm:grid sm:grid-cols-2 sm:gap-3 sm:space-y-0">
-              {perks.map((perk) => (
-                <div
-                  key={perk.key}
-                  className="flex items-center gap-3 rounded-2xl border border-[#e879f9]/15 bg-[#1c2140]/90 px-3.5 py-3"
-                >
-                  <span
-                    className={
-                      "grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br ring-1 ring-[#e879f9]/20 " +
-                      perk.accent
-                    }
-                  >
-                    {perk.icon}
-                  </span>
-                  <div className="min-w-0 text-left">
-                    <p className="truncate text-[14px] font-semibold leading-tight text-white">
-                      {perk.title}
-                    </p>
-                    <p className="truncate text-[11px] leading-tight text-[#e879f9]/75">
-                      {perk.subtitle}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <div className="mt-7 space-y-3">
+            <div className="mt-8 space-y-4 sm:mt-0">
+              <p className="text-center text-[11px] font-semibold uppercase tracking-[0.16em] text-primary sm:text-left">
+                Start here
+              </p>
               <button
                 type="button"
                 onClick={onWhatsApp}
                 disabled={submitting}
-                className="flex h-[52px] w-full items-center justify-center gap-2 rounded-full bg-[#4f7cff] px-5 text-[15px] font-semibold text-white shadow-[0_8px_28px_rgba(79,124,255,0.4)] transition active:scale-[0.98] hover:brightness-105 disabled:opacity-60"
+                className="onboard-primary-btn onboard-primary-btn--hero"
               >
+                <WhatsAppMark />
                 Continue with WhatsApp
               </button>
+              <div className="onboard-trust">
+                <span>
+                  <ShieldCheck className="h-3 w-3 text-forest" strokeWidth={2.4} />
+                  OTP, no password
+                </span>
+                <span>Takes about 30 seconds</span>
+              </div>
 
               {showGoogleFallback ? (
                 <>
-                  <p className="text-center text-[12px] text-white/50">
+                  <p className="text-center text-[12px] font-medium text-ink-muted">
                     WhatsApp failed twice — continue with Google
                   </p>
                   <GoogleContinueButton
@@ -1022,22 +1115,22 @@ function WelcomeScreen({
                   />
                 </>
               ) : failCount > 0 ? (
-                <p className="text-center text-[12px] text-white/45">
+                <p className="text-center text-[12px] font-medium text-ink-muted">
                   Attempt {failCount}/2 failed. Keep trying WhatsApp — Google unlocks after 2
                   failures.
                 </p>
               ) : null}
             </div>
 
-            {error ? <p className="mt-4 text-center text-sm text-rose-300">{error}</p> : null}
+            {error ? <p className="mt-4 text-center text-sm font-medium text-destructive">{error}</p> : null}
 
-            <p className="mt-6 text-center text-[11px] leading-relaxed text-white/40 sm:text-left">
+            <p className="mt-6 border-t border-hairline pt-4 text-center text-[11px] leading-relaxed text-ink-muted sm:text-left">
               By continuing you agree to Syncpedia&apos;s{" "}
-              <Link to="/terms" className="text-[#e879f9]/90 underline underline-offset-2">
+              <Link to="/terms" className="text-primary underline underline-offset-2">
                 Terms
               </Link>{" "}
               and{" "}
-              <Link to="/privacy" className="text-[#e879f9]/90 underline underline-offset-2">
+              <Link to="/privacy" className="text-primary underline underline-offset-2">
                 Privacy Policy
               </Link>
               .
@@ -1047,7 +1140,7 @@ function WelcomeScreen({
         </div>
       </div>
 
-      <footer className="relative pb-[max(env(safe-area-inset-bottom),20px)] text-center text-[11px] text-white/30">
+      <footer className="relative pb-[max(env(safe-area-inset-bottom),20px)] text-center text-[11px] font-medium text-ink-muted">
         © Syncpedia Technologies Pvt Ltd 2026
       </footer>
     </div>
@@ -1067,10 +1160,10 @@ function OnboardingShell({
   total?: number;
 }) {
   return (
-    <div className="fixed inset-0 z-[100] flex flex-col overflow-x-hidden overflow-y-auto overscroll-y-contain bg-[#0c0e1a] text-white touch-pan-y">
-      <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute -right-20 top-0 h-64 w-64 rounded-full bg-[#e879f9]/12 blur-3xl" />
-        <div className="absolute bottom-1/4 -left-16 h-56 w-56 rounded-full bg-[#e879f9]/10 blur-3xl" />
+    <div className="welcome-luxury fixed inset-0 z-[100] flex flex-col overflow-x-hidden overflow-y-auto overscroll-y-contain text-foreground touch-pan-y">
+      <div className="onboard-auth-ambient" aria-hidden>
+        <div className="onboard-auth-glow-a" />
+        <div className="onboard-auth-glow-b" />
       </div>
 
       <header className="relative flex min-w-0 items-center gap-3 px-4 pb-2 pt-[max(1.25rem,env(safe-area-inset-top))]">
@@ -1078,10 +1171,10 @@ function OnboardingShell({
           <button
             type="button"
             onClick={onBack}
-            className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/10 text-lg text-white/90"
+            className="onboard-back-btn"
             aria-label="Back"
           >
-            ←
+            <ArrowLeft className="h-4 w-4" strokeWidth={2.25} />
           </button>
         )}
         {progress != null && total != null && (
@@ -1089,14 +1182,14 @@ function OnboardingShell({
             {Array.from({ length: total }, (_, i) => (
               <div
                 key={i}
-                className={`h-1 flex-1 rounded-full ${i < progress ? "bg-[#e879f9]" : "bg-white/15"}`}
+                className={`h-1 flex-1 rounded-full ${i < progress ? "bg-primary" : "bg-primary/15"}`}
               />
             ))}
           </div>
         )}
       </header>
 
-      <div className="relative mx-auto flex w-full min-w-0 max-w-md flex-1 flex-col px-4 pb-[max(2.5rem,env(safe-area-inset-bottom))] pt-2 md:max-w-2xl lg:max-w-3xl md:px-8">
+      <div className="relative mx-auto flex w-full min-w-0 max-w-md flex-1 flex-col items-center justify-center px-4 pb-[max(2.5rem,env(safe-area-inset-bottom))] pt-2 md:max-w-2xl lg:max-w-3xl md:px-8">
         {children}
       </div>
       <style>{onboardStyles}</style>
@@ -1127,39 +1220,103 @@ const onboardStyles = `
     width: 100%;
     max-width: 100%;
     min-width: 0;
-    border-radius: 0.75rem;
-    border: 1px solid rgba(255,255,255,0.18);
-    background: rgba(255,255,255,0.08);
-    padding: 0.65rem 0.85rem;
+    border-radius: 0.85rem;
+    border: 1.5px solid rgba(70, 90, 140, 0.28);
+    background: var(--card, #fbfcfe);
+    padding: 0.75rem 0.9rem;
     font-size: 16px;
-    color: white;
+    font-weight: 500;
+    color: var(--foreground, #243447);
     outline: none;
+    box-shadow: 0 4px 14px rgba(55, 70, 110, 0.08);
     -webkit-appearance: none;
     appearance: none;
   }
-  .onboard-input::placeholder { color: rgba(255,255,255,0.35); }
-  .onboard-input:focus { border-color: rgba(249,115,22,0.7); background: rgba(255,255,255,0.12); }
-  .onboard-input option { color: #111; background: #fff; }
-  .onboard-primary {
-    box-sizing: border-box;
-    width: 100%;
-    max-width: 100%;
-    border-radius: 9999px;
-    background: #e879f9;
-    padding: 0.85rem 1rem;
-    font-size: 0.9375rem;
-    font-weight: 600;
-    color: white;
-    transition: opacity 0.15s;
+  .onboard-input::placeholder {
+    color: var(--ink-muted, #7a8699);
+    opacity: 1;
+    font-weight: 450;
   }
-  .onboard-primary:hover:not(:disabled) { background: #ea580c; }
-  .onboard-primary:disabled { opacity: 0.55; }
+  .onboard-input:focus {
+    border-color: var(--primary, #5b6ceb);
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(91, 108, 235, 0.18), 0 6px 16px rgba(55, 70, 110, 0.10);
+  }
+  .onboard-input:disabled,
+  .onboard-input[readonly] {
+    background: var(--muted, #e8eef4);
+    color: var(--foreground, #243447);
+    opacity: 1;
+  }
+  .onboard-input option {
+    color: var(--foreground, #243447);
+    background: var(--card, #fbfcfe);
+  }
 `;
+
+function CollegeRequiredGate({
+  error,
+  submitting,
+  onSave,
+}: {
+  error: string | null;
+  submitting: boolean;
+  onSave: (college: string) => void | Promise<void>;
+}) {
+  const [college, setCollege] = useState("");
+
+  return (
+    <OnboardingShell>
+      <AuthGateCard>
+        <form
+          className="onboard-form"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const value = college.trim();
+            if (value.length < 2) {
+              return;
+            }
+            void onSave(value);
+          }}
+        >
+          <p className="onboard-eyebrow">Required</p>
+          <h2 className="mt-3 font-serif text-[28px] leading-tight tracking-tight text-foreground sm:text-[32px]">
+            Add your college
+          </h2>
+          <p className="mt-2 max-w-[320px] text-[14px] leading-relaxed text-ink-muted">
+            Students need to share their college so we can keep your profile complete.
+          </p>
+          <div className="mt-7 space-y-3 text-left">
+            <Field label="College / university *">
+              <input
+                autoFocus
+                required
+                minLength={2}
+                maxLength={120}
+                placeholder="Your college / university"
+                value={college}
+                onChange={(e) => setCollege(e.target.value)}
+                className="onboard-input"
+                aria-required="true"
+              />
+            </Field>
+            {error ? <p className="text-sm font-medium text-destructive">{error}</p> : null}
+            <button type="submit" disabled={submitting} className="onboard-primary-btn mt-3">
+              {submitting ? "Saving…" : "Save and continue"}
+            </button>
+          </div>
+        </form>
+      </AuthGateCard>
+    </OnboardingShell>
+  );
+}
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="block min-w-0">
-      <span className="mb-1.5 block text-[12px] font-medium text-white/60">{label}</span>
+      <span className="mb-1.5 block text-[12px] font-semibold tracking-wide text-foreground/80">
+        {label}
+      </span>
       {children}
     </label>
   );

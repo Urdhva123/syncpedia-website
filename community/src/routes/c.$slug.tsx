@@ -23,10 +23,7 @@ import {
   type Post,
   type PostKind,
 } from "@/lib/feed-data";
-import {
-  isCommunityJoined,
-  toggleCommunityJoin,
-} from "@/lib/community-join";
+import { useJoinedCommunities } from "@/lib/use-joined-communities";
 import { displayCommunityForSlug } from "@/lib/community-display";
 import { questionToPost } from "@/lib/post-display";
 import {
@@ -37,6 +34,7 @@ import {
 } from "@/lib/communities.functions";
 import { listCommunityQuestions, type DbQuestion } from "@/lib/questions.functions";
 import { shareUrl } from "@/lib/share";
+import { JoinSealOverlay } from "@/components/join-seal";
 
 /** Serializable only — never put Lucide icons in loader data (Seroval / React #418). */
 type CommunityLoaderData = {
@@ -91,13 +89,15 @@ function CommunityPage() {
   Route.useLoaderData(); // ensure loader ran (serializable meta for head)
   const navigate = useNavigate();
   const [joined, setJoined] = useState(false);
+  const [joinSeal, setJoinSeal] = useState(false);
+  const memberships = useJoinedCommunities();
+
+  useEffect(() => {
+    setJoined(memberships.isJoined(slug));
+  }, [slug, memberships.slugs]);
   const [tab, setTab] = useState<TabId>("feed");
   const [menuOpen, setMenuOpen] = useState(false);
   const [shareHint, setShareHint] = useState<string | null>(null);
-
-  useEffect(() => {
-    setJoined(isCommunityJoined(slug));
-  }, [slug]);
 
   const listCom = useServerFn(listCommunities);
   const listQ = useServerFn(listCommunityQuestions);
@@ -151,14 +151,25 @@ function CommunityPage() {
   );
 
   function handleJoin() {
-    const next = toggleCommunityJoin(slug);
+    const next = !joined;
     setJoined(next);
+    memberships.setJoined(slug, next);
+    if (next) setJoinSeal(true);
   }
 
   const feedPosts = tab === "pinned" ? pinnedPosts : communityPosts;
 
   return (
     <MobileShell>
+      <JoinSealOverlay
+        show={joinSeal}
+        name={name}
+        slug={slug}
+        tint={tint}
+        icon={Icon}
+        imageUrl={imageUrl}
+        onDone={() => setJoinSeal(false)}
+      />
       {/* Single sticky block — nav + tabs stay fixed, no double-sticky jump */}
       <div className="sticky top-0 z-40 border-b border-hairline bg-background/95 backdrop-blur-xl md:top-14">
         <div className="flex items-center gap-2 px-4 pb-2 pt-[max(env(safe-area-inset-top),12px)]">
@@ -199,7 +210,7 @@ function CommunityPage() {
                   type="button"
                   className="flex w-full items-center gap-2 px-3.5 py-2.5 text-left text-[13px] text-foreground active:bg-surface"
                   onClick={() => {
-                    setJoined(toggleCommunityJoin(slug));
+                    handleJoin();
                     setMenuOpen(false);
                   }}
                 >

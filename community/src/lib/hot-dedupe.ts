@@ -14,16 +14,42 @@ export function normalizeHotUrl(url: string): string {
   }
 }
 
+/** Normalize CDN / social image URLs for duplicate detection. */
+export function normalizeHotImage(url: string | null | undefined): string {
+  if (!url?.trim()) return "";
+  try {
+    const u = new URL(url.trim());
+    u.hash = "";
+    // Keep only path — drop size/cache query noise from CDNs
+    u.search = "";
+    let host = u.hostname.toLowerCase().replace(/^www\./, "");
+    const path = u.pathname.replace(/\/+$/, "") || "/";
+    return `${host}${path}`.toLowerCase();
+  } catch {
+    return url.trim().toLowerCase().split("?")[0] ?? "";
+  }
+}
+
 /** Normalize titles for near-duplicate detection (syndicated copies). */
 export function normalizeHotTitle(title: string): string {
-  return title
+  let t = title
     .toLowerCase()
     .normalize("NFKD")
-    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[\u0300-\u036f]/g, "");
+  // Drop publisher / site suffixes: "… | Katherine Times", "… - The Rural"
+  t = t.replace(/\s*[|\u2013\u2014\-]\s*[^|]+$/g, "");
+  t = t
     .replace(/[^\w\s]/g, " ")
     .replace(/\s+/g, " ")
     .trim()
-    .slice(0, 140);
+    .slice(0, 160);
+  return t;
+}
+
+/** First N words — catches same story with slightly different endings. */
+export function hotTitleCore(title: string, words = 10): string {
+  const parts = normalizeHotTitle(title).split(" ").filter(Boolean);
+  return parts.slice(0, words).join(" ");
 }
 
 export type HotDedupeItem = {
@@ -48,18 +74,30 @@ export function dedupeHotFeed<T extends HotDedupeItem>(items: T[]): T[] {
   });
 
   const seenTitles = new Set<string>();
+  const seenCores = new Set<string>();
   const seenUrls = new Set<string>();
+  const seenImages = new Set<string>();
+  const seenIds = new Set<string>();
   const out: T[] = [];
 
   for (const item of sorted) {
+    if (seenIds.has(item.id)) continue;
+
     const urlKey = normalizeHotUrl(item.url);
     const titleKey = normalizeHotTitle(item.title);
+    const coreKey = hotTitleCore(item.title, 10);
+    const imageKey = normalizeHotImage(item.imageUrl || item.thumbnail);
 
     if (urlKey && seenUrls.has(urlKey)) continue;
-    if (titleKey.length >= 18 && seenTitles.has(titleKey)) continue;
+    if (imageKey.length >= 24 && seenImages.has(imageKey)) continue;
+    if (titleKey.length >= 16 && seenTitles.has(titleKey)) continue;
+    if (coreKey.length >= 28 && seenCores.has(coreKey)) continue;
 
+    seenIds.add(item.id);
     if (urlKey) seenUrls.add(urlKey);
-    if (titleKey.length >= 18) seenTitles.add(titleKey);
+    if (imageKey.length >= 24) seenImages.add(imageKey);
+    if (titleKey.length >= 16) seenTitles.add(titleKey);
+    if (coreKey.length >= 28) seenCores.add(coreKey);
     out.push(item);
   }
 

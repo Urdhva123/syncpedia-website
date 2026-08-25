@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Plus, Rows3, Rows2 } from "lucide-react";
+import { Rows3, Rows2 } from "lucide-react";
 import { useEffect, useLayoutEffect, useState, type ComponentType, type ReactNode, type SVGProps } from "react";
 import {
   HomeIcon,
@@ -76,19 +76,28 @@ export function useHideBottomNav(immersive?: boolean): boolean {
   return routerHide || isImmersiveRoute(pathname);
 }
 
+/** Dark-gold chrome: Earn list, quiz play, and Daily. */
+export function isEarnGoldRoute(pathname: string): boolean {
+  const path = (pathname.split("?")[0]?.split("#")[0] ?? pathname).replace(/\/+$/, "") || "/";
+  return path === "/quizzes" || path.startsWith("/quizzes/") || path === "/daily" || path.startsWith("/daily/") || path === "/coins" || path.startsWith("/coins/");
+}
+
 /** Sync immersive + arena state to <html> for CSS (tab bar theme / hide). */
 export function ImmersiveHtmlSync() {
   const hide = useHideBottomNav();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const arena = isArenaRoute(pathname);
+  const earnGold = isEarnGoldRoute(pathname);
   useLayoutEffect(() => {
     document.documentElement.dataset.immersive = hide ? "true" : "false";
     document.documentElement.dataset.arena = arena ? "true" : "false";
-  }, [hide, arena]);
+    document.documentElement.dataset.earnGold = earnGold ? "true" : "false";
+  }, [hide, arena, earnGold]);
   useEffect(() => {
     document.documentElement.dataset.immersive = hide ? "true" : "false";
     document.documentElement.dataset.arena = arena ? "true" : "false";
-  }, [hide, arena]);
+    document.documentElement.dataset.earnGold = earnGold ? "true" : "false";
+  }, [hide, arena, earnGold]);
   return null;
 }
 
@@ -183,18 +192,6 @@ function BottomTabs() {
   if (isImmersiveRoute(pathname) || isAskRoute(pathname)) return null;
   const tabs = tabDefs.map((d) => ({ ...d, label: t(d.labelKey) }));
   const visible = earnings ? tabs : tabs.filter((tab) => tab.to !== "/quizzes");
-  // Phone bar: tabs + Ask as equal columns so nothing sits "outside"
-  const phoneItems: Array<
-    | { kind: "tab"; to: string; label: string; icon: IconType; search?: Record<string, string> }
-    | { kind: "ask" }
-  > = [];
-  visible.forEach((tab, i) => {
-    // Insert Ask in the middle (after 2nd tab when 4 tabs)
-    if (i === Math.floor(visible.length / 2)) phoneItems.push({ kind: "ask" });
-    phoneItems.push({ kind: "tab", to: tab.to, label: tab.label, icon: tab.icon, search: tab.search });
-  });
-  if (!phoneItems.some((x) => x.kind === "ask")) phoneItems.push({ kind: "ask" });
-  const askLabel = t("nav.ask");
 
   return (
     <nav
@@ -207,27 +204,12 @@ function BottomTabs() {
       aria-label="Main navigation"
     >
       {/* Phone: compact bar — height = icons only, flush to bottom */}
-      <div className="app-phone-tabbar pointer-events-auto border-t border-[#e879f9]/25 bg-[#12141f] md:hidden">
+      <div className="app-phone-tabbar pointer-events-auto border-t border-[rgba(70,90,140,0.18)] bg-[#f4f7fb]/95 shadow-[0_-8px_30px_rgba(55,70,110,0.10)] backdrop-blur-xl md:hidden">
         <div
           className="grid h-12 w-full items-center gap-0 px-1"
-          style={{ gridTemplateColumns: `repeat(${phoneItems.length}, minmax(0, 1fr))` }}
+          style={{ gridTemplateColumns: `repeat(${visible.length}, minmax(0, 1fr))` }}
         >
-          {phoneItems.map((item) => {
-            if (item.kind === "ask") {
-              return (
-                <div key="ask" className="flex items-center justify-center">
-                  <Link
-                    to="/ask"
-                    aria-label={askLabel}
-                    className="inline-flex h-8 items-center justify-center gap-0.5 rounded-full bg-orange px-2.5 text-[11px] font-bold text-[#0c0e1a] shadow-[0_6px_16px_-4px_rgba(232,121,249,0.55)] active:scale-[0.97]"
-                  >
-                    <Plus strokeWidth={2.5} className="h-3.5 w-3.5" />
-                    {askLabel}
-                  </Link>
-                </div>
-              );
-            }
-            const { to, label, icon: Icon, search } = item;
+          {visible.map(({ to, label, icon: Icon, search }) => {
             const active = to === "/" ? pathname === "/" : pathname.startsWith(to);
             return (
               <Link
@@ -240,12 +222,12 @@ function BottomTabs() {
                 }
               >
                 <Icon
-                  className={"h-[18px] w-[18px] shrink-0 " + (active ? "text-orange" : "text-ink-muted/70")}
+                  className={"h-[18px] w-[18px] shrink-0 " + (active ? "text-primary" : "text-ink-muted/70")}
                 />
                 <span
                   className={
                     "max-w-full truncate text-[9px] leading-none " +
-                    (active ? "font-bold text-orange" : "text-ink-muted")
+                    (active ? "font-bold text-primary" : "text-ink-muted")
                   }
                 >
                   {label}
@@ -256,10 +238,10 @@ function BottomTabs() {
         </div>
       </div>
 
-      {/* Laptop/PC: top application bar (forced hidden on phone via CSS) */}
+      {/* Laptop/PC: top application bar (Ask lives on Home only) */}
       <div className="app-desktop-topbar pointer-events-auto hidden h-14 min-w-0 items-center justify-between gap-3 md:flex lg:gap-6">
         <Link to="/" className="shrink-0 text-[17px] font-bold tracking-tight text-foreground">
-          Sync<span className="text-orange">pedia</span>
+          Sync<span className="text-primary">pedia</span>
         </Link>
         <div className="flex min-w-0 flex-1 items-center justify-center gap-0.5 overflow-x-auto lg:gap-1">
           {visible.map(({ to, label, icon: Icon, search }) => {
@@ -272,7 +254,7 @@ function BottomTabs() {
                 className={
                   "inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-2 text-[13px] font-medium transition-colors lg:gap-2 lg:px-4 lg:text-[14px] " +
                   (active
-                    ? "bg-orange/15 text-orange"
+                    ? "bg-primary/15 text-primary"
                     : "text-ink-muted hover:bg-surface hover:text-foreground")
                 }
               >
@@ -282,13 +264,6 @@ function BottomTabs() {
             );
           })}
         </div>
-        <Link
-          to="/ask"
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-orange px-3.5 py-2 text-[13px] font-semibold text-[#0c0e1a] shadow-[0_6px_18px_-6px_rgba(232,121,249,0.4)] lg:px-4"
-        >
-          <Plus className="h-4 w-4" strokeWidth={2.25} />
-          {askLabel}
-        </Link>
       </div>
     </nav>
   );
@@ -315,7 +290,7 @@ export function MobileHeader({
       className={
         "sticky top-0 z-40 border-b backdrop-blur-xl md:top-14 " +
         (isArena
-          ? "border-white/10 bg-[#121212]/92 " + (className ?? "")
+          ? "border-[rgba(70,90,140,0.14)] bg-[#f4f7fb]/95 " + (className ?? "")
           : "border-hairline bg-background/92 " + (className ?? ""))
       }
     >
@@ -323,7 +298,7 @@ export function MobileHeader({
         <div className="flex min-w-0 flex-1 items-center gap-2">
           {left}
           <div className="min-w-0">
-            <h1 className="truncate text-[20px] font-semibold tracking-tight text-foreground">
+            <h1 className="truncate text-[22px] font-bold tracking-tight text-foreground">
               {title}
             </h1>
             {subtitle ? (

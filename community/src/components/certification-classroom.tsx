@@ -30,7 +30,7 @@ export function CertificationClassroomView({ course, coinsCredited = 0 }: Props)
   }
 
   return (
-    <div className="min-h-screen bg-[#0a1210] pb-10 text-white">
+    <div className="class-room pb-16">
       <ClassVideoPlayer
         key={`${active.url}-${activeIdx}`}
         link={active}
@@ -39,8 +39,8 @@ export function CertificationClassroomView({ course, coinsCredited = 0 }: Props)
         poster={meta.previewUrl}
       />
 
-      <div className="border-b border-white/8 px-4 py-3">
-        <p className="text-[11px] text-white/45">
+      <div className="border-b border-white/10 px-4 py-3">
+        <p className="text-[11px] text-[#d5dce8]">
           {meta.programDuration || "Certification"}
           {coinsCredited > 0 ? ` · +${coinsCredited} coins earned` : ""}
         </p>
@@ -48,8 +48,8 @@ export function CertificationClassroomView({ course, coinsCredited = 0 }: Props)
 
       <section className="px-4 pt-4">
         <div className="mb-3 flex items-center justify-between">
-          <h3 className="text-[15px] font-semibold">Lessons</h3>
-          <span className="text-[12px] text-white/45">{links.length} total</span>
+          <h3 className="text-[15px] font-semibold text-[#f4f7ff]">Lessons</h3>
+          <span className="text-[12px] font-medium text-[#d5dce8]">{links.length} total</span>
         </div>
 
         <ul className="space-y-1.5">
@@ -183,11 +183,11 @@ function ClassVideoPlayer({
         ) : null}
       </div>
 
-      <div className="border-b border-white/8 bg-[#0f1a17] px-4 py-3">
-        <p className="text-[11px] font-medium text-orange/90">
+      <div className="border-b border-white/10 bg-[#0f1a17] px-4 py-3">
+        <p className="text-[11px] font-medium text-[#9aa8ff]">
           Lesson {index + 1} of {total}
         </p>
-        <h2 className="mt-0.5 text-[16px] font-semibold leading-snug">{link.title}</h2>
+        <h2 className="mt-0.5 text-[16px] font-semibold leading-snug text-[#f4f7ff]">{link.title}</h2>
       </div>
     </section>
   );
@@ -209,24 +209,14 @@ function ClassPlaylistItem({
       <button
         type="button"
         onClick={onSelect}
-        className={
-          "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors " +
-          (active ? "bg-orange/15 ring-1 ring-orange/40" : "bg-white/[0.04] hover:bg-white/[0.07]")
-        }
+        className={"class-playlist-btn" + (active ? " is-active" : "")}
       >
-        <span
-          className={
-            "grid h-9 w-9 shrink-0 place-items-center rounded-lg text-[12px] font-bold " +
-            (active ? "bg-orange text-white" : "bg-white/10 text-white/70")
-          }
-        >
-          {index + 1}
-        </span>
-        <span className="min-w-0 flex-1 truncate text-[14px] font-medium">{link.title}</span>
+        <span className="class-playlist-num">{index + 1}</span>
+        <span className="class-playlist-title">{link.title}</span>
         {active ? (
-          <span className="shrink-0 text-[11px] font-medium text-orange">Playing</span>
+          <span className="class-playlist-now">Playing</span>
         ) : (
-          <Play className="h-3.5 w-3.5 shrink-0 text-white/30" />
+          <Play className="h-3.5 w-3.5 shrink-0 text-[#c9d2e0]" strokeWidth={2.25} />
         )}
       </button>
     </li>

@@ -109,6 +109,7 @@ function AdminLeads() {
       Role: r.role,
       College: r.college,
       Year: r.year,
+      "Passing year": r.passing_year,
       Branch: r.branch,
       LinkedIn: r.linkedin,
       Community: r.community_slug ? `c/${r.community_slug}` : "",
@@ -434,7 +435,8 @@ function InternshipRow({
       {open ? (
         <div className="mt-3 space-y-2 rounded-lg bg-surface p-4 text-[13px]">
           <p>
-            <span className="text-ink-muted">Year / Branch:</span> {r.year || "—"} · {r.branch || "—"}
+            <span className="text-ink-muted">Year / Passing / Branch:</span>{" "}
+            {r.year || "—"} · {r.passing_year || "—"} · {r.branch || "—"}
           </p>
           {r.linkedin ? (
             <p>

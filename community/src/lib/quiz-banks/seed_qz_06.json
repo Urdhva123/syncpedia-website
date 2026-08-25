@@ -1,0 +1,1802 @@
+[
+{
+"id": "q001",
+"type": "mcq",
+"prompt": "In the relational model, a relation is best represented as which structure?",
+"options": [
+"A key-value hash map with no schema",
+"A nested JSON document with no keys",
+"A table made of rows and columns",
+"A directed graph of nodes and edges"
+],
+"answer": 2
+},
+{
+"id": "q002",
+"type": "mcq",
+"prompt": "A single row in a relational table corresponds to:",
+"options": [
+"The database schema itself",
+"A domain of allowed values",
+"A tuple (one instance of an entity)",
+"An attribute (a column definition)"
+],
+"answer": 2
+},
+{
+"id": "q003",
+"type": "mcq",
+"prompt": "Columns in a relational table are also called:",
+"options": [
+"Attributes",
+"Tuples",
+"Cardinalities",
+"Clustered heaps"
+],
+"answer": 0
+},
+{
+"id": "q004",
+"type": "mcq",
+"prompt": "The set of allowed values for a column is called its:",
+"options": [
+"Domain",
+"Savepoint",
+"Schema instance",
+"Foreign key"
+],
+"answer": 0
+},
+{
+"id": "q005",
+"type": "mcq",
+"prompt": "Which statement best describes a database schema?",
+"options": [
+"The optimizer's chosen query plan",
+"The designed structure of tables, columns, types, and constraints",
+"A compressed backup file of the data directory",
+"The live set of every row currently stored"
+],
+"answer": 1
+},
+{
+"id": "q006",
+"type": "mcq",
+"prompt": "An ER (entity-relationship) diagram is primarily used to:",
+"options": [
+"Grant and revoke user privileges",
+"Measure disk I/O during EXPLAIN ANALYZE",
+"Encrypt table pages at rest",
+"Model entities, relationships, and their cardinalities before physical design"
+],
+"answer": 3
+},
+{
+"id": "q007",
+"type": "mcq",
+"prompt": "A customer may place many orders, and each order belongs to exactly one customer. That relationship is:",
+"options": [
+"One-to-one (1:1)",
+"Many-to-many (N:M)",
+"One-to-many (1:N)",
+"Unary with no cardinality"
+],
+"answer": 2
+},
+{
+"id": "q008",
+"type": "mcq",
+"prompt": "A many-to-many relationship between students and courses is typically implemented with:",
+"options": [
+"A CHECK constraint listing every pair",
+"A junction (associative) table that holds two foreign keys",
+"A view that replaces both base tables",
+"One extra nullable column on the students table only"
+],
+"answer": 1
+},
+{
+"id": "q009",
+"type": "mcq",
+"prompt": "A one-to-one relationship is the best fit when:",
+"options": [
+"Each customer places many orders over time",
+"Each employee has at most one assigned company car record",
+"Products appear on many invoices",
+"Blog posts have many tags and tags have many posts"
+],
+"answer": 1
+},
+{
+"id": "q010",
+"type": "mcq",
+"prompt": "Relationship cardinality (1:1, 1:N, N:M) describes:",
+"options": [
+"The height of a B-tree index",
+"How many instances of one entity can associate with instances of another",
+"How many distinct values appear in a single column",
+"The isolation level of a transaction"
+],
+"answer": 1
+},
+{
+"id": "q011",
+"type": "mcq",
+"prompt": "A PRIMARY KEY uniquely identifies each row and, in standard SQL:",
+"options": [
+"Is optional if the table has any index",
+"Cannot contain NULL values",
+"Must be a single VARCHAR column",
+"May contain many NULLs like a nullable UNIQUE column"
+],
+"answer": 1
+},
+{
+"id": "q012",
+"type": "mcq",
+"prompt": "A composite primary key is:",
+"options": [
+"Two separate PRIMARY KEY constraints on the same table",
+"A foreign key that points at two different tables",
+"A non-unique covering index",
+"One primary key made of two or more columns together"
+],
+"answer": 3
+},
+{
+"id": "q013",
+"type": "mcq",
+"prompt": "A FOREIGN KEY constraint ensures that:",
+"options": [
+"The column can never be indexed",
+"The column is automatically unique in every engine",
+"Values match an existing referenced key in the parent table (or are NULL if allowed)",
+"Child rows may reference keys that do not exist"
+],
+"answer": 2
+},
+{
+"id": "q014",
+"type": "mcq",
+"prompt": "How does UNIQUE differ from PRIMARY KEY on a table?",
+"options": [
+"A table may have several UNIQUE constraints but only one PRIMARY KEY",
+"UNIQUE identifies the table catalog; PRIMARY KEY does not",
+"They are identical in every SQL engine",
+"UNIQUE never allows NULL while PRIMARY KEY always allows NULL"
+],
+"answer": 0
+},
+{
+"id": "q015",
+"type": "mcq",
+"prompt": "A candidate key is:",
+"options": [
+"A key that failed a uniqueness check",
+"A foreign key that is not indexed",
+"Only an auto-increment integer",
+"A minimal set of columns that can uniquely identify a row"
+],
+"answer": 3
+},
+{
+"id": "q016",
+"type": "mcq",
+"prompt": "A surrogate key is typically:",
+"options": [
+"A composite of first_name and last_name",
+"A checksum of every column in the row",
+"An artificial identifier such as an auto-increment integer, unrelated to business meaning",
+"The customer's email used as the only natural identifier"
+],
+"answer": 2
+},
+{
+"id": "q017",
+"type": "mcq",
+"prompt": "In SQL, NULL means:",
+"options": [
+"The integer zero",
+"An empty string",
+"A missing or unknown value",
+"Boolean false"
+],
+"answer": 2
+},
+{
+"id": "q018",
+"type": "mcq",
+"prompt": "To find rows where email has no value, you should write:",
+"options": [
+"WHERE email = NULL",
+"WHERE email IS NULL",
+"WHERE email == NULL",
+"WHERE email IS 0"
+],
+"answer": 1
+},
+{
+"id": "q019",
+"type": "mcq",
+"prompt": "In SQL's three-valued logic, the result of (NULL = NULL) is:",
+"options": [
+"FALSE",
+"The integer 0",
+"TRUE",
+"UNKNOWN"
+],
+"answer": 3
+},
+{
+"id": "q020",
+"type": "mcq",
+"prompt": "What is the difference between COUNT(*) and COUNT(email)?",
+"options": [
+"COUNT(*) skips a row if any column is NULL",
+"COUNT(email) counts NULL emails twice",
+"They always return the same number",
+"COUNT(*) counts all rows; COUNT(email) skips rows where email is NULL"
+],
+"answer": 3
+},
+{
+"id": "q021",
+"type": "mcq",
+"prompt": "Which clause filters individual rows before any grouping happens?",
+"options": [
+"WHERE",
+"HAVING",
+"GROUP BY",
+"ORDER BY"
+],
+"answer": 0
+},
+{
+"id": "q022",
+"type": "mcq",
+"prompt": "Which query returns employees paid more than 50000?",
+"options": [
+"SELECT * FROM employees HAVING salary > 50000",
+"SELECT * FROM employees GROUP BY salary > 50000",
+"SELECT * FROM employees LIMIT salary > 50000",
+"SELECT * FROM employees WHERE salary > 50000"
+],
+"answer": 3
+},
+{
+"id": "q023",
+"type": "mcq",
+"prompt": "ORDER BY salary DESC returns rows with:",
+"options": [
+"Only distinct salary values",
+"Highest salaries first",
+"Lowest salaries first",
+"A random physical heap order"
+],
+"answer": 1
+},
+{
+"id": "q024",
+"type": "mcq",
+"prompt": "ORDER BY last_name, first_name sorts by:",
+"options": [
+"First name only, ignoring last name",
+"The primary key automatically instead of the listed columns",
+"Last name descending and first name ignored",
+"Last name, then first name within the same last name"
+],
+"answer": 3
+},
+{
+"id": "q025",
+"type": "mcq",
+"prompt": "In MySQL or PostgreSQL, LIMIT 10 OFFSET 20 typically returns:",
+"options": [
+"The first 20 rows only",
+"10 rows after skipping the first 20",
+"30 rows starting at row 10",
+"Every 10th row in the table"
+],
+"answer": 1
+},
+{
+"id": "q026",
+"type": "mcq",
+"prompt": "SELECT DISTINCT city FROM customers returns:",
+"options": [
+"The cartesian product of city and customer_id",
+"All city values including every duplicate",
+"Each unique city value once (NULLs treated per engine rules, usually one NULL)",
+"Only cities that are NULL"
+],
+"answer": 2
+},
+{
+"id": "q027",
+"type": "mcq",
+"prompt": "DISTINCT applies to:",
+"options": [
+"Aggregate function names only",
+"Index definitions only",
+"Only the first selected column in every engine",
+"The combination of all selected columns"
+],
+"answer": 3
+},
+{
+"id": "q028",
+"type": "mcq",
+"prompt": "WHERE status = 'open' AND priority = 1 requires:",
+"options": [
+"Either condition to be true",
+"Both conditions to be true",
+"Only priority to be true",
+"Neither condition to be true"
+],
+"answer": 1
+},
+{
+"id": "q029",
+"type": "mcq",
+"prompt": "WHERE dept = 'HR' OR dept = 'IT' matches:",
+"options": [
+"Rows whose department is HR or IT",
+"Rows in neither department",
+"Only rows that are in HR and IT at the same time",
+"Only HR, because OR is ignored"
+],
+"answer": 0
+},
+{
+"id": "q030",
+"type": "mcq",
+"prompt": "For a non-NULL status column, WHERE NOT (status = 'closed') is equivalent to:",
+"options": [
+"WHERE status IS NULL",
+"WHERE status <> 'closed'",
+"WHERE status = 'closed'",
+"WHERE status IN ('closed')"
+],
+"answer": 1
+},
+{
+"id": "q031",
+"type": "mcq",
+"prompt": "In a WHERE clause, standard SQL operator precedence means AND binds tighter than OR, so a OR b AND c is:",
+"options": [
+"Evaluated right-to-left with equal precedence",
+"a OR (b AND c)",
+"NOT a OR b AND c with NOT ignored",
+"(a OR b) AND c"
+],
+"answer": 1
+},
+{
+"id": "q032",
+"type": "mcq",
+"prompt": "LIKE 'Jo%' matches:",
+"options": [
+"Any string that starts with Jo",
+"Any string that ends with Jo",
+"Strings that contain Jo only in the middle",
+"Only the exact four-character string Jo%"
+],
+"answer": 0
+},
+{
+"id": "q033",
+"type": "mcq",
+"prompt": "In LIKE patterns, the underscore (_) matches:",
+"options": [
+"Any number of characters, including none",
+"Exactly one character",
+"A literal underscore only, never a letter",
+"Zero characters only"
+],
+"answer": 1
+},
+{
+"id": "q034",
+"type": "mcq",
+"prompt": "LIKE '%son%' matches:",
+"options": [
+"Only values that end with son",
+"Any value that contains the substring son",
+"Only the literal text %son%",
+"Only values that start with son"
+],
+"answer": 1
+},
+{
+"id": "q035",
+"type": "mcq",
+"prompt": "WHERE id IN (1, 3, 5) is equivalent to:",
+"options": [
+"WHERE id BETWEEN 1 AND 5",
+"WHERE id = 1 OR id = 3 OR id = 5",
+"WHERE id LIKE '1,3,5'",
+"WHERE id = 1 AND id = 3 AND id = 5"
+],
+"answer": 1
+},
+{
+"id": "q036",
+"type": "mcq",
+"prompt": "A well-known pitfall of WHERE col NOT IN (subquery) is:",
+"options": [
+"If the subquery returns NULL, the overall predicate can become UNKNOWN and filter out all rows",
+"It always treats NULL as a successful match",
+"It is rewritten to INNER JOIN in every engine with identical results",
+"It ignores the subquery and returns the full table"
+],
+"answer": 0
+},
+{
+"id": "q037",
+"type": "mcq",
+"prompt": "WHERE price BETWEEN 10 AND 20 includes:",
+"options": [
+"Both 10 and 20 (the endpoints are inclusive)",
+"20 but not 10",
+"10 but not 20",
+"Neither 10 nor 20"
+],
+"answer": 0
+},
+{
+"id": "q038",
+"type": "mcq",
+"prompt": "On a DATE column, WHERE order_date BETWEEN '2024-01-01' AND '2024-01-31':",
+"options": [
+"Is invalid SQL in every engine",
+"Silently converts dates to BOOLEAN",
+"Always excludes the last day",
+"Includes both endpoint dates"
+],
+"answer": 3
+},
+{
+"id": "q039",
+"type": "mcq",
+"prompt": "An INNER JOIN returns:",
+"options": [
+"The cartesian product with no key matching",
+"Only rows whose join keys match in both tables",
+"Every row from both tables whether they match or not",
+"Every row from the left table, matched or not"
+],
+"answer": 1
+},
+{
+"id": "q040",
+"type": "mcq",
+"prompt": "A LEFT OUTER JOIN returns:",
+"options": [
+"All left-table rows, with NULLs in right-table columns when there is no match",
+"All right-table rows and none of the unmatched left rows",
+"Only unmatched left-table rows",
+"A CROSS JOIN of the two tables"
+],
+"answer": 0
+},
+{
+"id": "q041",
+"type": "mcq",
+"prompt": "A RIGHT OUTER JOIN returns:",
+"options": [
+"All right-table rows, with NULLs in left-table columns when there is no match",
+"The same rows as INNER JOIN always",
+"A CROSS JOIN plus a WHERE filter",
+"Only unmatched rows from both sides and no matches"
+],
+"answer": 0
+},
+{
+"id": "q042",
+"type": "mcq",
+"prompt": "A FULL OUTER JOIN returns:",
+"options": [
+"Only rows that fail the join condition",
+"All rows from both tables, matched where keys agree and filled with NULLs otherwise",
+"Only matching rows",
+"Only left-table rows"
+],
+"answer": 1
+},
+{
+"id": "q043",
+"type": "mcq",
+"prompt": "A CROSS JOIN between table A (3 rows) and table B (4 rows) yields:",
+"options": [
+"3 rows",
+"4 rows",
+"12 rows",
+"7 rows"
+],
+"answer": 2
+},
+{
+"id": "q044",
+"type": "mcq",
+"prompt": "A self join is:",
+"options": [
+"A recursive CTE and nothing else",
+"Joining a table to itself, usually with two different aliases",
+"Joining every table in the schema in one statement",
+"An INNER JOIN written without ON or USING"
+],
+"answer": 1
+},
+{
+"id": "q045",
+"type": "mcq",
+"prompt": "SELECT * FROM a JOIN b ON a.id = b.a_id is typically:",
+"options": [
+"An inner equijoin",
+"A UNION of a and b",
+"A FULL OUTER JOIN",
+"A CROSS JOIN"
+],
+"answer": 0
+},
+{
+"id": "q046",
+"type": "mcq",
+"prompt": "After a LEFT JOIN, WHERE right_table.id IS NULL finds:",
+"options": [
+"The cartesian product of both tables",
+"All successfully matched pairs",
+"Duplicate primary keys only",
+"Left-table rows that have no matching right-table row"
+],
+"answer": 3
+},
+{
+"id": "q047",
+"type": "mcq",
+"prompt": "Putting a filter on a right-table column in WHERE after a LEFT JOIN often:",
+"options": [
+"Creates a CROSS JOIN",
+"Always preserves unmatched left rows",
+"Removes unmatched left rows and makes the join behave like INNER JOIN",
+"Converts the join into a FULL OUTER JOIN"
+],
+"answer": 2
+},
+{
+"id": "q048",
+"type": "mcq",
+"prompt": "Joining orders to customers on customer_id is usually which relationship from orders' point of view?",
+"options": [
+"Always strictly 1:1",
+"N:M with no junction table required",
+"One order to many customers",
+"Many orders to one customer (N:1)"
+],
+"answer": 3
+},
+{
+"id": "q049",
+"type": "mcq",
+"prompt": "GROUP BY department_id is used to:",
+"options": [
+"Sort departments without aggregating",
+"Collapse rows into groups so aggregates can be computed per department",
+"Filter individual employee rows before grouping",
+"Create a B-tree index automatically"
+],
+"answer": 1
+},
+{
+"id": "q050",
+"type": "mcq",
+"prompt": "In standard SQL, SELECT dept, COUNT(*) FROM emp GROUP BY dept is valid because:",
+"options": [
+"Every non-aggregated selected column appears in GROUP BY",
+"ORDER BY is required whenever GROUP BY is used",
+"COUNT(*) forbids GROUP BY",
+"dept is itself an aggregate function"
+],
+"answer": 0
+},
+{
+"id": "q051",
+"type": "mcq",
+"prompt": "HAVING COUNT(*) > 5 filters:",
+"options": [
+"JOIN conditions only",
+"Index pages only",
+"Groups after aggregation",
+"Individual rows before grouping"
+],
+"answer": 2
+},
+{
+"id": "q052",
+"type": "mcq",
+"prompt": "You want employees with salary > 60000, then a count per department. The salary filter belongs in:",
+"options": [
+"ORDER BY salary only",
+"UNION ALL of the two tables",
+"HAVING salary > 60000 with no grouping of salary",
+"WHERE, then GROUP BY department"
+],
+"answer": 3
+},
+{
+"id": "q053",
+"type": "mcq",
+"prompt": "SUM(amount) returns:",
+"options": [
+"The average of amount",
+"The total of non-NULL amount values",
+"The number of rows in the table",
+"NULL whenever any amount is 0"
+],
+"answer": 1
+},
+{
+"id": "q054",
+"type": "mcq",
+"prompt": "AVG(score) ignores which values in the column?",
+"options": [
+"Negative scores",
+"Zero scores",
+"NULL scores",
+"Duplicate scores"
+],
+"answer": 2
+},
+{
+"id": "q055",
+"type": "mcq",
+"prompt": "MIN(created_at) returns:",
+"options": [
+"A randomly chosen row's timestamp",
+"The count of timestamps",
+"The earliest non-NULL timestamp in the set",
+"The latest timestamp"
+],
+"answer": 2
+},
+{
+"id": "q056",
+"type": "mcq",
+"prompt": "Which aggregate function returns the largest value in a numeric column?",
+"options": [
+"MAX",
+"COUNT",
+"MIN",
+"AVG"
+],
+"answer": 0
+},
+{
+"id": "q057",
+"type": "mcq",
+"prompt": "COUNT(DISTINCT user_id) counts:",
+"options": [
+"Distinct entire rows of the table regardless of selected columns",
+"NULL user_id values as distinct keys",
+"All rows including duplicate user_id values",
+"Unique non-NULL user_id values"
+],
+"answer": 3
+},
+{
+"id": "q058",
+"type": "mcq",
+"prompt": "WHERE salary > (SELECT AVG(salary) FROM employees) uses a:",
+"options": [
+"Correlated subquery that always references the outer row by name",
+"Scalar subquery that must return a single value",
+"DDL statement that alters the table",
+"UNION of two incompatible SELECTs"
+],
+"answer": 1
+},
+{
+"id": "q059",
+"type": "mcq",
+"prompt": "A correlated subquery:",
+"options": [
+"Never references the outer query",
+"Replaces CREATE TABLE in DDL",
+"Is guaranteed to run only once in every optimizer",
+"References columns from the outer query and is conceptually evaluated per outer row"
+],
+"answer": 3
+},
+{
+"id": "q060",
+"type": "mcq",
+"prompt": "EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.id) is true when:",
+"options": [
+"At least one matching order exists",
+"No orders exist for that customer",
+"The subquery returns a NULL column",
+"COUNT(*) of orders is exactly zero"
+],
+"answer": 0
+},
+{
+"id": "q061",
+"type": "mcq",
+"prompt": "SELECT * FROM products WHERE id IN (SELECT product_id FROM order_items) returns:",
+"options": [
+"Products that appear in at least one order_items row",
+"A cartesian product of products and order_items",
+"Every product whether ordered or not",
+"Products that were never ordered"
+],
+"answer": 0
+},
+{
+"id": "q062",
+"type": "mcq",
+"prompt": "A derived table is:",
+"options": [
+"A trigger body",
+"A subquery in the FROM clause, given an alias and treated as a table",
+"A CHECK constraint expression",
+"Only a materialized view stored on disk"
+],
+"answer": 1
+},
+{
+"id": "q063",
+"type": "mcq",
+"prompt": "UNION of two SELECT statements:",
+"options": [
+"Is a type of OUTER JOIN",
+"Keeps every duplicate row",
+"Combines the result sets and removes duplicate rows",
+"Requires a different number of columns in each SELECT"
+],
+"answer": 2
+},
+{
+"id": "q064",
+"type": "mcq",
+"prompt": "Compared with UNION, what does UNION ALL do?",
+"options": [
+"Combines result sets and keeps duplicate rows",
+"Renames columns to match the second SELECT",
+"Is slower solely because it must sort",
+"Always sorts and removes duplicates"
+],
+"answer": 0
+},
+{
+"id": "q065",
+"type": "mcq",
+"prompt": "For UNION or UNION ALL to be valid, the two SELECTs must have:",
+"options": [
+"Identical table names in FROM",
+"An ORDER BY inside each SELECT",
+"A GROUP BY on every column",
+"The same number of columns with compatible data types"
+],
+"answer": 3
+},
+{
+"id": "q066",
+"type": "mcq",
+"prompt": "INSERT INTO users (name, email) VALUES ('Ada', 'ada@x.com') does which of the following?",
+"options": [
+"Creates a new table named users",
+"Adds one new row",
+"Updates Ada's existing email only",
+"Deletes Ada's row"
+],
+"answer": 1
+},
+{
+"id": "q067",
+"type": "mcq",
+"prompt": "INSERT INTO t (a, b) VALUES (1, 2), (3, 4) inserts:",
+"options": [
+"One row",
+"Zero rows",
+"Four rows",
+"Two rows"
+],
+"answer": 3
+},
+{
+"id": "q068",
+"type": "mcq",
+"prompt": "UPDATE employees SET salary = salary * 1.1 WHERE dept = 'ENG' will:",
+"options": [
+"Raise salaries of engineering employees by 10%",
+"Raise every employee's salary",
+"Delete engineering rows",
+"Insert new engineering employees"
+],
+"answer": 0
+},
+{
+"id": "q069",
+"type": "mcq",
+"prompt": "An UPDATE statement with no WHERE clause:",
+"options": [
+"Modifies exactly one arbitrary row",
+"Modifies every row in the table",
+"Is a syntax error in all SQL engines",
+"Updates only the primary key column"
+],
+"answer": 1
+},
+{
+"id": "q070",
+"type": "mcq",
+"prompt": "DELETE FROM logs WHERE created_at < '2023-01-01' will:",
+"options": [
+"Always truncate the entire logs table",
+"Remove rows that match the predicate",
+"Drop the logs table from the schema",
+"Move matching rows into a view"
+],
+"answer": 1
+},
+{
+"id": "q071",
+"type": "mcq",
+"prompt": "DELETE FROM t with no WHERE clause:",
+"options": [
+"Drops the table object",
+"Automatically rolls back",
+"Creates a full backup first",
+"Deletes all rows but keeps the table structure"
+],
+"answer": 3
+},
+{
+"id": "q072",
+"type": "mcq",
+"prompt": "BEGIN or START TRANSACTION starts:",
+"options": [
+"A transaction that can later be committed or rolled back",
+"A new database schema",
+"A physical backup of data files",
+"An index rebuild that cannot fail"
+],
+"answer": 0
+},
+{
+"id": "q073",
+"type": "mcq",
+"prompt": "What does COMMIT do in a transaction?",
+"options": [
+"Drops the current database",
+"Makes the transaction's changes durable and visible to others (per isolation rules)",
+"Creates a named savepoint only",
+"Undoes all of the transaction's changes"
+],
+"answer": 1
+},
+{
+"id": "q074",
+"type": "mcq",
+"prompt": "What does ROLLBACK do in a transaction?",
+"options": [
+"Rebuilds every B-tree index",
+"Saves changes permanently",
+"Undoes uncommitted changes in the current transaction",
+"Grants privileges to a role"
+],
+"answer": 2
+},
+{
+"id": "q075",
+"type": "mcq",
+"prompt": "Atomicity in ACID means:",
+"options": [
+"Data is never encrypted at rest",
+"Reads never take locks",
+"All of a transaction's changes succeed together, or none of them do",
+"Every column must be UNIQUE"
+],
+"answer": 2
+},
+{
+"id": "q076",
+"type": "mcq",
+"prompt": "Consistency in ACID means:",
+"options": [
+"Deadlocks are impossible",
+"A transaction takes the database from one valid state (constraints honored) to another",
+"Backups must be incremental",
+"Every read is allowed to see uncommitted data"
+],
+"answer": 1
+},
+{
+"id": "q077",
+"type": "mcq",
+"prompt": "Isolation in ACID means:",
+"options": [
+"Foreign keys are optional",
+"Disks are guaranteed never to fail",
+"The database may have only one user account",
+"Concurrent transactions do not interfere beyond what the isolation level allows"
+],
+"answer": 3
+},
+{
+"id": "q078",
+"type": "mcq",
+"prompt": "Durability in ACID means:",
+"options": [
+"Indexes must never be used",
+"ROLLBACK becomes impossible after the first statement",
+"Uncommitted data is always kept after a crash",
+"Once committed, data survives crashes because it is on persistent storage"
+],
+"answer": 3
+},
+{
+"id": "q079",
+"type": "mcq",
+"prompt": "A B-tree index is especially well suited for:",
+"options": [
+"Replacing the table's row storage in every engine",
+"Only nested JSON document queries",
+"Only full-text linguistic search",
+"Equality and range lookups such as id = 5 or date BETWEEN ..."
+],
+"answer": 3
+},
+{
+"id": "q080",
+"type": "mcq",
+"prompt": "You typically add an index on columns that are:",
+"options": [
+"Only BOOLEAN flags with two values, always",
+"Updated on every write, in preference to read columns",
+"Every column in every table by default",
+"Used in JOIN, WHERE, or ORDER BY and that select a modest fraction of rows"
+],
+"answer": 3
+},
+{
+"id": "q081",
+"type": "mcq",
+"prompt": "Indexing a very low-cardinality column (for example a boolean flag) often:",
+"options": [
+"Helps little because each value still matches a huge fraction of rows",
+"Prevents sequential scans in all cases",
+"Replaces the need for normalization",
+"Always turns every query into an index-only scan"
+],
+"answer": 0
+},
+{
+"id": "q082",
+"type": "mcq",
+"prompt": "A composite index on (last_name, first_name) can efficiently support:",
+"options": [
+"Predicates on last_name, or on last_name and first_name (leftmost prefix)",
+"Only FULL OUTER JOIN queries",
+"Predicates on salary with no last_name filter",
+"Predicates on first_name alone in every engine"
+],
+"answer": 0
+},
+{
+"id": "q083",
+"type": "mcq",
+"prompt": "Secondary indexes typically:",
+"options": [
+"Speed many reads but add overhead to INSERT, UPDATE, and DELETE",
+"Remove the need for a primary key",
+"Have no cost on write-heavy workloads",
+"Speed writes and slow reads"
+],
+"answer": 0
+},
+{
+"id": "q084",
+"type": "mcq",
+"prompt": "EXPLAIN (or EXPLAIN PLAN) is used to:",
+"options": [
+"Inspect how the optimizer intends to execute a query",
+"GRANT SELECT to a role",
+"Write a logical backup file",
+"Commit the current transaction"
+],
+"answer": 0
+},
+{
+"id": "q085",
+"type": "mcq",
+"prompt": "In query optimization, column cardinality usually means:",
+"options": [
+"The number of distinct values in that column",
+"Whether a relationship is 1:N",
+"The transaction isolation level",
+"How many tables appear in a JOIN"
+],
+"answer": 0
+},
+{
+"id": "q086",
+"type": "mcq",
+"prompt": "The N+1 query problem is:",
+"options": [
+"Using N joins plus one UNION",
+"Creating N+1 indexes on one table",
+"Loading a list with one query, then running one extra query per row for related data",
+"A deadlock involving N+1 sessions by definition"
+],
+"answer": 2
+},
+{
+"id": "q087",
+"type": "mcq",
+"prompt": "First normal form (1NF) requires:",
+"options": [
+"The absence of foreign keys",
+"Stored aggregate totals in every parent row",
+"Atomic attribute values and no repeating groups in a row",
+"Every table to use a composite primary key"
+],
+"answer": 2
+},
+{
+"id": "q088",
+"type": "mcq",
+"prompt": "Second normal form (2NF) requires:",
+"options": [
+"Transitive dependencies among non-key attributes",
+"That all columns allow NULL",
+"1NF plus no non-key attribute depending on only part of a composite key",
+"That every primary key is a single column"
+],
+"answer": 2
+},
+{
+"id": "q089",
+"type": "mcq",
+"prompt": "Third normal form (3NF) requires:",
+"options": [
+"2NF plus no non-key attribute depending on another non-key attribute",
+"Duplicate columns kept for join speed",
+"That primary keys are forbidden",
+"JSON documents in every table"
+],
+"answer": 0
+},
+{
+"id": "q090",
+"type": "mcq",
+"prompt": "Denormalization is sometimes used to:",
+"options": [
+"Replace transactions with views",
+"Enforce 3NF more strictly",
+"Reduce joins and speed reads, at the cost of redundancy and harder updates",
+"Eliminate the need for any index"
+],
+"answer": 2
+},
+{
+"id": "q091",
+"type": "mcq",
+"prompt": "A (non-materialized) view is:",
+"options": [
+"A physical copy of every base-table row by default",
+"A trigger defined on INSERT",
+"A backup dump file",
+"A named stored query that presents results as a virtual table"
+],
+"answer": 3
+},
+{
+"id": "q092",
+"type": "mcq",
+"prompt": "Updating through a view:",
+"options": [
+"Is allowed only for some simple views; complex views are often read-only",
+"Always updates every base table in the database",
+"Is identical to DROP TABLE",
+"Is required to be writable by the SQL standard in all cases"
+],
+"answer": 0
+},
+{
+"id": "q093",
+"type": "mcq",
+"prompt": "A stored procedure is:",
+"options": [
+"A CSV export of a table",
+"An ER diagram artifact",
+"A client-side JavaScript function bundled with the app",
+"A named routine stored in the database that can run SQL and often procedural logic"
+],
+"answer": 3
+},
+{
+"id": "q094",
+"type": "mcq",
+"prompt": "A trigger is:",
+"options": [
+"A UNION query saved as a file",
+"A GRANT statement",
+"A manual EXPLAIN command",
+"SQL (or procedural code) that runs automatically on INSERT, UPDATE, or DELETE"
+],
+"answer": 3
+},
+{
+"id": "q095",
+"type": "mcq",
+"prompt": "A CHECK constraint:",
+"options": [
+"Grants privileges to a role",
+"Rejects rows that fail a boolean condition, such as price >= 0",
+"Starts a new transaction",
+"Creates a B-tree index"
+],
+"answer": 1
+},
+{
+"id": "q096",
+"type": "mcq",
+"prompt": "A NOT NULL constraint on a column:",
+"options": [
+"Creates a foreign key automatically",
+"Is the same as DEFAULT 0",
+"Rejects rows that omit a value for that column",
+"Allows missing values"
+],
+"answer": 2
+},
+{
+"id": "q097",
+"type": "mcq",
+"prompt": "DEFAULT 0 on an INT column means:",
+"options": [
+"The column is converted to BOOLEAN",
+"NULL is dropped from every other column",
+"The value 0 is forbidden",
+"The engine supplies 0 when INSERT omits that column"
+],
+"answer": 3
+},
+{
+"id": "q098",
+"type": "mcq",
+"prompt": "ON DELETE CASCADE on a foreign key means:",
+"options": [
+"The child table is truncated on a weekly schedule",
+"Deleting a parent row automatically deletes dependent child rows",
+"Child rows always block parent deletes",
+"Parent rows are copied into an archive table"
+],
+"answer": 1
+},
+{
+"id": "q099",
+"type": "mcq",
+"prompt": "ON UPDATE CASCADE means:",
+"options": [
+"Only indexes are rebuilt",
+"The isolation level is raised to SERIALIZABLE",
+"Changing a referenced key value updates matching foreign keys in child tables",
+"Child tables are dropped"
+],
+"answer": 2
+},
+{
+"id": "q100",
+"type": "mcq",
+"prompt": "DECIMAL(10,2) is preferred for money because:",
+"options": [
+"It cannot overflow under any input",
+"It is always faster than INT",
+"It stores exact base-10 values rather than binary floating-point approximations",
+"It is stored as BOOLEAN internally"
+],
+"answer": 2
+},
+{
+"id": "q101",
+"type": "mcq",
+"prompt": "VARCHAR(255) stores:",
+"options": [
+"Variable-length character strings up to 255 characters",
+"Only integers",
+"Always 255 characters, space-padded",
+"Only binary file blobs"
+],
+"answer": 0
+},
+{
+"id": "q102",
+"type": "mcq",
+"prompt": "The DATE type typically stores:",
+"options": [
+"A boolean flag",
+"A calendar date without a time-of-day (exact storage varies by engine)",
+"Only a Unix epoch in milliseconds",
+"A JSON document"
+],
+"answer": 1
+},
+{
+"id": "q103",
+"type": "mcq",
+"prompt": "BOOLEAN (or the engine's equivalent) typically stores:",
+"options": [
+"A fixed-scale decimal amount",
+"A calendar date",
+"Variable-length Unicode text",
+"True or false, and often NULL as well"
+],
+"answer": 3
+},
+{
+"id": "q104",
+"type": "mcq",
+"prompt": "CHAR(10) versus VARCHAR(10):",
+"options": [
+"CHAR is fixed-length (padded); VARCHAR stores only the characters used, up to 10",
+"VARCHAR is always padded to 10 characters",
+"CHAR cannot store letters",
+"They use identical storage for every value"
+],
+"answer": 0
+},
+{
+"id": "q105",
+"type": "mcq",
+"prompt": "Storing US state codes that are always exactly two letters is a reasonable use of:",
+"options": [
+"BOOLEAN",
+"A FLOAT column",
+"DECIMAL(2,0)",
+"CHAR(2)"
+],
+"answer": 3
+},
+{
+"id": "q106",
+"type": "mcq",
+"prompt": "SQL injection is:",
+"options": [
+"An attack that sneaks malicious SQL into a query through unsanitized input",
+"A backup file format",
+"A type of OUTER JOIN",
+"An isolation level"
+],
+"answer": 0
+},
+{
+"id": "q107",
+"type": "mcq",
+"prompt": "Parameterized queries (prepared statements) help prevent injection because:",
+"options": [
+"They turn off foreign key checks",
+"User values are bound as data and are not parsed as SQL code",
+"They require every query to use UNION ALL",
+"They disable all indexes"
+],
+"answer": 1
+},
+{
+"id": "q108",
+"type": "mcq",
+"prompt": "An ORM (object-relational mapper) primarily:",
+"options": [
+"Is a GRANT/REVOKE command",
+"Is a B-tree index type",
+"Replaces the database engine process",
+"Maps application classes and objects to tables and rows"
+],
+"answer": 3
+},
+{
+"id": "q109",
+"type": "mcq",
+"prompt": "A relational SQL database is often the better fit when you need:",
+"options": [
+"A system that is never queried",
+"A guarantee of having no schema ever",
+"Only unrelated JSON blobs with no relationships",
+"ACID transactions, a stable schema, and multi-table joins"
+],
+"answer": 3
+},
+{
+"id": "q110",
+"type": "mcq",
+"prompt": "MongoDB, as a document store, typically organizes data as:",
+"options": [
+"Only 3NF tables queried solely with SQL",
+"Collections of JSON-like documents rather than rigid tables with declared foreign keys",
+"Spreadsheets stored as CSV files",
+"B-tree pages you must query with SQL JOIN syntax"
+],
+"answer": 1
+},
+{
+"id": "q111",
+"type": "mcq",
+"prompt": "READ UNCOMMITTED isolation can allow:",
+"options": [
+"Only SERIALIZABLE behavior",
+"No concurrent transactions at all",
+"Dirty reads of another transaction's uncommitted changes",
+"Automatic ON DELETE CASCADE"
+],
+"answer": 2
+},
+{
+"id": "q112",
+"type": "mcq",
+"prompt": "A dirty read is:",
+"options": [
+"An index lookup that misses",
+"Reading only a committed snapshot, always",
+"Reading another transaction's changes before they have been committed",
+"A failed backup job"
+],
+"answer": 2
+},
+{
+"id": "q113",
+"type": "mcq",
+"prompt": "A deadlock occurs when:",
+"options": [
+"A table is missing a primary key",
+"UNION ALL is used instead of UNION",
+"A query uses EXPLAIN",
+"Two or more transactions each wait for a lock the other holds, so none can proceed"
+],
+"answer": 3
+},
+{
+"id": "q114",
+"type": "mcq",
+"prompt": "GRANT SELECT ON orders TO analyst typically:",
+"options": [
+"Drops the orders table",
+"Starts a new transaction",
+"Revokes every privilege in the database",
+"Allows the analyst role or user to read the orders table"
+],
+"answer": 3
+},
+{
+"id": "q115",
+"type": "mcq",
+"prompt": "REVOKE INSERT ON users FROM intern:",
+"options": [
+"Removes the intern's privilege to insert into users",
+"Grants INSERT to the intern",
+"Creates a view named intern",
+"Deletes the intern's row from users"
+],
+"answer": 0
+},
+{
+"id": "q116",
+"type": "mcq",
+"prompt": "CREATE TABLE, ALTER TABLE, and DROP TABLE are examples of:",
+"options": [
+"TCL only",
+"DDL (Data Definition Language)",
+"DCL only",
+"DML only"
+],
+"answer": 1
+},
+{
+"id": "q117",
+"type": "mcq",
+"prompt": "INSERT, UPDATE, and DELETE are examples of:",
+"options": [
+"Backup utilities only",
+"DCL",
+"DML (Data Manipulation Language)",
+"DDL"
+],
+"answer": 2
+},
+{
+"id": "q118",
+"type": "mcq",
+"prompt": "GRANT and REVOKE are examples of:",
+"options": [
+"Aggregate functions",
+"DML",
+"DDL only",
+"DCL (Data Control Language)"
+],
+"answer": 3
+},
+{
+"id": "q119",
+"type": "mcq",
+"prompt": "A logical (SQL dump) backup typically:",
+"options": [
+"Exports statements or data that can recreate objects and rows",
+"Copies only RAM contents",
+"Replaces EXPLAIN output",
+"Permanently drops all foreign keys"
+],
+"answer": 0
+},
+{
+"id": "q120",
+"type": "mcq",
+"prompt": "Restoring a backup is used to: Section B — True or False Questions 121–180  ·  Mark True or False",
+"options": [
+"Create a CROSS JOIN between all tables",
+"Raise the isolation level",
+"Recover a database to a prior consistent state after loss or corruption",
+"Normalize tables to 1NF"
+],
+"answer": 2
+},
+{
+"id": "q121",
+"type": "true_false",
+"prompt": "In a relational table, each column has a name and a data type.",
+"answer": true
+},
+{
+"id": "q122",
+"type": "true_false",
+"prompt": "A single table may have two separate PRIMARY KEY constraints at the same time.",
+"answer": false
+},
+{
+"id": "q123",
+"type": "true_false",
+"prompt": "A foreign key can never reference the primary key of the same table.",
+"answer": false
+},
+{
+"id": "q124",
+"type": "true_false",
+"prompt": "In many SQL databases, a UNIQUE constraint can be the target of a foreign key.",
+"answer": true
+},
+{
+"id": "q125",
+"type": "true_false",
+"prompt": "In standard SQL, NULL is equal to the empty string.",
+"answer": false
+},
+{
+"id": "q126",
+"type": "true_false",
+"prompt": "IS NOT NULL is the correct test for a column that has a present value.",
+"answer": true
+},
+{
+"id": "q127",
+"type": "true_false",
+"prompt": "SELECT * returns only the primary-key column of the queried table.",
+"answer": false
+},
+{
+"id": "q128",
+"type": "true_false",
+"prompt": "In a SELECT statement, ORDER BY must be written before the WHERE clause.",
+"answer": false
+},
+{
+"id": "q129",
+"type": "true_false",
+"prompt": "Every SQL database uses the keyword LIMIT, with identical syntax, to restrict row count.",
+"answer": false
+},
+{
+"id": "q130",
+"type": "true_false",
+"prompt": "DISTINCT and GROUP BY can both collapse duplicate values, but they are not the same feature.",
+"answer": true
+},
+{
+"id": "q131",
+"type": "true_false",
+"prompt": "WHERE name LIKE 'A_B' matches strings with any single character between A and B.",
+"answer": true
+},
+{
+"id": "q132",
+"type": "true_false",
+"prompt": "A predicate that uses IN (SELECT ...) can never be rewritten as a join.",
+"answer": false
+},
+{
+"id": "q133",
+"type": "true_false",
+"prompt": "BETWEEN 1 AND 5 includes both 1 and 5.",
+"answer": true
+},
+{
+"id": "q134",
+"type": "true_false",
+"prompt": "An INNER JOIN can return more rows than the left table if a left key matches multiple right rows.",
+"answer": true
+},
+{
+"id": "q135",
+"type": "true_false",
+"prompt": "A LEFT JOIN never produces NULL in columns that come from the right table.",
+"answer": false
+},
+{
+"id": "q136",
+"type": "true_false",
+"prompt": "A FULL OUTER JOIN includes unmatched rows from both the left and the right tables.",
+"answer": true
+},
+{
+"id": "q137",
+"type": "true_false",
+"prompt": "A CROSS JOIN always requires an ON condition, just like INNER JOIN.",
+"answer": false
+},
+{
+"id": "q138",
+"type": "true_false",
+"prompt": "HAVING can reference aggregate functions; WHERE cannot apply aggregates to grouped results.",
+"answer": true
+},
+{
+"id": "q139",
+"type": "true_false",
+"prompt": "GROUP BY 1 is invalid in every SQL engine.",
+"answer": false
+},
+{
+"id": "q140",
+"type": "true_false",
+"prompt": "In standard SQL, SUM of an empty set of rows returns 0.",
+"answer": false
+},
+{
+"id": "q141",
+"type": "true_false",
+"prompt": "AVG ignores NULL values but still includes zeros in the average.",
+"answer": true
+},
+{
+"id": "q142",
+"type": "true_false",
+"prompt": "A scalar subquery used where one value is expected will error if it returns more than one row.",
+"answer": true
+},
+{
+"id": "q143",
+"type": "true_false",
+"prompt": "UNION ALL is generally cheaper than UNION because it skips duplicate elimination.",
+"answer": true
+},
+{
+"id": "q144",
+"type": "true_false",
+"prompt": "UNION can combine SELECT lists that have different numbers of columns.",
+"answer": false
+},
+{
+"id": "q145",
+"type": "true_false",
+"prompt": "INSERT cannot copy rows from a SELECT; VALUES is the only allowed source.",
+"answer": false
+},
+{
+"id": "q146",
+"type": "true_false",
+"prompt": "UPDATE employees SET salary = 0 with no WHERE clause changes only one random row.",
+"answer": false
+},
+{
+"id": "q147",
+"type": "true_false",
+"prompt": "COMMIT ends the current transaction and persists its changes.",
+"answer": true
+},
+{
+"id": "q148",
+"type": "true_false",
+"prompt": "After a successful COMMIT, ROLLBACK in the same session can still undo that committed work.",
+"answer": false
+},
+{
+"id": "q149",
+"type": "true_false",
+"prompt": "Atomicity prevents a partial funds transfer (debit without credit) if the transaction rolls back.",
+"answer": true
+},
+{
+"id": "q150",
+"type": "true_false",
+"prompt": "SERIALIZABLE is typically the most permissive isolation level for concurrency anomalies.",
+"answer": false
+},
+{
+"id": "q151",
+"type": "true_false",
+"prompt": "B-tree indexes keep keys in sorted order and can support range scans.",
+"answer": true
+},
+{
+"id": "q152",
+"type": "true_false",
+"prompt": "Adding an index always makes INSERT statements faster.",
+"answer": false
+},
+{
+"id": "q153",
+"type": "true_false",
+"prompt": "In PostgreSQL, EXPLAIN ANALYZE actually runs the query and reports observed timings.",
+"answer": true
+},
+{
+"id": "q154",
+"type": "true_false",
+"prompt": "A column with only two distinct values is always the most selective index choice.",
+"answer": false
+},
+{
+"id": "q155",
+"type": "true_false",
+"prompt": "The N+1 problem is commonly reduced by joining, batching IDs, or eager-loading related rows.",
+"answer": true
+},
+{
+"id": "q156",
+"type": "true_false",
+"prompt": "2NF is violated when a non-key attribute depends on only part of a composite primary key.",
+"answer": true
+},
+{
+"id": "q157",
+"type": "true_false",
+"prompt": "3NF allows transitive dependencies of non-key attributes on other non-key attributes.",
+"answer": false
+},
+{
+"id": "q158",
+"type": "true_false",
+"prompt": "Denormalization always improves write performance.",
+"answer": false
+},
+{
+"id": "q159",
+"type": "true_false",
+"prompt": "A ordinary (non-materialized) view stores its own independent copy of every base row.",
+"answer": false
+},
+{
+"id": "q160",
+"type": "true_false",
+"prompt": "Stored procedures always increase the number of network round-trips to the database.",
+"answer": false
+},
+{
+"id": "q161",
+"type": "true_false",
+"prompt": "Triggers can enforce rules that are awkward or impossible to express with constraints alone.",
+"answer": true
+},
+{
+"id": "q162",
+"type": "true_false",
+"prompt": "ON DELETE RESTRICT (or NO ACTION) prevents deleting a parent row that still has child rows.",
+"answer": true
+},
+{
+"id": "q163",
+"type": "true_false",
+"prompt": "VARCHAR(10) always uses the same storage as CHAR(10) for a two-character string.",
+"answer": false
+},
+{
+"id": "q164",
+"type": "true_false",
+"prompt": "DECIMAL is a better default than FLOAT for storing currency amounts.",
+"answer": true
+},
+{
+"id": "q165",
+"type": "true_false",
+"prompt": "Concatenating unsanitized user input into SQL strings is a common cause of SQL injection.",
+"answer": true
+},
+{
+"id": "q166",
+"type": "true_false",
+"prompt": "Parameterized queries pass user input as bound values rather than as SQL syntax.",
+"answer": true
+},
+{
+"id": "q167",
+"type": "true_false",
+"prompt": "An ORM never generates inefficient patterns such as N+1 queries.",
+"answer": false
+},
+{
+"id": "q168",
+"type": "true_false",
+"prompt": "A document database such as MongoDB can fit workloads whose natural unit is a hierarchical document.",
+"answer": true
+},
+{
+"id": "q169",
+"type": "true_false",
+"prompt": "Choosing NoSQL always removes the need for transactions in a banking ledger.",
+"answer": false
+},
+{
+"id": "q170",
+"type": "true_false",
+"prompt": "GRANT ALL PRIVILEGES should be given to every application database user as a default.",
+"answer": false
+},
+{
+"id": "q171",
+"type": "true_false",
+"prompt": "DCL statements control who may do what; DDL statements define database structure.",
+"answer": true
+},
+{
+"id": "q172",
+"type": "true_false",
+"prompt": "When a deadlock is detected, the DBMS typically aborts one of the transactions so the other can proceed.",
+"answer": true
+},
+{
+"id": "q173",
+"type": "true_false",
+"prompt": "READ COMMITTED prevents dirty reads but does not prevent all non-repeatable reads.",
+"answer": true
+},
+{
+"id": "q174",
+"type": "true_false",
+"prompt": "A point-in-time restore can recover from an accidental DELETE if backups and/or WAL exist.",
+"answer": true
+},
+{
+"id": "q175",
+"type": "true_false",
+"prompt": "The word schema can mean both a logical design and a named namespace of database objects.",
+"answer": true
+},
+{
+"id": "q176",
+"type": "true_false",
+"prompt": "Drawing an ER diagram removes the need to declare foreign keys in the actual database.",
+"answer": false
+},
+{
+"id": "q177",
+"type": "true_false",
+"prompt": "Relationship cardinality (1:1, 1:N, N:M) is the same concept as a column's number of distinct values.",
+"answer": false
+},
+{
+"id": "q178",
+"type": "true_false",
+"prompt": "TRUNCATE TABLE is usually faster than DELETE without WHERE because it deallocates data in bulk and is often treated as DDL.",
+"answer": true
+},
+{
+"id": "q179",
+"type": "true_false",
+"prompt": "A UNIQUE index cannot be used to enforce a UNIQUE constraint.",
+"answer": false
+},
+{
+"id": "q180",
+"type": "true_false",
+"prompt": "MongoDB collections require a fixed column schema identical to SQL tables.",
+"answer": false
+}
+]

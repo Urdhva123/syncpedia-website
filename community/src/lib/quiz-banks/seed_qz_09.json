@@ -1,0 +1,1802 @@
+[
+{
+"id": "q001",
+"type": "mcq",
+"prompt": "Which statement about Big-O is correct?",
+"options": [
+"It is an asymptotic upper bound: for example n is O(n^2).",
+"It is always a tight (two-sided) bound.",
+"It is only a lower bound on growth.",
+"f = O(g) means f grows strictly faster than g."
+],
+"answer": 0
+},
+{
+"id": "q002",
+"type": "mcq",
+"prompt": "What does f(n) = Θ(g(n)) assert (standard CLRS-style definition)?",
+"options": [
+"Only that f is o(g) (strictly slower).",
+"That f is both O(g) and Ω(g): a tight asymptotic bound.",
+"That f(n) = g(n) for every n.",
+"That f is O(g) but not Ω(g)."
+],
+"answer": 1
+},
+{
+"id": "q003",
+"type": "mcq",
+"prompt": "f(n) = Ω(g(n)) means which of the following?",
+"options": [
+"f grows no faster than g (upper bound).",
+"f equals g for all sufficiently large n.",
+"f grows at least as fast as g (asymptotic lower bound).",
+"f is always smaller than g for small n."
+],
+"answer": 2
+},
+{
+"id": "q004",
+"type": "mcq",
+"prompt": "Typical top-down merge sort has which resource bounds?",
+"options": [
+"Θ(n log n) time and Θ(1) extra array space.",
+"Θ(n^2) time and Θ(n) extra space.",
+"Θ(n) time and Θ(n log n) extra space.",
+"Θ(n log n) time and Θ(n) extra space for the merge buffers."
+],
+"answer": 3
+},
+{
+"id": "q005",
+"type": "mcq",
+"prompt": "For a dynamic array that doubles capacity when full, the amortized time of append is",
+"options": [
+"Θ(1).",
+"Θ(n) for every append.",
+"Θ(log n) amortized.",
+"Θ(n^2) amortized."
+],
+"answer": 0
+},
+{
+"id": "q006",
+"type": "mcq",
+"prompt": "How does amortized analysis differ from average-case analysis?",
+"options": [
+"They are identical by definition.",
+"Amortized considers the average cost over a worst-case sequence; average-case uses a probability distribution on inputs.",
+"Amortized applies only to randomized algorithms.",
+"Average-case always upper-bounds amortized cost."
+],
+"answer": 1
+},
+{
+"id": "q007",
+"type": "mcq",
+"prompt": "for i = 1..n: for j = 1..i: O(1) work. Tight bound?",
+"options": [
+"Θ(n)",
+"Θ(n log n)",
+"Θ(n^2)",
+"Θ(n^3)"
+],
+"answer": 2
+},
+{
+"id": "q008",
+"type": "mcq",
+"prompt": "for (i = 1; i < n; i *= 2) { O(1) }. Tight bound?",
+"options": [
+"Θ(n)",
+"Θ(n log n)",
+"Θ(sqrt(n))",
+"Θ(log n)"
+],
+"answer": 3
+},
+{
+"id": "q009",
+"type": "mcq",
+"prompt": "Outer i = 1..n; inner j = 1, 2, 4, ... < n. Tight bound?",
+"options": [
+"Θ(n log n)",
+"Θ(n)",
+"Θ(n^2)",
+"Θ(log n)"
+],
+"answer": 0
+},
+{
+"id": "q010",
+"type": "mcq",
+"prompt": "By the Master Theorem, T(n) = 2T(n/2) + Θ(n) solves to",
+"options": [
+"Θ(n)",
+"Θ(n log n)",
+"Θ(n^2)",
+"Θ(log n)"
+],
+"answer": 1
+},
+{
+"id": "q011",
+"type": "mcq",
+"prompt": "T(n) = 2T(n/2) + Θ(1) (standard Master Theorem) is",
+"options": [
+"Θ(log n)",
+"Θ(n log n)",
+"Θ(n)",
+"Θ(n^2)"
+],
+"answer": 2
+},
+{
+"id": "q012",
+"type": "mcq",
+"prompt": "T(n) = 2T(n/2) + Θ(n^2) is",
+"options": [
+"Θ(n)",
+"Θ(n log n)",
+"Θ(n^2 log n)",
+"Θ(n^2)"
+],
+"answer": 3
+},
+{
+"id": "q013",
+"type": "mcq",
+"prompt": "T(n) = T(n − 1) + Θ(n), T(1) = Θ(1) is",
+"options": [
+"Θ(n^2)",
+"Θ(n)",
+"Θ(n log n)",
+"Θ(2^n)"
+],
+"answer": 0
+},
+{
+"id": "q014",
+"type": "mcq",
+"prompt": "T(n) = 2T(n − 1) + Θ(1), T(1) = Θ(1) is",
+"options": [
+"Θ(n^2)",
+"Θ(2^n)",
+"Θ(n log n)",
+"Θ(n)"
+],
+"answer": 1
+},
+{
+"id": "q015",
+"type": "mcq",
+"prompt": "In the comparison model, any comparison sort has worst-case time",
+"options": [
+"O(n) for some comparison algorithms, beating the information-theoretic bound.",
+"O(log n).",
+"Ω(n log n).",
+"Ω(n^2)."
+],
+"answer": 2
+},
+{
+"id": "q016",
+"type": "mcq",
+"prompt": "The standard Master Theorem form T(n) = aT(n/b) + f(n) requires which of these?",
+"options": [
+"A subtraction recurrence T(n) = T(n − 1) + f(n).",
+"Unequal subproblem sizes with no regularity condition ever.",
+"a < 1 and b < 1.",
+"a ≥ 1, b > 1 constants, and equal-size subproblems of size n/b."
+],
+"answer": 3
+},
+{
+"id": "q017",
+"type": "mcq",
+"prompt": "Naive recursive Fibonacci (two recursive calls, no memo) has",
+"options": [
+"Exponential time and Θ(n) recursion depth (stack).",
+"Θ(n) time and Θ(1) stack.",
+"Θ(n log n) time.",
+"Θ(n) stack and Θ(n) time."
+],
+"answer": 0
+},
+{
+"id": "q018",
+"type": "mcq",
+"prompt": "Random access to index i in a contiguous array of n elements is",
+"options": [
+"Θ(n)",
+"Θ(1)",
+"Θ(log n)",
+"Θ(i)"
+],
+"answer": 1
+},
+{
+"id": "q019",
+"type": "mcq",
+"prompt": "Finding the k-th node from the head of a singly linked list is",
+"options": [
+"Θ(1)",
+"Θ(log k)",
+"Θ(k)",
+"Θ(1) if the list stores only a tail pointer."
+],
+"answer": 2
+},
+{
+"id": "q020",
+"type": "mcq",
+"prompt": "Inserting a node at the head of a singly linked list (given the head pointer) is",
+"options": [
+"Θ(n)",
+"Θ(log n)",
+"Θ(n log n)",
+"Θ(1)"
+],
+"answer": 3
+},
+{
+"id": "q021",
+"type": "mcq",
+"prompt": "Inserting at index i in an array of n elements (shifting to keep order) is",
+"options": [
+"Θ(n − i) element moves, hence Θ(n) worst case.",
+"Θ(1) always.",
+"Θ(log n).",
+"Θ(i log n)."
+],
+"answer": 0
+},
+{
+"id": "q022",
+"type": "mcq",
+"prompt": "A singly linked list is preferable to a dynamic array when you",
+"options": [
+"Need frequent random access and binary search.",
+"Frequently insert after a given node without shifting a large contiguous block.",
+"Need the best cache locality for scans.",
+"Must binary-search in O(log n)."
+],
+"answer": 1
+},
+{
+"id": "q023",
+"type": "mcq",
+"prompt": "Arrays typically exhibit better cache locality than linked lists because",
+"options": [
+"Linked-list nodes cannot store integers.",
+"Arrays are always smaller than lists.",
+"Elements occupy contiguous memory, so sequential scans hit cache lines well.",
+"Lists never allocate on the heap."
+],
+"answer": 2
+},
+{
+"id": "q024",
+"type": "mcq",
+"prompt": "Given only a pointer to a node (not the predecessor) in a singly linked list, deleting that node in O(1) is",
+"options": [
+"Always possible for every node including the tail.",
+"Possible by walking from the head in O(1).",
+"The same as in a doubly linked list.",
+"Not generally possible for the tail; the standard O(1) trick copies the successor and only works if a successor exists."
+],
+"answer": 3
+},
+{
+"id": "q025",
+"type": "mcq",
+"prompt": "Which problem is the best fit for a stack?",
+"options": [
+"Matching parentheses / undo / DFS (LIFO).",
+"Printer job scheduling in arrival order (FIFO).",
+"Finding the median in a stream with only a stack.",
+"BFS layer-order traversal as the primary worklist."
+],
+"answer": 0
+},
+{
+"id": "q026",
+"type": "mcq",
+"prompt": "A queue (FIFO) is the natural worklist for",
+"options": [
+"Recursive DFS without an explicit structure.",
+"Breadth-first search.",
+"Evaluating postfix if you only push operators.",
+"AVL rotations."
+],
+"answer": 1
+},
+{
+"id": "q027",
+"type": "mcq",
+"prompt": "A deque (double-ended queue) supports which complexity?",
+"options": [
+"O(n) insert at both ends in the usual implementations.",
+"O(1) random access to every index like an array.",
+"O(1) insert and delete at both front and back.",
+"Automatic heap-order of elements."
+],
+"answer": 2
+},
+{
+"id": "q028",
+"type": "mcq",
+"prompt": "A circular buffer queue is used mainly to",
+"options": [
+"Avoid hash collisions.",
+"Detect graph cycles.",
+"Balance an AVL tree.",
+"Reuse a fixed array for FIFO without shifting elements on dequeue."
+],
+"answer": 3
+},
+{
+"id": "q029",
+"type": "mcq",
+"prompt": "Evaluating a postfix expression of length n with a stack is",
+"options": [
+"Θ(n) time.",
+"Θ(n^2) time.",
+"Θ(n log n) time.",
+"Θ(2^n) time."
+],
+"answer": 0
+},
+{
+"id": "q030",
+"type": "mcq",
+"prompt": "The sliding-window minimum using a deque achieves",
+"options": [
+"O(nk) for window size k.",
+"Amortized O(1) per element (O(n) total) by keeping candidates in increasing order in the deque.",
+"O(n log n) necessarily via a heap only.",
+"O(n^2) comparisons."
+],
+"answer": 1
+},
+{
+"id": "q031",
+"type": "mcq",
+"prompt": "With a uniform hash and chaining, expected unsuccessful search is",
+"options": [
+"Θ(n) regardless of load factor.",
+"Θ(log n) like a BST.",
+"Θ(1 + α) where α is the load factor.",
+"Θ(α^n)."
+],
+"answer": 2
+},
+{
+"id": "q032",
+"type": "mcq",
+"prompt": "The load factor α of a hash table with n keys and m buckets is",
+"options": [
+"m / n.",
+"n + m.",
+"n · m.",
+"n / m."
+],
+"answer": 3
+},
+{
+"id": "q033",
+"type": "mcq",
+"prompt": "Separate chaining compared with open addressing:",
+"options": [
+"Chaining allows α > 1; colliding keys live in a list/tree per bucket.",
+"Chaining forbids α > 1.",
+"Chaining never uses extra pointers.",
+"Open addressing stores collisions in per-bucket linked lists."
+],
+"answer": 0
+},
+{
+"id": "q034",
+"type": "mcq",
+"prompt": "Open addressing requires which condition?",
+"options": [
+"α can safely exceed 1 for long periods.",
+"Every key is stored in the table array itself; α must stay < 1 and a probe sequence is defined.",
+"A linked list at every occupied slot.",
+"Keys must be strings."
+],
+"answer": 1
+},
+{
+"id": "q035",
+"type": "mcq",
+"prompt": "Primary clustering is associated with",
+"options": [
+"Separate chaining with red-black trees.",
+"Double hashing exclusively.",
+"Linear probing: long occupied runs grow and slow later probes.",
+"Perfect hashing only."
+],
+"answer": 2
+},
+{
+"id": "q036",
+"type": "mcq",
+"prompt": "Double hashing is used to",
+"options": [
+"Store two copies of every key.",
+"Implement chaining.",
+"Guarantee O(1) worst-case search.",
+"Probe with a second hash so that clustering is reduced versus linear probing."
+],
+"answer": 3
+},
+{
+"id": "q037",
+"type": "mcq",
+"prompt": "Worst-case search in a chained hash table (all keys collide) is",
+"options": [
+"Θ(n).",
+"Θ(1).",
+"Θ(log n) always.",
+"Θ(n^2)."
+],
+"answer": 0
+},
+{
+"id": "q038",
+"type": "mcq",
+"prompt": "In open addressing, deleted keys are often left as tombstones because",
+"options": [
+"Tombstones speed up insertions only and never affect probes.",
+"A probe sequence must keep searching past deletions; too many tombstones degrade performance until rehash.",
+"Deletions are impossible otherwise in chaining.",
+"The load factor ignores occupied tombstones."
+],
+"answer": 1
+},
+{
+"id": "q039",
+"type": "mcq",
+"prompt": "Secondary clustering (keys with the same initial hash follow the same probe path) is most associated with",
+"options": [
+"Chaining with move-to-front lists.",
+"Double hashing with a full-period second hash.",
+"Quadratic probing.",
+"Binary search trees."
+],
+"answer": 2
+},
+{
+"id": "q040",
+"type": "mcq",
+"prompt": "When a hash table's load factor grows too large, implementations typically",
+"options": [
+"Switch the table to a linked list permanently.",
+"Delete half the keys at random.",
+"Convert every bucket into a stack.",
+"Allocate a larger table and rehash all keys (often doubling m)."
+],
+"answer": 3
+},
+{
+"id": "q041",
+"type": "mcq",
+"prompt": "A binary search tree (BST) differs from a general binary tree because",
+"options": [
+"Keys satisfy a search-tree order (typically left < node < right, with a consistent ≤ policy).",
+"Every binary tree is already a BST.",
+"A BST cannot have two children.",
+"A BST forbids leaves."
+],
+"answer": 0
+},
+{
+"id": "q042",
+"type": "mcq",
+"prompt": "Search in a BST of height h is",
+"options": [
+"Always Θ(log n) even if the tree is a chain.",
+"Θ(h), which is Θ(n) in the worst unbalanced case.",
+"Always Θ(n).",
+"Θ(1)."
+],
+"answer": 1
+},
+{
+"id": "q043",
+"type": "mcq",
+"prompt": "Inorder traversal of a BST visits keys in",
+"options": [
+"Level order.",
+"Random order.",
+"Sorted order (nondecreasing, given the usual BST invariant).",
+"Only reverse-sorted order."
+],
+"answer": 2
+},
+{
+"id": "q044",
+"type": "mcq",
+"prompt": "Deleting a BST node with two children is done by",
+"options": [
+"Always deleting the root instead.",
+"Removing both subtrees.",
+"Converting the tree into a heap.",
+"Replacing the node with its inorder successor or predecessor, then deleting that replacement node."
+],
+"answer": 3
+},
+{
+"id": "q045",
+"type": "mcq",
+"prompt": "An AVL tree is",
+"options": [
+"A BST in which every node's balance factor (height difference of children) is in {−1, 0, +1}.",
+"A min-heap.",
+"An unbalanced BST by design.",
+"A graph with cycles."
+],
+"answer": 0
+},
+{
+"id": "q046",
+"type": "mcq",
+"prompt": "Compared with red-black trees, AVL trees are typically",
+"options": [
+"Less strictly balanced and slower to search.",
+"More rigidly height-balanced, so lookups are often slightly faster, while inserts/deletes may do more rotations.",
+"Not binary search trees.",
+"Unable to rotate."
+],
+"answer": 1
+},
+{
+"id": "q047",
+"type": "mcq",
+"prompt": "The height of an AVL tree with n nodes is",
+"options": [
+"Θ(n).",
+"Θ(n log n).",
+"Θ(log n).",
+"Θ(1)."
+],
+"answer": 2
+},
+{
+"id": "q048",
+"type": "mcq",
+"prompt": "Which red-black property is part of the usual definition?",
+"options": [
+"Every path from root to leaf has the same number of red nodes only, ignoring black.",
+"The root is red.",
+"A red node may have a red parent.",
+"Every path from a node to descendant leaves has the same black-height; red nodes have black children; the root is black."
+],
+"answer": 3
+},
+{
+"id": "q049",
+"type": "mcq",
+"prompt": "A binary heap is",
+"options": [
+"A complete binary tree satisfying the heap-order property, not the BST property.",
+"A BST stored in an array.",
+"Always rotated like AVL on insert.",
+"A directed cyclic graph."
+],
+"answer": 0
+},
+{
+"id": "q050",
+"type": "mcq",
+"prompt": "Find-min in a binary min-heap of n elements is",
+"options": [
+"Θ(n).",
+"Θ(1).",
+"Θ(log n).",
+"Θ(n log n)."
+],
+"answer": 1
+},
+{
+"id": "q051",
+"type": "mcq",
+"prompt": "Extract-min in a binary min-heap is",
+"options": [
+"Θ(1).",
+"Θ(n).",
+"Θ(log n).",
+"Θ(n log n)."
+],
+"answer": 2
+},
+{
+"id": "q052",
+"type": "mcq",
+"prompt": "Floyd's build-heap (heapify) on n array elements runs in",
+"options": [
+"Θ(n log n) only; linear is impossible.",
+"Θ(n^2).",
+"Θ(1).",
+"Θ(n)."
+],
+"answer": 3
+},
+{
+"id": "q053",
+"type": "mcq",
+"prompt": "Heapsort's worst-case time is",
+"options": [
+"Θ(n log n).",
+"Θ(n).",
+"Θ(n^2).",
+"Θ(log n)."
+],
+"answer": 0
+},
+{
+"id": "q054",
+"type": "mcq",
+"prompt": "Lookup of a key of length m in a trie (alphabet size treated as constant) is",
+"options": [
+"Θ(n) in the number of keys always.",
+"Θ(m).",
+"Θ(m log n).",
+"Θ(n log m)."
+],
+"answer": 1
+},
+{
+"id": "q055",
+"type": "mcq",
+"prompt": "Tries are especially well suited to",
+"options": [
+"Computing an MST.",
+"Numeric range-minimum in O(1) without extra structure.",
+"Prefix queries and storing dictionaries of strings.",
+"Sorting comparable objects in O(1)."
+],
+"answer": 2
+},
+{
+"id": "q056",
+"type": "mcq",
+"prompt": "A complete binary tree with n nodes has height",
+"options": [
+"Θ(n).",
+"Θ(√n).",
+"Θ(n log n).",
+"Θ(log n)."
+],
+"answer": 3
+},
+{
+"id": "q057",
+"type": "mcq",
+"prompt": "If height is the number of edges on the longest root-to-leaf path, a binary tree of height h has at most",
+"options": [
+"2^{h+1} − 1 nodes.",
+"h nodes.",
+"2^h − 2 nodes.",
+"h^2 nodes."
+],
+"answer": 0
+},
+{
+"id": "q058",
+"type": "mcq",
+"prompt": "Insert into a binary heap of n elements is",
+"options": [
+"Θ(1) worst case (no sift).",
+"O(log n) (sift-up).",
+"Θ(n).",
+"Θ(n log n)."
+],
+"answer": 1
+},
+{
+"id": "q059",
+"type": "mcq",
+"prompt": "An adjacency-list representation of a directed graph uses",
+"options": [
+"Θ(V^2) space always.",
+"Θ(E^2) space.",
+"Θ(V + E) space.",
+"Θ(1) space."
+],
+"answer": 2
+},
+{
+"id": "q060",
+"type": "mcq",
+"prompt": "Testing whether edge (u, v) exists in an adjacency matrix is",
+"options": [
+"Θ(V).",
+"Θ(E).",
+"Θ(V + E).",
+"Θ(1)."
+],
+"answer": 3
+},
+{
+"id": "q061",
+"type": "mcq",
+"prompt": "For a sparse graph (E = Θ(V)), which representation is typically more space-efficient?",
+"options": [
+"Adjacency lists.",
+"A V × V adjacency matrix.",
+"Storing all V^2 possible pairs in a dense array only.",
+"An incidence matrix with more rows than lists would use."
+],
+"answer": 0
+},
+{
+"id": "q062",
+"type": "mcq",
+"prompt": "BFS from a source in an unweighted graph computes",
+"options": [
+"Longest simple paths.",
+"Shortest paths measured by number of edges.",
+"A minimum spanning tree of a weighted graph.",
+"A topological order of a cyclic graph."
+],
+"answer": 1
+},
+{
+"id": "q063",
+"type": "mcq",
+"prompt": "BFS on an adjacency-list graph is",
+"options": [
+"Θ(V^2) always.",
+"Θ(E log V).",
+"Θ(V + E).",
+"Θ(V) independent of E."
+],
+"answer": 2
+},
+{
+"id": "q064",
+"type": "mcq",
+"prompt": "DFS is implemented with",
+"options": [
+"A FIFO queue as the only worklist.",
+"A binary heap of distances.",
+"Union-Find as the search frontier.",
+"A stack (call stack or explicit)."
+],
+"answer": 3
+},
+{
+"id": "q065",
+"type": "mcq",
+"prompt": "A cycle in an undirected graph can be detected by",
+"options": [
+"DFS/BFS that finds an edge to an already visited vertex other than the parent.",
+"Dijkstra with all weights 1 only if the graph is a tree.",
+"Binary search on vertex IDs.",
+"Counting sort of the adjacency matrix diagonal."
+],
+"answer": 0
+},
+{
+"id": "q066",
+"type": "mcq",
+"prompt": "Detecting a cycle in a directed graph is done by",
+"options": [
+"The undirected parent-check alone, which is sufficient for directed graphs.",
+"DFS recursion-stack / three-color (GRAY) vertices, or leftover edges after Kahn's algorithm.",
+"BFS layer numbers only.",
+"Heap-order of vertices."
+],
+"answer": 1
+},
+{
+"id": "q067",
+"type": "mcq",
+"prompt": "A topological order exists if and only if the graph is a",
+"options": [
+"Complete undirected graph.",
+"Weighted undirected tree.",
+"Directed acyclic graph (DAG).",
+"Graph that contains a directed cycle."
+],
+"answer": 2
+},
+{
+"id": "q068",
+"type": "mcq",
+"prompt": "Kahn's algorithm for topological sort repeatedly",
+"options": [
+"Extracts the maximum-distance vertex in a Dijkstra heap.",
+"Contracts edges with Union-Find like Kruskal.",
+"Pushes vertices in DFS finishing-time reverse only (that is the other method).",
+"Dequeues indegree-zero vertices and decrements successors' indegrees."
+],
+"answer": 3
+},
+{
+"id": "q069",
+"type": "mcq",
+"prompt": "The DFS method for topological sort outputs vertices in",
+"options": [
+"Decreasing finishing-time order (reverse postorder).",
+"BFS discovery order.",
+"Increasing indegree without a queue.",
+"Random order of back edges."
+],
+"answer": 0
+},
+{
+"id": "q070",
+"type": "mcq",
+"prompt": "Dijkstra's algorithm requires",
+"options": [
+"That negative edges are allowed as long as no negative cycle exists.",
+"Non-negative edge weights.",
+"That the graph is a DAG.",
+"That the graph is unweighted."
+],
+"answer": 1
+},
+{
+"id": "q071",
+"type": "mcq",
+"prompt": "Dijkstra with a binary heap on an adjacency-list graph is",
+"options": [
+"O(V + E).",
+"O(VE).",
+"O((V + E) log V).",
+"O(V^2) only; a heap cannot be used."
+],
+"answer": 2
+},
+{
+"id": "q072",
+"type": "mcq",
+"prompt": "Dijkstra can produce wrong distances with a negative edge because",
+"options": [
+"Priority queues cannot store negative numbers in any language.",
+"The algorithm uses DFS rather than a queue.",
+"Graphs are forbidden from having numeric weights.",
+"Once a node is finalized, a later cheaper path that uses a negative edge is ignored; the greedy choice is invalid."
+],
+"answer": 3
+},
+{
+"id": "q073",
+"type": "mcq",
+"prompt": "Bellman–Ford single-source shortest paths on a graph with V vertices and E edges is",
+"options": [
+"O(VE).",
+"O(V + E).",
+"O(E log V).",
+"O(V^2 log V) always."
+],
+"answer": 0
+},
+{
+"id": "q074",
+"type": "mcq",
+"prompt": "An extra V-th relaxation pass in Bellman–Ford is used to",
+"options": [
+"Compute an MST.",
+"Detect a negative cycle reachable from the source.",
+"Sort vertices by degree.",
+"Convert the graph to undirected."
+],
+"answer": 1
+},
+{
+"id": "q075",
+"type": "mcq",
+"prompt": "Kruskal's MST algorithm",
+"options": [
+"Grows one tree from a start vertex using a decrease-key heap.",
+"Requires the graph to be directed.",
+"Sorts edges by weight and adds an edge if its endpoints are in different Union-Find components.",
+"Computes single-source shortest paths."
+],
+"answer": 2
+},
+{
+"id": "q076",
+"type": "mcq",
+"prompt": "Prim's MST algorithm",
+"options": [
+"Always sorts every graph edge first, like Kruskal, and never uses a priority queue.",
+"Works unchanged on disconnected directed graphs to produce a spanning tree.",
+"Requires all weights to be negative.",
+"Grows a tree from a start vertex by repeatedly adding the cheapest edge that leaves the tree."
+],
+"answer": 3
+},
+{
+"id": "q077",
+"type": "mcq",
+"prompt": "Classic Kruskal/Prim compute an MST of",
+"options": [
+"A connected undirected weighted graph.",
+"Any directed graph with cycles.",
+"An unweighted directed DAG only.",
+"A hash table of keys."
+],
+"answer": 0
+},
+{
+"id": "q078",
+"type": "mcq",
+"prompt": "If all edge weights in a connected undirected graph are distinct, then",
+"options": [
+"There are always many different MSTs.",
+"The MST is unique.",
+"Kruskal cannot run.",
+"Prim cannot run."
+],
+"answer": 1
+},
+{
+"id": "q079",
+"type": "mcq",
+"prompt": "Floyd–Warshall computes",
+"options": [
+"Single-source shortest paths with a binary heap in O((V+E) log V).",
+"An MST in O(E log E).",
+"All-pairs shortest paths in Θ(V^3) via DP; it allows negative edges but not negative cycles.",
+"Connected components in O(V + E)."
+],
+"answer": 2
+},
+{
+"id": "q080",
+"type": "mcq",
+"prompt": "Insertion sort on an already sorted array of n items is",
+"options": [
+"Θ(n^2).",
+"Θ(n log n).",
+"Θ(1).",
+"Θ(n)."
+],
+"answer": 3
+},
+{
+"id": "q081",
+"type": "mcq",
+"prompt": "A typical insertion sort is",
+"options": [
+"Stable and in-place.",
+"Unstable and not in-place.",
+"Not comparison-based.",
+"Θ(n log n) in every case."
+],
+"answer": 0
+},
+{
+"id": "q082",
+"type": "mcq",
+"prompt": "Quicksort (deterministic, poor pivot on sorted input) satisfies",
+"options": [
+"Θ(n log n) worst case always.",
+"Average Θ(n log n) and worst-case Θ(n^2).",
+"Average Θ(n^2) and worst-case Θ(n).",
+"Θ(n) in every case."
+],
+"answer": 1
+},
+{
+"id": "q083",
+"type": "mcq",
+"prompt": "The usual in-place Lomuto/Hoare quicksort is",
+"options": [
+"Stable and uses a Θ(n) extra array.",
+"Stable and in-place like insertion sort.",
+"Not stable; extra memory is the recursion stack, typically O(log n) expected / O(n) worst.",
+"Unstable and Θ(n^2) extra space always."
+],
+"answer": 2
+},
+{
+"id": "q084",
+"type": "mcq",
+"prompt": "Standard merge sort is",
+"options": [
+"Unstable and Θ(1) extra memory.",
+"Unstable and Θ(n) extra memory.",
+"Stable and Θ(1) extra memory in the usual linked-array implementation.",
+"Stable and uses Θ(n) extra memory for merging."
+],
+"answer": 3
+},
+{
+"id": "q085",
+"type": "mcq",
+"prompt": "Heapsort is typically",
+"options": [
+"In-place and not stable.",
+"Stable and not in-place.",
+"Not comparison-based.",
+"Θ(n^2) worst-case time."
+],
+"answer": 0
+},
+{
+"id": "q086",
+"type": "mcq",
+"prompt": "Counting sort of n integers in {0, …, k − 1} runs in",
+"options": [
+"Θ(n log n).",
+"Θ(n + k).",
+"Θ(n^2).",
+"Θ(k^n)."
+],
+"answer": 1
+},
+{
+"id": "q087",
+"type": "mcq",
+"prompt": "Counting sort is made stable by",
+"options": [
+"Using a heap as the bucket.",
+"Placing keys left-to-right without prefix sums.",
+"Building prefix counts and placing equal keys in original relative order (often scanning right-to-left).",
+"Requiring k > n^2."
+],
+"answer": 2
+},
+{
+"id": "q088",
+"type": "mcq",
+"prompt": "LSD radix sort of n keys with d digits and digit range k is",
+"options": [
+"Θ(n log n) comparisons of whole keys only.",
+"Independent of using a stable digit sort.",
+"Θ(d · n log n) like d merge sorts.",
+"Θ(d(n + k)) if each digit is sorted stably (e.g., counting sort)."
+],
+"answer": 3
+},
+{
+"id": "q089",
+"type": "mcq",
+"prompt": "Counting/radix sort can beat Ω(n log n) because",
+"options": [
+"The Ω(n log n) bound applies to comparison sorts; these algorithms exploit integer/digit structure.",
+"The comparison lower bound is false.",
+"They never look at the input.",
+"They work for arbitrary comparable objects with only <."
+],
+"answer": 0
+},
+{
+"id": "q090",
+"type": "mcq",
+"prompt": "Selection sort is typically",
+"options": [
+"Stable with Θ(n) best-case time.",
+"Unstable with Θ(n^2) time in every case.",
+"Θ(n log n) average.",
+"An in-place merge of two halves."
+],
+"answer": 1
+},
+{
+"id": "q091",
+"type": "mcq",
+"prompt": "Standard binary search requires",
+"options": [
+"Any unordered array.",
+"A hash table.",
+"A sequence sorted in the same order as the comparisons, with efficient access to the midpoint.",
+"A linked list to achieve O(log n) time."
+],
+"answer": 2
+},
+{
+"id": "q092",
+"type": "mcq",
+"prompt": "Binary-searching a sorted singly linked list of n nodes is",
+"options": [
+"Θ(log n) because mid is O(1) to reach.",
+"Θ(1).",
+"Θ(n log n).",
+"Θ(n) because each midpoint access costs linear time."
+],
+"answer": 3
+},
+{
+"id": "q093",
+"type": "mcq",
+"prompt": "A correct binary-search loop invariant is that",
+"options": [
+"If the target is present, it lies in the current search range.",
+"The target is always exactly at mid.",
+"The array may be unsorted.",
+"mid is always 0."
+],
+"answer": 0
+},
+{
+"id": "q094",
+"type": "mcq",
+"prompt": "Compared with an equivalent iterative algorithm, recursion",
+"options": [
+"Never uses extra memory.",
+"Uses the call stack; depth can be Θ(n), while iteration may use an explicit stack/queue or O(1) extra.",
+"Cannot implement DFS.",
+"Is always asymptotically faster."
+],
+"answer": 1
+},
+{
+"id": "q095",
+"type": "mcq",
+"prompt": "A function is tail-recursive when",
+"options": [
+"It makes two recursive calls, then adds their results.",
+"It does extra work on the recursive return value.",
+"The recursive call is the last action; some compilers apply tail-call optimization to a loop.",
+"It is illegal in standard CS."
+],
+"answer": 2
+},
+{
+"id": "q096",
+"type": "mcq",
+"prompt": "Which best describes divide-and-conquer?",
+"options": [
+"Only dynamic programming tables.",
+"A locally greedy choice with no combining step.",
+"Graph search with a FIFO queue only.",
+"Split into independent subproblems, solve them, then combine (e.g., merge sort, binary search)."
+],
+"answer": 3
+},
+{
+"id": "q097",
+"type": "mcq",
+"prompt": "Randomized Quickselect for the k-th order statistic has expected time",
+"options": [
+"Θ(n).",
+"Θ(n log n) like full quicksort.",
+"Θ(n^2) expected.",
+"Θ(log n)."
+],
+"answer": 0
+},
+{
+"id": "q098",
+"type": "mcq",
+"prompt": "A greedy algorithm is guaranteed optimal when",
+"options": [
+"It is used on any NP-complete problem.",
+"The problem has a greedy-choice property (and typically optimal substructure).",
+"It is slower than DP.",
+"Overlapping subproblems exist but greedy choice fails."
+],
+"answer": 1
+},
+{
+"id": "q099",
+"type": "mcq",
+"prompt": "The fractional knapsack problem is solved optimally by",
+"options": [
+"The same DP as 0/1 knapsack, necessarily.",
+"Any greedy order of weights only.",
+"Greedy selection by value/weight ratio.",
+"BFS on a graph of items."
+],
+"answer": 2
+},
+{
+"id": "q100",
+"type": "mcq",
+"prompt": "For 0/1 knapsack, greedy by value/weight",
+"options": [
+"Is always optimal, like fractional knapsack.",
+"Runs in O(n) and is correct for all inputs.",
+"Computes an MST of items.",
+"Can fail; a DP (or exponential search) is required for optimality."
+],
+"answer": 3
+},
+{
+"id": "q101",
+"type": "mcq",
+"prompt": "Selecting a maximum number of non-overlapping intervals on one resource is solved by",
+"options": [
+"Greedy: repeatedly take the compatible interval with earliest finish time.",
+"Dijkstra on interval endpoints.",
+"Counting sort of interval weights only.",
+"A required O(n^3) DP; greedy is never optimal."
+],
+"answer": 0
+},
+{
+"id": "q102",
+"type": "mcq",
+"prompt": "Dynamic programming applies when a problem has",
+"options": [
+"Only a greedy-choice property and no overlapping subproblems.",
+"Optimal substructure and overlapping subproblems.",
+"A DAG input only, never arrays.",
+"Negative edge weights only."
+],
+"answer": 1
+},
+{
+"id": "q103",
+"type": "mcq",
+"prompt": "Memoization versus tabulation:",
+"options": [
+"Both are strictly bottom-up with no recursion.",
+"Tabulation is always recursive.",
+"Memoization is top-down recursion with a cache; tabulation fills a table bottom-up.",
+"Memoization cannot solve Fibonacci."
+],
+"answer": 2
+},
+{
+"id": "q104",
+"type": "mcq",
+"prompt": "The time of naive recursive Fibonacci (no cache) is",
+"options": [
+"Θ(n).",
+"Θ(n log n).",
+"Θ(1).",
+"Θ(φ^n) (exponential in n)."
+],
+"answer": 3
+},
+{
+"id": "q105",
+"type": "mcq",
+"prompt": "Bottom-up Fibonacci DP can be implemented in",
+"options": [
+"Θ(n) time and Θ(1) extra space (keep the last two values).",
+"Θ(φ^n) time necessarily.",
+"Θ(n^2) time necessarily.",
+"Θ(log n) time with only the naive linear recurrence unrolled, no fast doubling/matrix."
+],
+"answer": 0
+},
+{
+"id": "q106",
+"type": "mcq",
+"prompt": "The classic DP for LCS of strings of length n and m is",
+"options": [
+"Θ(n + m).",
+"Θ(nm).",
+"Θ(n log m) always.",
+"Θ(1)."
+],
+"answer": 1
+},
+{
+"id": "q107",
+"type": "mcq",
+"prompt": "Unbounded coin change with arbitrary denominations",
+"options": [
+"Is always solved by greedy (largest coin first).",
+"Has the same answer as greedy for every coin system.",
+"May make greedy fail; a DP over amounts is the standard correct approach.",
+"Is NP-complete in the amount when the amount is encoded in unary."
+],
+"answer": 2
+},
+{
+"id": "q108",
+"type": "mcq",
+"prompt": "Two-sum on a sorted array using two pointers is",
+"options": [
+"Θ(n^2) nested scans with no improvement.",
+"Θ(log n) without reading the array.",
+"Possible only with hashing.",
+"Θ(n) time."
+],
+"answer": 3
+},
+{
+"id": "q109",
+"type": "mcq",
+"prompt": "Maximum sum of any contiguous subarray of length k can be found in",
+"options": [
+"Θ(n) using a running window sum.",
+"Θ(n^2) necessarily.",
+"Θ(k^n).",
+"Θ(log n) with no extra idea."
+],
+"answer": 0
+},
+{
+"id": "q110",
+"type": "mcq",
+"prompt": "Longest substring with at most k distinct characters is typically solved by",
+"options": [
+"Heapsort of all substrings.",
+"A sliding window plus a frequency map in O(n) time (alphabet treated as O(1) or via a hash map).",
+"An MST of characters.",
+"Merge sort of the string."
+],
+"answer": 1
+},
+{
+"id": "q111",
+"type": "mcq",
+"prompt": "After an O(n) prefix-sum preprocess, a range sum [L, R] is",
+"options": [
+"Θ(n).",
+"Θ(log n).",
+"Θ(1).",
+"Θ(n log n)."
+],
+"answer": 2
+},
+{
+"id": "q112",
+"type": "mcq",
+"prompt": "A difference array is used to",
+"options": [
+"Compute an MST.",
+"Hash strings in O(1).",
+"Rebalance an AVL tree.",
+"Support range-add updates, then reconstruct the array with a prefix scan."
+],
+"answer": 3
+},
+{
+"id": "q113",
+"type": "mcq",
+"prompt": "Find in Union-Find with no union-by-rank/size and no path compression is",
+"options": [
+"Θ(n) worst case (the structure can be a chain).",
+"Θ(1) always.",
+"Θ(log n) always.",
+"Θ(n^2) per Find."
+],
+"answer": 0
+},
+{
+"id": "q114",
+"type": "mcq",
+"prompt": "Union-Find with union by rank and path compression has amortized cost per operation",
+"options": [
+"Θ(n).",
+"Θ(α(n)) (inverse Ackermann; practically constant).",
+"Θ(n log n).",
+"Unchanged from the naive chain."
+],
+"answer": 1
+},
+{
+"id": "q115",
+"type": "mcq",
+"prompt": "Union-Find is the disjoint-set structure used in",
+"options": [
+"Dijkstra's decrease-key.",
+"Binary search.",
+"Kruskal's MST and connected-component queries.",
+"Quicksort partitioning."
+],
+"answer": 2
+},
+{
+"id": "q116",
+"type": "mcq",
+"prompt": "Under standard definitions,",
+"options": [
+"NP means 'not polynomial'.",
+"P is a strictly harder class than NP.",
+"NP-complete problems are known to lie outside NP.",
+"P is problems solvable in polynomial time; NP is problems verifiable in polynomial time; P ⊆ NP."
+],
+"answer": 3
+},
+{
+"id": "q117",
+"type": "mcq",
+"prompt": "A problem is NP-complete if it is",
+"options": [
+"In NP and NP-hard (every problem in NP poly-time reduces to it).",
+"Not in NP.",
+"Solvable in linear time.",
+"Identical to P by definition."
+],
+"answer": 0
+},
+{
+"id": "q118",
+"type": "mcq",
+"prompt": "A polynomial-time many-one reduction from A to B is used to argue that",
+"options": [
+"A and B have identical running times on all machines.",
+"If A is NP-hard and A ≤p B, then B is NP-hard.",
+"Dijkstra becomes linear time.",
+"Topological sort is NP-complete."
+],
+"answer": 1
+},
+{
+"id": "q119",
+"type": "mcq",
+"prompt": "If any NP-complete problem is in P, then",
+"options": [
+"Only that one problem becomes easy; others stay hard.",
+"P is a proper subset of NP.",
+"P = NP.",
+"Comparison sorting becomes NP-complete."
+],
+"answer": 2
+},
+{
+"id": "q120",
+"type": "mcq",
+"prompt": "Which algorithm is not a divide-and-conquer method? Section B — True or False Questions 121–180  ·  Mark True or False",
+"options": [
+"Merge sort.",
+"Binary search.",
+"Quicksort.",
+"Dijkstra's algorithm."
+],
+"answer": 3
+},
+{
+"id": "q121",
+"type": "true_false",
+"prompt": "If f(n) is O(n^2), then f(n) is also O(n^3).",
+"answer": true
+},
+{
+"id": "q122",
+"type": "true_false",
+"prompt": "Θ-notation is a two-sided (tight) asymptotic bound: both O and Ω.",
+"answer": true
+},
+{
+"id": "q123",
+"type": "true_false",
+"prompt": "Big-O is defined to be a tight bound in the same sense as Θ.",
+"answer": false
+},
+{
+"id": "q124",
+"type": "true_false",
+"prompt": "Standard array-based merge sort uses only constant extra memory for merging.",
+"answer": false
+},
+{
+"id": "q125",
+"type": "true_false",
+"prompt": "Amortized O(1) append means every individual append is O(1) wall-clock time.",
+"answer": false
+},
+{
+"id": "q126",
+"type": "true_false",
+"prompt": "A singly linked list supports O(1) access to the k-th element for arbitrary k.",
+"answer": false
+},
+{
+"id": "q127",
+"type": "true_false",
+"prompt": "A stack is a FIFO structure.",
+"answer": false
+},
+{
+"id": "q128",
+"type": "true_false",
+"prompt": "A queue is a FIFO structure.",
+"answer": true
+},
+{
+"id": "q129",
+"type": "true_false",
+"prompt": "A deque requires Θ(n) time to insert at the front in the usual implementations.",
+"answer": false
+},
+{
+"id": "q130",
+"type": "true_false",
+"prompt": "The load factor of a hash table is n/m (keys over buckets).",
+"answer": true
+},
+{
+"id": "q131",
+"type": "true_false",
+"prompt": "Open addressing can operate correctly with load factor α > 1 (more keys than slots).",
+"answer": false
+},
+{
+"id": "q132",
+"type": "true_false",
+"prompt": "Separate chaining can have load factor α > 1.",
+"answer": true
+},
+{
+"id": "q133",
+"type": "true_false",
+"prompt": "Linear probing does not exhibit primary clustering.",
+"answer": false
+},
+{
+"id": "q134",
+"type": "true_false",
+"prompt": "A hash table with chaining guarantees O(1) worst-case search for arbitrary keys.",
+"answer": false
+},
+{
+"id": "q135",
+"type": "true_false",
+"prompt": "Every binary search tree is a binary min-heap.",
+"answer": false
+},
+{
+"id": "q136",
+"type": "true_false",
+"prompt": "Inorder traversal of a BST yields keys in sorted order (under the usual invariant).",
+"answer": true
+},
+{
+"id": "q137",
+"type": "true_false",
+"prompt": "An AVL tree is a binary search tree.",
+"answer": true
+},
+{
+"id": "q138",
+"type": "true_false",
+"prompt": "A red-black tree may have height Θ(n).",
+"answer": false
+},
+{
+"id": "q139",
+"type": "true_false",
+"prompt": "Find-min on a binary min-heap is O(1).",
+"answer": true
+},
+{
+"id": "q140",
+"type": "true_false",
+"prompt": "A binary heap on n elements cannot be built in linear time.",
+"answer": false
+},
+{
+"id": "q141",
+"type": "true_false",
+"prompt": "In a typical trie, lookup time is Θ(n) in the number of stored keys and does not depend on key length.",
+"answer": false
+},
+{
+"id": "q142",
+"type": "true_false",
+"prompt": "BFS computes shortest paths in graphs with arbitrary (positive and negative) weights.",
+"answer": false
+},
+{
+"id": "q143",
+"type": "true_false",
+"prompt": "DFS finishing times can produce a topological order of a DAG.",
+"answer": true
+},
+{
+"id": "q144",
+"type": "true_false",
+"prompt": "Every directed graph has a topological ordering.",
+"answer": false
+},
+{
+"id": "q145",
+"type": "true_false",
+"prompt": "Dijkstra's algorithm is correct for graphs that contain negative-weight edges.",
+"answer": false
+},
+{
+"id": "q146",
+"type": "true_false",
+"prompt": "Bellman–Ford can detect a negative cycle reachable from the source.",
+"answer": true
+},
+{
+"id": "q147",
+"type": "true_false",
+"prompt": "Kruskal's algorithm uses a Union-Find (disjoint-set) structure.",
+"answer": true
+},
+{
+"id": "q148",
+"type": "true_false",
+"prompt": "Prim's algorithm never grows a tree from a start vertex; it only unions globally sorted edges.",
+"answer": false
+},
+{
+"id": "q149",
+"type": "true_false",
+"prompt": "The classic MST problem is defined on undirected graphs.",
+"answer": true
+},
+{
+"id": "q150",
+"type": "true_false",
+"prompt": "Deterministic quicksort with a fixed pivot rule has Θ(n log n) worst-case time.",
+"answer": false
+},
+{
+"id": "q151",
+"type": "true_false",
+"prompt": "Merge sort is a stable sorting algorithm (typical implementation).",
+"answer": true
+},
+{
+"id": "q152",
+"type": "true_false",
+"prompt": "Heapsort is a stable sorting algorithm (typical implementation).",
+"answer": false
+},
+{
+"id": "q153",
+"type": "true_false",
+"prompt": "Insertion sort can be implemented in-place.",
+"answer": true
+},
+{
+"id": "q154",
+"type": "true_false",
+"prompt": "Counting sort is a comparison-based sort.",
+"answer": false
+},
+{
+"id": "q155",
+"type": "true_false",
+"prompt": "LSD radix sort requires a stable sort for each digit.",
+"answer": true
+},
+{
+"id": "q156",
+"type": "true_false",
+"prompt": "Binary search requires the input to be ordered consistently with the comparison used.",
+"answer": true
+},
+{
+"id": "q157",
+"type": "true_false",
+"prompt": "Tail-recursive calls cannot be implemented as loops, even with tail-call optimization.",
+"answer": false
+},
+{
+"id": "q158",
+"type": "true_false",
+"prompt": "The Master Theorem applies unchanged to T(n) = T(n−1) + T(n−2) + 1.",
+"answer": false
+},
+{
+"id": "q159",
+"type": "true_false",
+"prompt": "Every greedy algorithm produces a globally optimal solution.",
+"answer": false
+},
+{
+"id": "q160",
+"type": "true_false",
+"prompt": "Dynamic programming needs overlapping subproblems (else you may just have divide-and-conquer).",
+"answer": true
+},
+{
+"id": "q161",
+"type": "true_false",
+"prompt": "Memoization is exclusively a bottom-up tabulation method.",
+"answer": false
+},
+{
+"id": "q162",
+"type": "true_false",
+"prompt": "Tabulation fills DP tables bottom-up.",
+"answer": true
+},
+{
+"id": "q163",
+"type": "true_false",
+"prompt": "Optimal substructure means an optimal solution contains optimal solutions to subproblems.",
+"answer": true
+},
+{
+"id": "q164",
+"type": "true_false",
+"prompt": "Two-pointer two-sum is O(n) on an unsorted array with no extra data structure and no sorting.",
+"answer": false
+},
+{
+"id": "q165",
+"type": "true_false",
+"prompt": "Prefix sums support O(1) range-sum queries after an O(n) preprocess.",
+"answer": true
+},
+{
+"id": "q166",
+"type": "true_false",
+"prompt": "Many sliding-window subarray problems can be solved in linear time.",
+"answer": true
+},
+{
+"id": "q167",
+"type": "true_false",
+"prompt": "Union-Find with union by rank and path compression is amortized nearly constant per operation.",
+"answer": true
+},
+{
+"id": "q168",
+"type": "true_false",
+"prompt": "Under standard definitions, P ⊆ NP.",
+"answer": true
+},
+{
+"id": "q169",
+"type": "true_false",
+"prompt": "NP-complete problems are defined to be those that are not in NP.",
+"answer": false
+},
+{
+"id": "q170",
+"type": "true_false",
+"prompt": "If P = NP, every NP-complete problem would have a polynomial-time algorithm.",
+"answer": true
+},
+{
+"id": "q171",
+"type": "true_false",
+"prompt": "An adjacency matrix uses Θ(V^2) space regardless of how small E is.",
+"answer": true
+},
+{
+"id": "q172",
+"type": "true_false",
+"prompt": "Dijkstra's algorithm is a greedy algorithm (not a general DP over all vertex orders like Floyd–Warshall).",
+"answer": true
+},
+{
+"id": "q173",
+"type": "true_false",
+"prompt": "A complete binary tree may skip earlier levels while filling later ones.",
+"answer": false
+},
+{
+"id": "q174",
+"type": "true_false",
+"prompt": "The recursion depth of naive Fibonacci is Θ(n).",
+"answer": true
+},
+{
+"id": "q175",
+"type": "true_false",
+"prompt": "The common in-place quicksort is not stable.",
+"answer": true
+},
+{
+"id": "q176",
+"type": "true_false",
+"prompt": "A negative-weight cycle reachable from the source makes some shortest-path distances undefined (−∞).",
+"answer": true
+},
+{
+"id": "q177",
+"type": "true_false",
+"prompt": "Every DAG has exactly one topological ordering.",
+"answer": false
+},
+{
+"id": "q178",
+"type": "true_false",
+"prompt": "Collisions can still occur in a hash table even with a well-designed hash function.",
+"answer": true
+},
+{
+"id": "q179",
+"type": "true_false",
+"prompt": "In the comparison model, there exist comparison sorts with O(n) worst-case time for arbitrary comparable keys.",
+"answer": false
+},
+{
+"id": "q180",
+"type": "true_false",
+"prompt": "BFS uses a stack as its primary worklist.",
+"answer": false
+}
+]

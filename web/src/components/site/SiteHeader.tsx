@@ -57,7 +57,14 @@ export function SiteHeader() {
   return (
     <header className={`site-header${menuOpen ? " is-menu-open" : ""}`}>
       <Link className="brand" href="/" aria-label="Syncpedia home" onClick={closeAll}>
-        <Image src="/assets/syncpedia-logo.png" alt="Syncpedia" width={158} height={42} priority />
+        <Image
+          className="brand-lockup"
+          src="/assets/brand/lockup-orange-dark.png"
+          alt="Syncpedia"
+          width={200}
+          height={56}
+          priority
+        />
       </Link>
       <button
         className={`menu-toggle${menuOpen ? " is-open" : ""}`}

@@ -1,5 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import type { DbProfile } from "./profiles.functions";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { getPublicAvatar, type DbProfile } from "./profiles.functions";
 import { PROFILE_SYNCED_EVENT, isSignedOut, readCachedProfile } from "./session";
 import { useHydrated } from "./use-hydrated";
 
@@ -385,5 +387,27 @@ export function UserAvatar({
       </span>
     );
   }
-  return <IdentityAvatar uniqueId={uniqueId} className={className} />;
+  return <ResolvedUserAvatar uniqueId={uniqueId} className={className} />;
+}
+
+/** Loads their saved avatar_icon / color when available; falls back to id-derived look. */
+function ResolvedUserAvatar({ uniqueId, className }: { uniqueId: string; className?: string }) {
+  const hydrated = useHydrated();
+  const fetchAvatar = useServerFn(getPublicAvatar);
+  const id = uniqueId.trim();
+  const q = useQuery({
+    queryKey: ["public-avatar", id],
+    queryFn: () => fetchAvatar({ data: { uniqueId: id } }),
+    staleTime: 10 * 60_000,
+    refetchOnWindowFocus: false,
+    enabled: hydrated && !!id,
+  });
+  const derived = avatarFromUniqueId(id);
+  const icon =
+    q.data?.avatar_icon && isAvatarIcon(q.data.avatar_icon) ? q.data.avatar_icon : derived.icon;
+  const color =
+    q.data?.avatar_color && q.data.avatar_color.startsWith("#")
+      ? q.data.avatar_color
+      : derived.color;
+  return <IdentityAvatar uniqueId={id} icon={icon} color={color} className={className} />;
 }

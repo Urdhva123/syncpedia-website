@@ -1,6 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import type { DbQuiz } from "./social.functions";
-import { QUIZ_BANK } from "./quiz-bank";
+import { QUIZ_BANK_META, QUIZ_EXAM_SIZE, quizMetaFromBank } from "./quiz-bank";
 import { gradeQuizAnswers, parseQuestionsJson } from "./quiz-grade.server";
 import { buildQuizPlayFromBank, type QuizPlayPayload } from "./quiz-play.shared";
 import { quizTop3Bonus, quizTop3BonusLabel, stripAnswers } from "./quiz-utils";
@@ -8,16 +7,15 @@ import type { QuizAttemptAnswer, QuizLeaderboardRow, QuizQuestionDef } from "./q
 
 export type { QuizPlayPayload };
 
-const DEVICE_KEY = "syncpedia_device_key";
-
 export async function seedQuizBank(s: ReturnType<typeof import("./db.server").sql>) {
-  for (const quiz of QUIZ_BANK) {
+  const { loadAllQuizBanks } = await import("./quiz-bank.server");
+  for (const quiz of loadAllQuizBanks()) {
     const questionsJson = JSON.stringify(quiz.questions);
     await s`
       INSERT INTO quizzes (id, community_slug, title, description, questions_count, minutes, coins, questions_json, created_at)
       VALUES (
         ${quiz.id}, ${quiz.community_slug}, ${quiz.title}, ${quiz.description},
-        ${quiz.questions.length}, ${quiz.minutes}, ${quiz.coins}, ${questionsJson}, now()
+        ${QUIZ_EXAM_SIZE}, ${quiz.minutes}, ${quiz.coins}, ${questionsJson}, now()
       )
       ON CONFLICT (id) DO UPDATE SET
         title = EXCLUDED.title,
@@ -35,8 +33,13 @@ async function db() {
   return requireDb();
 }
 
-function bankQuestions(quizId: string): QuizQuestionDef[] {
-  return QUIZ_BANK.find((q) => q.id === quizId)?.questions ?? [];
+function bankMeta(quizId: string) {
+  return QUIZ_BANK_META.find((q) => q.id === quizId) ?? null;
+}
+
+async function bankQuestions(quizId: string): Promise<QuizQuestionDef[]> {
+  const { loadQuizBankQuestions } = await import("./quiz-bank.server");
+  return loadQuizBankQuestions(quizId);
 }
 
 async function loadQuizQuestions(s: ReturnType<typeof import("./db.server").sql>, quizId: string) {
@@ -44,8 +47,21 @@ async function loadQuizQuestions(s: ReturnType<typeof import("./db.server").sql>
     SELECT questions_json FROM quizzes WHERE id = ${quizId} LIMIT 1
   `) as { questions_json: string | null }[];
   const fromDb = parseQuestionsJson(rows[0]?.questions_json);
-  if (fromDb.length) return fromDb;
+  if (fromDb.length >= QUIZ_EXAM_SIZE) return fromDb;
   return bankQuestions(quizId);
+}
+
+async function loadDrawQuestions(
+  s: ReturnType<typeof import("./db.server").sql>,
+  quizId: string,
+  uid: string,
+) {
+  const rows = (await s`
+    SELECT questions_json FROM quiz_draws
+    WHERE quiz_id = ${quizId} AND user_unique_id = ${uid}
+    LIMIT 1
+  `) as { questions_json: string | null }[];
+  return parseQuestionsJson(rows[0]?.questions_json);
 }
 
 export const getQuizPlay = createServerFn({ method: "POST" })
@@ -59,11 +75,7 @@ export const getQuizPlay = createServerFn({ method: "POST" })
 
     try {
       const s = await db();
-      const questions = await loadQuizQuestions(s, data.quizId);
-      const play: QuizPlayPayload = {
-        ...base,
-        questions: questions.length ? stripAnswers(questions) : base.questions,
-      };
+      const play: QuizPlayPayload = { ...base, questions: [] };
 
       const { isValidDeviceKey } = await import("./security.server");
       if (isValidDeviceKey(data.deviceKey)) {
@@ -96,6 +108,48 @@ export const getQuizPlay = createServerFn({ method: "POST" })
     }
   });
 
+export const startQuizExam = createServerFn({ method: "POST" })
+  .inputValidator((d: { quizId: string; deviceKey: string }) => {
+    if (!d.quizId?.trim()) throw new Error("quizId required");
+    return { quizId: d.quizId.trim().slice(0, 80), deviceKey: d.deviceKey ?? "" };
+  })
+  .handler(async ({ data }) => {
+    const { isValidDeviceKey, rateLimit, clientIp } = await import("./security.server");
+    if (!isValidDeviceKey(data.deviceKey)) throw new Error("Sign in to start a quiz.");
+    rateLimit(`quiz-start:${data.deviceKey}`, 20, 60_000);
+    rateLimit(`quiz-start-ip:${clientIp()}`, 40, 60_000);
+
+    if (!quizMetaFromBank(data.quizId)) throw new Error("Quiz not found.");
+
+    const s = await db();
+    const profiles = (await s`
+      SELECT unique_id FROM profiles WHERE device_key = ${data.deviceKey} LIMIT 1
+    `) as { unique_id: string }[];
+    const uid = profiles[0]?.unique_id;
+    if (!uid) throw new Error("Create your profile before taking quizzes.");
+
+    const bank = await loadQuizQuestions(s, data.quizId);
+    if (bank.length < QUIZ_EXAM_SIZE) throw new Error("Quiz bank is not ready.");
+
+    const { drawExamQuestions } = await import("./quiz-draw.server");
+    const drawn = drawExamQuestions(bank, QUIZ_EXAM_SIZE);
+    const questionsJson = JSON.stringify(drawn);
+
+    await s`
+      INSERT INTO quiz_draws (quiz_id, user_unique_id, questions_json, created_at)
+      VALUES (${data.quizId}, ${uid}, ${questionsJson}, now())
+      ON CONFLICT (quiz_id, user_unique_id) DO UPDATE SET
+        questions_json = EXCLUDED.questions_json,
+        created_at = now()
+    `;
+
+    return {
+      questions: stripAnswers(drawn),
+      examSize: QUIZ_EXAM_SIZE,
+      bankSize: bank.length,
+    };
+  });
+
 export type QuizSubmitResult = {
   score: number;
   maxScore: number;
@@ -126,7 +180,7 @@ export const submitQuizAttempt = createServerFn({ method: "POST" })
     if (!d.quizId?.trim()) throw new Error("quizId required");
     const answers = d.answers ?? {};
     const keyCount = Object.keys(answers).length;
-    if (keyCount > 80) throw new Error("Too many answers.");
+    if (keyCount > 20) throw new Error("Too many answers.");
     return {
       quizId: d.quizId.trim().slice(0, 80),
       deviceKey: d.deviceKey ?? "",
@@ -140,23 +194,8 @@ export const submitQuizAttempt = createServerFn({ method: "POST" })
     rateLimit(`quiz-submit:${data.deviceKey}`, 12, 60_000);
     rateLimit(`quiz-submit-ip:${clientIp()}`, 24, 60_000);
 
-    const bankEntry = QUIZ_BANK.find((q) => q.id === data.quizId);
-    const questions = bankEntry?.questions ?? [];
-    if (!questions.length) throw new Error("Quiz not found.");
-
-    const validIds = new Set(questions.map((q) => q.id));
-    const sanitizedAnswers: Record<string, QuizAttemptAnswer> = {};
-    for (const [key, value] of Object.entries(data.answers)) {
-      if (validIds.has(key) && value !== undefined) sanitizedAnswers[key] = value;
-    }
-
-    const maxDurationSec = Math.min(
-      Math.max((bankEntry?.minutes ?? 30) * 120, 300),
-      7200,
-    );
-    const durationSec = Math.min(data.durationSec, maxDurationSec);
-    const answersJson = JSON.stringify(sanitizedAnswers);
-    if (answersJson.length > 32_000) throw new Error("Invalid submission.");
+    const meta = bankMeta(data.quizId);
+    if (!meta) throw new Error("Quiz not found.");
 
     const s = await db();
 
@@ -166,10 +205,28 @@ export const submitQuizAttempt = createServerFn({ method: "POST" })
     const uid = profiles[0]?.unique_id;
     if (!uid) throw new Error("Create your profile before taking quizzes.");
 
+    const questions = await loadDrawQuestions(s, data.quizId, uid);
+    if (questions.length < QUIZ_EXAM_SIZE) throw new Error("Start the quiz first to get your 15 questions.");
+
+    const validIds = new Set(questions.map((q) => q.id));
+    const sanitizedAnswers: Record<string, QuizAttemptAnswer> = {};
+    for (const [key, value] of Object.entries(data.answers)) {
+      if (validIds.has(key) && value !== undefined) sanitizedAnswers[key] = value;
+    }
+
+    const maxDurationSec = Math.min(
+      Math.max((meta.minutes ?? 30) * 120, 300),
+      7200,
+    );
+    const durationSec = Math.min(data.durationSec, maxDurationSec);
+    const answersJson = JSON.stringify(sanitizedAnswers);
+    if (answersJson.length > 32_000) throw new Error("Invalid submission.");
+    const drawnJson = JSON.stringify(questions);
+
     const quizRows = (await s`
       SELECT id, COALESCE(coins, 0)::int AS coins FROM quizzes WHERE id = ${data.quizId} LIMIT 1
     `) as { id: string; coins: number }[];
-    const quizCoins = quizRows[0]?.coins ?? bankEntry?.coins ?? 0;
+    const quizCoins = quizRows[0]?.coins ?? meta.coins ?? 0;
 
     const { score, maxScore, breakdown } = gradeQuizAnswers(questions, sanitizedAnswers);
     const pct = maxScore > 0 ? Math.round((score / maxScore) * 100) : 0;
@@ -184,13 +241,13 @@ export const submitQuizAttempt = createServerFn({ method: "POST" })
       await s`
         UPDATE quiz_attempts
         SET score = ${score}, max_score = ${maxScore}, answers_json = ${answersJson},
-            duration_sec = ${durationSec}, created_at = now()
+            duration_sec = ${durationSec}, drawn_json = ${drawnJson}, created_at = now()
         WHERE id = ${existing[0].id}
       `;
     } else {
       await s`
-        INSERT INTO quiz_attempts (id, quiz_id, user_unique_id, device_key, score, max_score, answers_json, duration_sec)
-        VALUES (${attemptId}, ${data.quizId}, ${uid}, ${data.deviceKey}, ${score}, ${maxScore}, ${answersJson}, ${durationSec})
+        INSERT INTO quiz_attempts (id, quiz_id, user_unique_id, device_key, score, max_score, answers_json, duration_sec, drawn_json)
+        VALUES (${attemptId}, ${data.quizId}, ${uid}, ${data.deviceKey}, ${score}, ${maxScore}, ${answersJson}, ${durationSec}, ${drawnJson})
       `;
     }
 
@@ -372,10 +429,6 @@ export const getQuizAttemptReview = createServerFn({ method: "POST" })
     const { isValidDeviceKey } = await import("./security.server");
     if (!isValidDeviceKey(data.deviceKey) || !data.quizId) return null;
 
-    const bankEntry = QUIZ_BANK.find((q) => q.id === data.quizId);
-    const questions = bankEntry?.questions ?? [];
-    if (!questions.length) return null;
-
     const s = await db();
     const profiles = (await s`
       SELECT unique_id FROM profiles WHERE device_key = ${data.deviceKey} LIMIT 1
@@ -384,11 +437,17 @@ export const getQuizAttemptReview = createServerFn({ method: "POST" })
     if (!uid) return null;
 
     const attempts = (await s`
-      SELECT score, max_score, duration_sec, answers_json
+      SELECT score, max_score, duration_sec, answers_json, COALESCE(drawn_json, '[]') AS drawn_json
       FROM quiz_attempts
       WHERE quiz_id = ${data.quizId} AND user_unique_id = ${uid}
       LIMIT 1
-    `) as { score: number; max_score: number; duration_sec: number; answers_json: string }[];
+    `) as {
+      score: number;
+      max_score: number;
+      duration_sec: number;
+      answers_json: string;
+      drawn_json: string;
+    }[];
     if (!attempts[0]) return null;
 
     let answers: Record<string, QuizAttemptAnswer> = {};
@@ -397,6 +456,13 @@ export const getQuizAttemptReview = createServerFn({ method: "POST" })
     } catch {
       answers = {};
     }
+
+    let questions = parseQuestionsJson(attempts[0].drawn_json);
+    if (!questions.length) {
+      const draw = await loadDrawQuestions(s, data.quizId, uid);
+      questions = draw;
+    }
+    if (!questions.length) return null;
 
     const { score, maxScore, breakdown } = gradeQuizAnswers(questions, answers);
     const pct = maxScore > 0 ? Math.round((score / maxScore) * 100) : 0;

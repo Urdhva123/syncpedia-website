@@ -1,12 +1,15 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowUpRight, Clock, MapPin, Briefcase, GraduationCap, ChevronRight } from "lucide-react";
+import { ArrowUpRight, Clock, MapPin, Briefcase, GraduationCap, ChevronRight, Layers } from "lucide-react";
 import { PriceCoinBadges } from "@/components/price-coin-badges";
 import { MobileShell, MobileHeader } from "@/components/mobile-shell";
 import { SocialEmptyState, SocialPillTabs } from "@/components/social-ui";
+import { CyberSyncCohortPanel } from "@/components/cybersync-cohort-panel";
 import { listCourses, listInternshipPostings } from "@/lib/communities.functions";
 import { pageHead } from "@/lib/seo";
+
+type LearnTab = "certifications" | "cohorts" | "internship";
 
 export const Route = createFileRoute("/courses/")({
   head: () =>
@@ -19,7 +22,9 @@ export const Route = createFileRoute("/courses/")({
     tab:
       s.tab === "internship"
         ? ("internship" as const)
-        : ("certifications" as const),
+        : s.tab === "cohorts"
+          ? ("cohorts" as const)
+          : ("certifications" as const),
   }),
   component: LearnPage,
 });
@@ -27,24 +32,30 @@ export const Route = createFileRoute("/courses/")({
 function LearnPage() {
   const { tab } = Route.useSearch();
   const navigate = useNavigate();
-  const setTab = (t: "certifications" | "internship") =>
-    navigate({ to: "/courses", search: { tab: t }, replace: true });
+  const setTab = (t: LearnTab) => navigate({ to: "/courses", search: { tab: t }, replace: true });
 
   const listC = useServerFn(listCourses);
   const listI = useServerFn(listInternshipPostings);
   const coursesQ = useQuery({ queryKey: ["public", "courses"], queryFn: () => listC() });
-  const internshipsQ = useQuery({ queryKey: ["public", "internship-postings"], queryFn: () => listI() });
+  const internshipsQ = useQuery({
+    queryKey: ["public", "internship-postings"],
+    queryFn: () => listI(),
+  });
   const courses = coursesQ.data ?? [];
   const internships = internshipsQ.data ?? [];
 
   return (
     <MobileShell>
       <MobileHeader
-        title={tab === "certifications" ? "Certifications" : "Jobs"}
+        title={
+          tab === "certifications" ? "Certifications" : tab === "cohorts" ? "Cohorts" : "Jobs"
+        }
         subtitle={
           tab === "certifications"
             ? "Industry programs inside your communities"
-            : "Open roles from Syncpedia Admin Jobs"
+            : tab === "cohorts"
+              ? "CyberSync register · exam · scholarships"
+              : "Open roles from Syncpedia Admin Jobs"
         }
       />
 
@@ -57,6 +68,11 @@ function LearnPage() {
               icon: <GraduationCap strokeWidth={1.75} className="h-[14px] w-[14px]" />,
             },
             {
+              id: "cohorts" as const,
+              label: "Cohorts",
+              icon: <Layers strokeWidth={1.75} className="h-[14px] w-[14px]" />,
+            },
+            {
               id: "internship" as const,
               label: "Jobs",
               icon: <Briefcase strokeWidth={1.75} className="h-[14px] w-[14px]" />,
@@ -64,6 +80,7 @@ function LearnPage() {
           ]}
           value={tab}
           onChange={setTab}
+          className="text-[11.5px]"
         />
       </div>
 
@@ -85,7 +102,7 @@ function LearnPage() {
               key={c.id}
               to="/courses/$id"
               params={{ id: c.id }}
-              className="mb-3 block w-full overflow-hidden rounded-[20px] border border-hairline bg-surface text-left shadow-[0_10px_28px_-18px_rgba(0,0,0,0.5)] active:scale-[0.99] transition-transform touch-manipulation"
+              className="mb-3 block w-full overflow-hidden rounded-[24px] border border-[rgba(70,90,140,0.14)] bg-[#fbfcfe] text-left shadow-[0_12px_32px_rgba(55,70,110,0.12)] active:scale-[0.99] transition-transform touch-manipulation"
             >
               {c.image_url ? (
                 <img
@@ -98,7 +115,7 @@ function LearnPage() {
                   }}
                 />
               ) : (
-                <div className="flex h-36 items-center justify-center bg-[linear-gradient(135deg,#2a2a2a_0%,#1c1c1c_55%,#05070a_100%)] text-orange">
+                <div className="flex h-36 items-center justify-center bg-gradient-to-br from-[#eef2ff] via-[#fce7f3] to-[#eef5ff] text-primary">
                   <GraduationCap strokeWidth={1.5} className="h-12 w-12 opacity-90" />
                 </div>
               )}
@@ -106,12 +123,16 @@ function LearnPage() {
                 <div className="text-[11px] uppercase tracking-[0.12em] text-ink-muted">
                   Certification · c/{c.community_slug}
                 </div>
-                <h3 className="mt-1.5 text-[17px] font-semibold tracking-tight text-foreground">{c.title}</h3>
+                <h3 className="mt-1.5 text-[17px] font-semibold tracking-tight text-foreground">
+                  {c.title}
+                </h3>
                 <p className="mt-0.5 text-[12px] text-orange">
                   {c.subtitle || "Professional Certification"}
                 </p>
                 {c.description ? (
-                  <p className="mt-1.5 line-clamp-2 text-[13px] leading-relaxed text-ink-muted">{c.description}</p>
+                  <p className="mt-1.5 line-clamp-2 text-[13px] leading-relaxed text-ink-muted">
+                    {c.description}
+                  </p>
                 ) : null}
                 <div className="mt-3 flex items-center justify-between">
                   <PriceCoinBadges kind="course" amount={c.price} coins={c.coins} />
@@ -124,6 +145,10 @@ function LearnPage() {
             </Link>
           ))}
         </section>
+      ) : tab === "cohorts" ? (
+        <div className="mt-2">
+          <CyberSyncCohortPanel />
+        </div>
       ) : (
         <section className="mt-4 px-5 pb-6">
           {internships.length === 0 ? (
@@ -142,7 +167,7 @@ function LearnPage() {
               key={i.id}
               to="/internships/$id"
               params={{ id: i.id }}
-              className="mb-3 block w-full overflow-hidden rounded-[20px] border border-hairline bg-surface text-left shadow-[0_10px_28px_-18px_rgba(0,0,0,0.5)] active:scale-[0.99] transition-transform touch-manipulation"
+              className="mb-3 block w-full overflow-hidden rounded-[24px] border border-[rgba(70,90,140,0.14)] bg-[#fbfcfe] text-left shadow-[0_12px_32px_rgba(55,70,110,0.12)] active:scale-[0.99] transition-transform touch-manipulation"
             >
               {i.image_url ? (
                 <img src={i.image_url} alt="" className="h-32 w-full object-cover" draggable={false} />
@@ -156,7 +181,9 @@ function LearnPage() {
                   {i.community_slug ? `c/${i.community_slug} · ` : ""}
                   {i.mode}
                 </div>
-                <h3 className="mt-1.5 text-[17px] font-semibold tracking-tight text-foreground">{i.role}</h3>
+                <h3 className="mt-1.5 text-[17px] font-semibold tracking-tight text-foreground">
+                  {i.role}
+                </h3>
                 <p className="text-[13px] text-ink-muted">{i.company}</p>
 
                 <div className="mt-3">

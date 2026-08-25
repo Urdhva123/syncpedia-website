@@ -36,7 +36,7 @@ paymentsWebhookRoutes.post("/payments/webhook", async (req, res, next) => {
       return res.json({ ok: true, skipped: true });
     }
 
-    const { purchase, created } = await upsertPurchaseFromWebhook({
+    const { purchase, created, skipped } = await upsertPurchaseFromWebhook({
       email,
       name: notes.name,
       slug,
@@ -45,6 +45,10 @@ paymentsWebhookRoutes.post("/payments/webhook", async (req, res, next) => {
       paymentId,
       amount: entity.amount,
     });
+
+    if (skipped || !purchase) {
+      return res.json({ ok: true, skipped: true });
+    }
 
     res.json({ ok: true, created, purchaseId: purchase.id });
   } catch (err) {

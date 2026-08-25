@@ -44,7 +44,10 @@
 
       const orderRes = await fetch(`${API()}/api/payments/create-order`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...(user.token ? { Authorization: `Bearer ${user.token}`, "X-Student-Email": user.email } : {}),
+        },
         body: JSON.stringify({
           slug,
           title,
@@ -76,12 +79,12 @@
           try {
             const verifyRes = await fetch(`${API()}/api/payments/verify`, {
               method: "POST",
-              headers: { "Content-Type": "application/json" },
+              headers: {
+                "Content-Type": "application/json",
+                ...(user.token ? { Authorization: `Bearer ${user.token}`, "X-Student-Email": user.email } : {}),
+              },
               body: JSON.stringify({
-                slug,
-                title,
                 email: user.email,
-                name: user.name || "",
                 razorpay_order_id: response.razorpay_order_id,
                 razorpay_payment_id: response.razorpay_payment_id,
                 razorpay_signature: response.razorpay_signature

@@ -6,6 +6,7 @@ import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
 import { useTurnstileToken } from "@/components/contact/useTurnstileToken";
 import { apiPost } from "@/lib/api";
 import { buildLeadAttribution } from "@/lib/lead-attribution";
+import { newMetaEventId, readMetaCookies, trackMetaPixel } from "@/components/MetaPixel";
 import { writeStudentSession, type StudentSession } from "@/lib/session";
 
 const DONE_KEY = "syncpedia_newsletter_done_v1";
@@ -198,15 +199,24 @@ export function NewsletterPopup() {
       extra: { googleLinked },
     });
 
+    const eventId = newMetaEventId();
+    const cookies = readMetaCookies();
+    trackMetaPixel("Lead", { content_name: "newsletter", content_category: "subscribe" }, eventId);
+
     const result = await apiPost<{ ok?: boolean; id?: string }>("/api/leads", {
       type: "newsletter",
       name: cleanName,
       email: cleanEmail,
       phone: cleanPhone,
       source: attr.source,
+      eventId,
+      eventSourceUrl: typeof window !== "undefined" ? window.location.href : "https://www.syncpedia.in",
+      fbp: cookies.fbp,
+      fbc: cookies.fbc,
       details: {
         ...attr.details,
         googleLinked,
+        eventId,
       },
       referrer: attr.referrer,
       userAgent: attr.userAgent,

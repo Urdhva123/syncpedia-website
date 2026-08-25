@@ -1,0 +1,1802 @@
+[
+{
+"id": "q001",
+"type": "mcq",
+"prompt": "What does the command git init do?",
+"options": [
+"Deletes every file in the folder",
+"Uploads the folder to GitHub automatically",
+"Merges two existing branches",
+"Creates a new Git repository in the current folder"
+],
+"answer": 3
+},
+{
+"id": "q002",
+"type": "mcq",
+"prompt": "What does git clone do?",
+"options": [
+"Creates an empty folder with no history",
+"Deletes a remote repository",
+"Copies an existing repository onto your computer",
+"Renames the default branch to origin"
+],
+"answer": 2
+},
+{
+"id": "q003",
+"type": "mcq",
+"prompt": "What is the main purpose of git add?",
+"options": [
+"Stage changes so they can be included in the next commit",
+"Push code to a remote server",
+"Create a new branch",
+"Delete untracked files from disk"
+],
+"answer": 0
+},
+{
+"id": "q004",
+"type": "mcq",
+"prompt": "What does git commit do?",
+"options": [
+"Always uploads files to GitHub by itself",
+"Creates a pull request",
+"Saves a snapshot of staged changes in the repository history",
+"Restores deleted files from the cloud"
+],
+"answer": 2
+},
+{
+"id": "q005",
+"type": "mcq",
+"prompt": "What does git push do?",
+"options": [
+"Sends local commits to a remote repository",
+"Stages all modified files",
+"Downloads the latest commits from a remote",
+"Creates a new local branch"
+],
+"answer": 0
+},
+{
+"id": "q006",
+"type": "mcq",
+"prompt": "What does git pull do?",
+"options": [
+"Deletes the remote repository",
+"Creates a Git tag",
+"Fetches remote changes and integrates them into your current branch",
+"Stages every file in the project"
+],
+"answer": 2
+},
+{
+"id": "q007",
+"type": "mcq",
+"prompt": "What does git status show?",
+"options": [
+"Only the list of GitHub users",
+"Server CPU and memory usage",
+"The full contents of every past commit",
+"The current branch plus which files are changed, staged, or untracked"
+],
+"answer": 3
+},
+{
+"id": "q008",
+"type": "mcq",
+"prompt": "What does git log display?",
+"options": [
+"Docker container logs",
+"The commit history",
+"Only untracked files",
+"Environment variable names"
+],
+"answer": 1
+},
+{
+"id": "q009",
+"type": "mcq",
+"prompt": "What does git diff typically show?",
+"options": [
+"Your SSH private key",
+"Pipeline billing costs",
+"Line-by-line differences between files or commits",
+"The list of GitHub issues"
+],
+"answer": 2
+},
+{
+"id": "q010",
+"type": "mcq",
+"prompt": "A Git commit records which of the following?",
+"options": [
+"Every Docker image on the machine",
+"A snapshot of staged files plus a commit message",
+"The entire operating system",
+"Only the author's account password"
+],
+"answer": 1
+},
+{
+"id": "q011",
+"type": "mcq",
+"prompt": "If git status lists a file as untracked, what does that mean?",
+"options": [
+"The file is a Git tag",
+"Git is not yet tracking that file",
+"The file has been deleted from GitHub",
+"The file currently has a merge conflict"
+],
+"answer": 1
+},
+{
+"id": "q012",
+"type": "mcq",
+"prompt": "Where do commits go when you run git push origin main?",
+"options": [
+"Into a Docker image",
+"Into the .gitignore file",
+"To the main branch on the remote named origin",
+"Into a YAML file only"
+],
+"answer": 2
+},
+{
+"id": "q013",
+"type": "mcq",
+"prompt": "What are staged files?",
+"options": [
+"Files that Git will ignore forever",
+"Files that have been added and are ready to be committed",
+"Files that have been permanently deleted from disk",
+"Files stored only as GitHub Issues"
+],
+"answer": 1
+},
+{
+"id": "q014",
+"type": "mcq",
+"prompt": "What is a Git branch?",
+"options": [
+"A YAML list of servers",
+"A type of Docker container",
+"A monitoring dashboard",
+"A movable pointer to commits, used to develop work separately"
+],
+"answer": 3
+},
+{
+"id": "q015",
+"type": "mcq",
+"prompt": "What does git branch feature-login do?",
+"options": [
+"Builds a Docker image",
+"Pushes the project to GitHub",
+"Deletes the main branch",
+"Creates a new branch named feature-login"
+],
+"answer": 3
+},
+{
+"id": "q016",
+"type": "mcq",
+"prompt": "What does git merge do?",
+"options": [
+"Combines changes from one branch into another",
+"Deletes all local branches",
+"Adds every file to .gitignore",
+"Creates a new remote named merge"
+],
+"answer": 0
+},
+{
+"id": "q017",
+"type": "mcq",
+"prompt": "git checkout and git switch are commonly used to:",
+"options": [
+"Move to another branch",
+"Install Docker",
+"Write a YAML pipeline",
+"Set environment variables"
+],
+"answer": 0
+},
+{
+"id": "q018",
+"type": "mcq",
+"prompt": "In many new Git repositories, the default branch is named:",
+"options": [
+"main",
+"docker",
+"yaml",
+"devops"
+],
+"answer": 0
+},
+{
+"id": "q019",
+"type": "mcq",
+"prompt": "Why do teams use branches?",
+"options": [
+"To hide Git from GitHub",
+"To store passwords in YAML",
+"To replace the need for commits",
+"So people can work on features without immediately changing the shared main code"
+],
+"answer": 3
+},
+{
+"id": "q020",
+"type": "mcq",
+"prompt": "After you create a new branch, what should you typically do next?",
+"options": [
+"Stop using git add",
+"Delete the repository",
+"Convert the branch into a Docker image",
+"Switch to that branch and make commits on it"
+],
+"answer": 3
+},
+{
+"id": "q021",
+"type": "mcq",
+"prompt": "Merging a feature branch into main means:",
+"options": [
+"Creating a container from YAML",
+"Bringing the feature branch's changes into main",
+"Cloning GitHub itself",
+"Deleting main forever"
+],
+"answer": 1
+},
+{
+"id": "q022",
+"type": "mcq",
+"prompt": "What does git switch main do?",
+"options": [
+"Checks out the main branch",
+"Starts a CI job named main",
+"Creates a tag named main",
+"Renames the origin remote"
+],
+"answer": 0
+},
+{
+"id": "q023",
+"type": "mcq",
+"prompt": "What does git branch show when you run it with no extra arguments?",
+"options": [
+"Your local branches",
+"All Docker images",
+"Environment variables",
+"CI secret values"
+],
+"answer": 0
+},
+{
+"id": "q024",
+"type": "mcq",
+"prompt": "In Git, what is a remote?",
+"options": [
+"A YAML comment",
+"A Docker volume",
+"A local untracked file",
+"A named link to another copy of the repository, often on a server"
+],
+"answer": 3
+},
+{
+"id": "q025",
+"type": "mcq",
+"prompt": "What is the most common default remote name?",
+"options": [
+"yaml",
+"masterfile",
+"origin",
+"docker"
+],
+"answer": 2
+},
+{
+"id": "q026",
+"type": "mcq",
+"prompt": "What does git remote -v show?",
+"options": [
+"Pipeline duration",
+"Container IDs",
+"Commit messages only",
+"Remote names and their URLs"
+],
+"answer": 3
+},
+{
+"id": "q027",
+"type": "mcq",
+"prompt": "The remote named origin usually points to:",
+"options": [
+"Your local staging area",
+"The latest stash entry",
+"A monitoring agent",
+"The main remote repository you cloned from or first pushed to"
+],
+"answer": 3
+},
+{
+"id": "q028",
+"type": "mcq",
+"prompt": "Can one Git repository have more than one remote?",
+"options": [
+"Yes, by adding remotes with different names",
+"No, Git allows only origin",
+"Only if Docker is installed",
+"Only inside YAML files"
+],
+"answer": 0
+},
+{
+"id": "q029",
+"type": "mcq",
+"prompt": "GitHub, GitLab, and Bitbucket are examples of:",
+"options": [
+"Programming languages",
+"Hosting platforms for Git repositories",
+"Replacements for Docker",
+"Linux kernels"
+],
+"answer": 1
+},
+{
+"id": "q030",
+"type": "mcq",
+"prompt": "GitLab is best described as:",
+"options": [
+"A CSS framework",
+"A desktop operating system",
+"A database engine",
+"A Git hosting platform that often includes built-in CI/CD tools"
+],
+"answer": 3
+},
+{
+"id": "q031",
+"type": "mcq",
+"prompt": "Bitbucket is:",
+"options": [
+"A Linux command that deletes Git",
+"A Python web server",
+"A Docker base operating system",
+"A Git hosting service, often used with Atlassian tools such as Jira"
+],
+"answer": 3
+},
+{
+"id": "q032",
+"type": "mcq",
+"prompt": "Hosting a project on GitHub mainly helps teams:",
+"options": [
+"Share code, review changes, and collaborate from different places",
+"Avoid making commits",
+"Skip using branches",
+"Replace all programming languages"
+],
+"answer": 0
+},
+{
+"id": "q033",
+"type": "mcq",
+"prompt": "What does a .gitignore file list?",
+"options": [
+"Files and patterns that Git should not track",
+"Only CI test results",
+"Docker image layers",
+"All commit messages"
+],
+"answer": 0
+},
+{
+"id": "q034",
+"type": "mcq",
+"prompt": "Which items are commonly listed in .gitignore?",
+"options": [
+"The source files you want teammates to share",
+"The project license file in most projects",
+"The README.md file in most projects",
+"Secrets, build output, and local editor junk"
+],
+"answer": 3
+},
+{
+"id": "q035",
+"type": "mcq",
+"prompt": "README.md is usually:",
+"options": [
+"The Docker daemon process",
+"Git's hidden binary database",
+"A project introduction written in Markdown",
+"A store for CI secrets"
+],
+"answer": 2
+},
+{
+"id": "q036",
+"type": "mcq",
+"prompt": "If a file is already tracked, adding its name to .gitignore will:",
+"options": [
+"Delete the GitHub repository",
+"Not stop tracking it automatically; you must untrack it first",
+"Rebuild every Docker image",
+"Convert YAML files to JSON"
+],
+"answer": 1
+},
+{
+"id": "q037",
+"type": "mcq",
+"prompt": "A helpful README often includes:",
+"options": [
+"Only monitoring alert IDs",
+"Only container IDs",
+"Only your Git password",
+"What the project does and how to run it"
+],
+"answer": 3
+},
+{
+"id": "q038",
+"type": "mcq",
+"prompt": "A good commit message should:",
+"options": [
+"Contain your account password",
+"Be a random string of numbers",
+"Be empty whenever possible",
+"Clearly describe what changed and why"
+],
+"answer": 3
+},
+{
+"id": "q039",
+"type": "mcq",
+"prompt": "Which is the best example of a useful commit message?",
+"options": [
+"files",
+"update",
+"Fix login button alignment on the homepage",
+"asdf"
+],
+"answer": 2
+},
+{
+"id": "q040",
+"type": "mcq",
+"prompt": "What does git commit -m \"Fix typo in README\" do?",
+"options": [
+"Pushes the repository to origin",
+"Adds README to .gitignore",
+"Creates a commit with that message",
+"Clones a remote repository"
+],
+"answer": 2
+},
+{
+"id": "q041",
+"type": "mcq",
+"prompt": "In Git, HEAD usually refers to:",
+"options": [
+"The Docker daemon",
+"The GitHub homepage",
+"The current commit you are on, often the tip of the current branch",
+"The first key in a YAML file"
+],
+"answer": 2
+},
+{
+"id": "q042",
+"type": "mcq",
+"prompt": "What is the working tree (working directory)?",
+"options": [
+"Only CI log files",
+"Only Docker image layers",
+"The actual project files you see and edit on disk",
+"Only the remote named origin"
+],
+"answer": 2
+},
+{
+"id": "q043",
+"type": "mcq",
+"prompt": "What is the staging area (also called the index)?",
+"options": [
+"The place Git stores changes that are ready to be committed",
+"A monitoring metric",
+"A GitHub user permission",
+"A Kubernetes cluster"
+],
+"answer": 0
+},
+{
+"id": "q044",
+"type": "mcq",
+"prompt": "Which set of states can a file have in Git?",
+"options": [
+"Untracked, modified, staged, or committed",
+"HTTP, HTTPS, FTP, or SSH only",
+"Agile, Scrum, Kanban, or Waterfall only",
+"Compiled, interpreted, assembled, or linked only"
+],
+"answer": 0
+},
+{
+"id": "q045",
+"type": "mcq",
+"prompt": "If you edit a file after you have already staged it, git status will often show:",
+"options": [
+"That YAML is required to continue",
+"That Git has been uninstalled",
+"A Docker daemon error",
+"Both staged content and new unstaged edits for that file"
+],
+"answer": 3
+},
+{
+"id": "q046",
+"type": "mcq",
+"prompt": "When does a merge conflict happen?",
+"options": [
+"When Git cannot automatically combine overlapping changes to the same lines",
+"Whenever you create a README",
+"Whenever you run git status",
+"Whenever you list branches"
+],
+"answer": 0
+},
+{
+"id": "q047",
+"type": "mcq",
+"prompt": "Conflict markers that Git inserts into a file often look like:",
+"options": [
+"Docker FROM and RUN lines",
+"HTML opening and closing tags",
+"TODO, FIXME, and XXX only",
+"<<<<<<<, =======, and >>>>>>>"
+],
+"answer": 3
+},
+{
+"id": "q048",
+"type": "mcq",
+"prompt": "After you fix a merge conflict, you usually:",
+"options": [
+"Convert the repository to YAML",
+"Stage the resolved files and complete the merge commit",
+"Delete the .git folder",
+"Uninstall Git"
+],
+"answer": 1
+},
+{
+"id": "q049",
+"type": "mcq",
+"prompt": "Merge conflicts are more likely when:",
+"options": [
+"Nobody on the team uses Git",
+"Only one person ever commits",
+"Two people change the same part of the same file",
+"Every file is listed in .gitignore"
+],
+"answer": 2
+},
+{
+"id": "q050",
+"type": "mcq",
+"prompt": "What is a fork of a repository?",
+"options": [
+"A server-side copy under your account, often used to propose changes",
+"A local-only stash entry",
+"A monitoring probe",
+"A YAML list of steps"
+],
+"answer": 0
+},
+{
+"id": "q051",
+"type": "mcq",
+"prompt": "What is the main difference between a fork and a clone?",
+"options": [
+"A fork deletes history; a clone deletes remotes",
+"A fork works only with Docker projects",
+"They are the exact same Git command",
+"A fork copies the repo on the hosting site; a clone copies it to your computer"
+],
+"answer": 3
+},
+{
+"id": "q052",
+"type": "mcq",
+"prompt": "After you fork a project on GitHub, a common next step is:",
+"options": [
+"Convert the Git repo to SVN",
+"Clone your fork, make changes, then open a pull request",
+"Format the hard drive",
+"Delete the origin remote immediately"
+],
+"answer": 1
+},
+{
+"id": "q053",
+"type": "mcq",
+"prompt": "What is a pull request (PR)?",
+"options": [
+"A request to merge your changes into another branch or repository",
+"A YAML syntax checker",
+"A command that runs git pull twice",
+"A Docker container restart"
+],
+"answer": 0
+},
+{
+"id": "q054",
+"type": "mcq",
+"prompt": "What is a merge request (MR)?",
+"options": [
+"A special git clone option",
+"An environment variable",
+"A type of Docker image",
+"GitLab's name for a request to merge changes, similar to a GitHub pull request"
+],
+"answer": 3
+},
+{
+"id": "q055",
+"type": "mcq",
+"prompt": "Why are pull requests useful?",
+"options": [
+"They hide all commit history",
+"They replace the need for Git",
+"They turn off CI pipelines",
+"They let teammates review code before it is merged"
+],
+"answer": 3
+},
+{
+"id": "q056",
+"type": "mcq",
+"prompt": "A typical pull request includes:",
+"options": [
+"The entire .git folder as an email attachment",
+"Your GitHub password",
+"Only a production rollback plan",
+"A description of the change and the commits you want merged"
+],
+"answer": 3
+},
+{
+"id": "q057",
+"type": "mcq",
+"prompt": "What is git tag commonly used for?",
+"options": [
+"Marking a specific commit, such as a release version",
+"Starting a container",
+"Setting user.name",
+"Hiding untracked files"
+],
+"answer": 0
+},
+{
+"id": "q058",
+"type": "mcq",
+"prompt": "A tag such as v1.0.0 usually represents:",
+"options": [
+"A Docker network",
+"A named snapshot of the code at a release",
+"An Agile meeting",
+"A YAML boolean value"
+],
+"answer": 1
+},
+{
+"id": "q059",
+"type": "mcq",
+"prompt": "What is git stash used for?",
+"options": [
+"Deleting the remote named origin",
+"Creating a GitHub organization",
+"Deploying to production",
+"Temporarily shelving uncommitted changes"
+],
+"answer": 3
+},
+{
+"id": "q060",
+"type": "mcq",
+"prompt": "After a successful git stash, your working tree typically:",
+"options": [
+"Creates a new tag",
+"Pushes commits automatically",
+"No longer shows those shelved changes until you apply the stash",
+"Deletes the entire repository"
+],
+"answer": 2
+},
+{
+"id": "q061",
+"type": "mcq",
+"prompt": "What does git stash pop do?",
+"options": [
+"Ignores all files",
+"Applies the most recent stash and removes it from the stash list",
+"Clones origin again",
+"Runs git init"
+],
+"answer": 1
+},
+{
+"id": "q062",
+"type": "mcq",
+"prompt": "How do tags differ from branches?",
+"options": [
+"Branches are not allowed to have names",
+"Tags store Docker images",
+"Tags replace remotes",
+"A tag usually stays on one commit; a branch moves as you add commits"
+],
+"answer": 3
+},
+{
+"id": "q063",
+"type": "mcq",
+"prompt": "What does git revert do?",
+"options": [
+"Creates a Docker image",
+"Fixes YAML indentation",
+"Creates a new commit that undoes a previous commit",
+"Uninstalls Git from the computer"
+],
+"answer": 2
+},
+{
+"id": "q064",
+"type": "mcq",
+"prompt": "A simple way to think of git reset is:",
+"options": [
+"It only writes README files",
+"It can move HEAD and change what is committed or staged, so use it with care",
+"It only clones remotes",
+"It only creates tags"
+],
+"answer": 1
+},
+{
+"id": "q065",
+"type": "mcq",
+"prompt": "If a commit is already shared with teammates, a safer undo is usually:",
+"options": [
+"Running git init again",
+"Reformatting the disk",
+"Deleting the .git folder",
+"git revert"
+],
+"answer": 3
+},
+{
+"id": "q066",
+"type": "mcq",
+"prompt": "Using git reset on commits you already pushed can:",
+"options": [
+"Rewrite history and surprise teammates, so it should be used carefully",
+"Always be safer than git revert",
+"Install GitHub on the server",
+"Start CI/CD automatically"
+],
+"answer": 0
+},
+{
+"id": "q067",
+"type": "mcq",
+"prompt": "Which sentence best compares revert and reset?",
+"options": [
+"Revert only works inside Docker",
+"Reset only works on GitHub",
+"The two commands are identical",
+"Revert adds an undo commit; reset moves the branch pointer"
+],
+"answer": 3
+},
+{
+"id": "q068",
+"type": "mcq",
+"prompt": "What does git config user.name set?",
+"options": [
+"The default Docker image",
+"The name recorded on your commits",
+"The remote URL",
+"The YAML parser"
+],
+"answer": 1
+},
+{
+"id": "q069",
+"type": "mcq",
+"prompt": "What does git config user.email set?",
+"options": [
+"Your GitHub password",
+"The email recorded on your commits",
+"The monitoring webhook",
+"The CI API token"
+],
+"answer": 1
+},
+{
+"id": "q070",
+"type": "mcq",
+"prompt": "What does the --global flag mean in git config --global user.name?",
+"options": [
+"Apply it to only one file",
+"Apply the setting for your user account on this computer",
+"Apply it only to YAML files",
+"Apply it only inside Docker"
+],
+"answer": 1
+},
+{
+"id": "q071",
+"type": "mcq",
+"prompt": "When you clone with HTTPS, the remote URL typically:",
+"options": [
+"Converts the repository to SVN",
+"Works only over telnet",
+"Requires you to disable Git",
+"Starts with https:// and uses a password, token, or credential helper"
+],
+"answer": 3
+},
+{
+"id": "q072",
+"type": "mcq",
+"prompt": "When you clone with SSH, the remote URL typically looks like:",
+"options": [
+"A YAML file used as the password",
+"git@github.com:user/repo.git and uses an SSH key",
+"An FTP address only",
+"A Docker protocol URL"
+],
+"answer": 1
+},
+{
+"id": "q073",
+"type": "mcq",
+"prompt": "A practical benefit of SSH for Git is:",
+"options": [
+"It deletes commit history",
+"You can authenticate with a key instead of typing a password every time",
+"It is the only way to write a README",
+"It replaces GitHub"
+],
+"answer": 1
+},
+{
+"id": "q074",
+"type": "mcq",
+"prompt": "HTTPS and SSH, in Git, are:",
+"options": [
+"Two Docker image types",
+"Two common ways to connect your local Git to a remote host",
+"Two Git branching strategies",
+"Two Agile events"
+],
+"answer": 1
+},
+{
+"id": "q075",
+"type": "mcq",
+"prompt": "DevOps is best described as:",
+"options": [
+"A programming language",
+"A single Git command",
+"A culture and set of practices that bring development and operations together",
+"A type of hard drive"
+],
+"answer": 2
+},
+{
+"id": "q076",
+"type": "mcq",
+"prompt": "A main goal of DevOps is to:",
+"options": [
+"Eliminate all testing",
+"Stop monitoring production",
+"Deliver software faster and more reliably",
+"Avoid version control"
+],
+"answer": 2
+},
+{
+"id": "q077",
+"type": "mcq",
+"prompt": "DevOps encourages which of the following?",
+"options": [
+"Manual-only deployments forever",
+"Hiding code from operations",
+"Never using Git",
+"Automation, collaboration, and continuous improvement"
+],
+"answer": 3
+},
+{
+"id": "q078",
+"type": "mcq",
+"prompt": "In a DevOps culture, developers and operations typically:",
+"options": [
+"Use completely unrelated tools on purpose",
+"Never talk to each other",
+"Avoid CI/CD",
+"Share responsibility for building and running software"
+],
+"answer": 3
+},
+{
+"id": "q079",
+"type": "mcq",
+"prompt": "Which statement about DevOps is most accurate?",
+"options": [
+"DevOps has nothing to do with automation",
+"DevOps has nothing to do with CI/CD",
+"DevOps is not just one tool you install or only a job title",
+"DevOps has nothing to do with teamwork"
+],
+"answer": 2
+},
+{
+"id": "q080",
+"type": "mcq",
+"prompt": "In CI/CD, CI usually stands for:",
+"options": [
+"Continuous Integration",
+"Computer Internet",
+"Container Instance only",
+"Code Indentation"
+],
+"answer": 0
+},
+{
+"id": "q081",
+"type": "mcq",
+"prompt": "In CI/CD, CD usually stands for:",
+"options": [
+"Code Deletion",
+"Continuous Delivery or Continuous Deployment",
+"Compact Disk",
+"Container Directory only"
+],
+"answer": 1
+},
+{
+"id": "q082",
+"type": "mcq",
+"prompt": "Continuous Integration means:",
+"options": [
+"Ignoring failing tests on purpose",
+"Frequently combining code and automatically building and testing it",
+"Deploying only once a year",
+"Never committing changes"
+],
+"answer": 1
+},
+{
+"id": "q083",
+"type": "mcq",
+"prompt": "Continuous Delivery means:",
+"options": [
+"Software stays in a releasable state, often with a person approving production",
+"Writing YAML without using Git",
+"Avoiding automated tests",
+"Deleting Git remotes every day"
+],
+"answer": 0
+},
+{
+"id": "q084",
+"type": "mcq",
+"prompt": "Continuous Deployment means:",
+"options": [
+"Monitoring is turned off",
+"Nobody deploys software",
+"Docker is not allowed",
+"Changes that pass the pipeline can go to production automatically"
+],
+"answer": 3
+},
+{
+"id": "q085",
+"type": "mcq",
+"prompt": "CI/CD helps teams mainly by:",
+"options": [
+"Removing the need for Git",
+"Catching problems early and shipping updates more often",
+"Making README files unnecessary",
+"Replacing all programmers"
+],
+"answer": 1
+},
+{
+"id": "q086",
+"type": "mcq",
+"prompt": "A CI/CD pipeline is:",
+"options": [
+"An automated sequence of steps such as build, test, and deploy",
+"A Docker Desktop theme",
+"A Git branch that cannot be merged",
+"A type of README heading"
+],
+"answer": 0
+},
+{
+"id": "q087",
+"type": "mcq",
+"prompt": "The build stage of a pipeline usually:",
+"options": [
+"Only creates Git tags",
+"Only edits .gitignore",
+"Compiles or packages the application",
+"Only writes commit messages"
+],
+"answer": 2
+},
+{
+"id": "q088",
+"type": "mcq",
+"prompt": "The test stage of a pipeline usually:",
+"options": [
+"Runs automated tests to check that the software works",
+"Creates a fork",
+"Deletes the repository",
+"Sets git user.name"
+],
+"answer": 0
+},
+{
+"id": "q089",
+"type": "mcq",
+"prompt": "The deploy stage of a pipeline usually:",
+"options": [
+"Releases the application to an environment such as staging or production",
+"Lists git remotes",
+"Initializes a new Git repo",
+"Stashes local changes"
+],
+"answer": 0
+},
+{
+"id": "q090",
+"type": "mcq",
+"prompt": "If automated tests fail in a pipeline, a common result is:",
+"options": [
+"Docker uninstalls itself",
+"Git reverts every commit on your laptop",
+"The pipeline stops and the change is not deployed",
+"YAML is converted to JSON"
+],
+"answer": 2
+},
+{
+"id": "q091",
+"type": "mcq",
+"prompt": "In Docker, what is an image?",
+"options": [
+"A YAML boolean value",
+"A running process on your computer",
+"A packaged template that contains what is needed to run an app",
+"A Git commit message"
+],
+"answer": 2
+},
+{
+"id": "q092",
+"type": "mcq",
+"prompt": "In Docker, what is a container?",
+"options": [
+"A Git remote named origin",
+"A running (or runnable) instance created from an image",
+"The recipe file used to build an image",
+"A pull request template"
+],
+"answer": 1
+},
+{
+"id": "q093",
+"type": "mcq",
+"prompt": "Which statement correctly compares a Docker image and a container?",
+"options": [
+"An image is the blueprint; a container is a running copy of that blueprint",
+"A container is the blueprint; an image is a running copy",
+"Images can run, but containers cannot",
+"They are two names for the same Git command"
+],
+"answer": 0
+},
+{
+"id": "q094",
+"type": "mcq",
+"prompt": "A Dockerfile is used to:",
+"options": [
+"Describe the steps for building a Docker image",
+"Create a Git branch",
+"Open a pull request",
+"Set git user.email"
+],
+"answer": 0
+},
+{
+"id": "q095",
+"type": "mcq",
+"prompt": "The command docker run typically:",
+"options": [
+"Merges two branches",
+"Writes a README",
+"Starts a container from an image",
+"Creates a Git tag"
+],
+"answer": 2
+},
+{
+"id": "q096",
+"type": "mcq",
+"prompt": "Why do teams use Docker in DevOps?",
+"options": [
+"It deletes the need for tests",
+"It replaces Git completely",
+"It packages an app and its dependencies so it can run the same way in different places",
+"It is only used to write commit messages"
+],
+"answer": 2
+},
+{
+"id": "q097",
+"type": "mcq",
+"prompt": "YAML is best described as:",
+"options": [
+"A Docker image type",
+"A Git command for merging",
+"A replacement for SSH keys",
+"A human-readable format often used for configuration files"
+],
+"answer": 3
+},
+{
+"id": "q098",
+"type": "mcq",
+"prompt": "Which of the following is a common use of YAML?",
+"options": [
+"Defining CI/CD pipeline steps in a config file",
+"Storing the Git object database",
+"Creating SSH key pairs",
+"Replacing git commit"
+],
+"answer": 0
+},
+{
+"id": "q099",
+"type": "mcq",
+"prompt": "In YAML, which of these matters most for structure?",
+"options": [
+"Using only capital letters",
+"Ending every line with a semicolon",
+"Indentation and spacing",
+"Wrapping every value in HTML tags"
+],
+"answer": 2
+},
+{
+"id": "q100",
+"type": "mcq",
+"prompt": "A simple YAML pair looks like:",
+"options": [
+"git add .",
+"SELECT * FROM users",
+"docker run",
+"name: value"
+],
+"answer": 3
+},
+{
+"id": "q101",
+"type": "mcq",
+"prompt": "What is an environment variable?",
+"options": [
+"A named value the operating system or app can read for configuration",
+"A YAML comment",
+"A Git branch that cannot be merged",
+"A Docker layer that never changes"
+],
+"answer": 0
+},
+{
+"id": "q102",
+"type": "mcq",
+"prompt": "Why do apps use environment variables?",
+"options": [
+"To delete Docker images automatically",
+"To replace git clone",
+"To change settings such as URLs or keys without editing source code",
+"To create merge conflicts on purpose"
+],
+"answer": 2
+},
+{
+"id": "q103",
+"type": "mcq",
+"prompt": "Which is a safer practice for secrets such as API keys?",
+"options": [
+"Keep them in environment variables or a secret store, not in Git commits",
+"Commit them in README.md",
+"Put them in a public GitHub Gist",
+"Write them in the Dockerfile as public labels only"
+],
+"answer": 0
+},
+{
+"id": "q104",
+"type": "mcq",
+"prompt": "Development, staging, and production often have:",
+"options": [
+"Different environment variable values for the same app",
+"Identical public passwords in every README",
+"Different Git commands that cannot share a repo",
+"No need for version control"
+],
+"answer": 0
+},
+{
+"id": "q105",
+"type": "mcq",
+"prompt": "What is monitoring in DevOps?",
+"options": [
+"Creating a .gitignore file",
+"Writing the first git commit only",
+"Naming a Docker image",
+"Watching systems for health, errors, and performance"
+],
+"answer": 3
+},
+{
+"id": "q106",
+"type": "mcq",
+"prompt": "Which items are common monitoring signals?",
+"options": [
+"Logs, metrics, and alerts",
+"README headings only",
+"Commit messages, tags, and stashes only",
+"YAML indentation only"
+],
+"answer": 0
+},
+{
+"id": "q107",
+"type": "mcq",
+"prompt": "Why do teams set up alerts?",
+"options": [
+"So people are notified when something looks unhealthy",
+"To skip writing tests",
+"To avoid using remotes",
+"To replace git pull"
+],
+"answer": 0
+},
+{
+"id": "q108",
+"type": "mcq",
+"prompt": "Monitoring is most useful:",
+"options": [
+"After software is running, to see if it stays healthy",
+"Only before any code exists",
+"Only for writing Dockerfiles",
+"Only while typing git init"
+],
+"answer": 0
+},
+{
+"id": "q109",
+"type": "mcq",
+"prompt": "Infrastructure as Code (IaC) means:",
+"options": [
+"Writing application features in a README only",
+"Clicking in a cloud console with no saved history",
+"Defining servers and other infrastructure in files that can be versioned",
+"Stashing local Git changes"
+],
+"answer": 2
+},
+{
+"id": "q110",
+"type": "mcq",
+"prompt": "A benefit of Infrastructure as Code is:",
+"options": [
+"Git is no longer needed",
+"Tests are never required",
+"Environments can be created in a repeatable, reviewable way",
+"Rollbacks become impossible"
+],
+"answer": 2
+},
+{
+"id": "q111",
+"type": "mcq",
+"prompt": "Which of the following is an example of an IaC-style tool or approach?",
+"options": [
+"git stash",
+"A handwritten sticky note of server names only",
+"Terraform or cloud templates stored in Git",
+"git status"
+],
+"answer": 2
+},
+{
+"id": "q112",
+"type": "mcq",
+"prompt": "IaC files are often stored in Git so that:",
+"options": [
+"Environment variables stop working",
+"Docker cannot run",
+"Infrastructure changes can be reviewed like application code",
+"CI pipelines cannot start"
+],
+"answer": 2
+},
+{
+"id": "q113",
+"type": "mcq",
+"prompt": "Agile is mainly about:",
+"options": [
+"Operating production servers only",
+"Writing Dockerfiles only",
+"Creating Git tags only",
+"Delivering software in small, iterative pieces with frequent feedback"
+],
+"answer": 3
+},
+{
+"id": "q114",
+"type": "mcq",
+"prompt": "How do Agile and DevOps relate?",
+"options": [
+"Agile focuses on how teams build in iterations; DevOps focuses on delivering and running software",
+"DevOps replaces Agile meetings with YAML only",
+"They are the same Git command",
+"They cannot be used on the same project"
+],
+"answer": 0
+},
+{
+"id": "q115",
+"type": "mcq",
+"prompt": "Which statement about Agile and DevOps is true?",
+"options": [
+"DevOps forbids using branches",
+"Agile and DevOps often work well together",
+"You must choose only Agile or only DevOps",
+"Agile forbids using Git"
+],
+"answer": 1
+},
+{
+"id": "q116",
+"type": "mcq",
+"prompt": "Scrum and Kanban are closer to:",
+"options": [
+"Git remote protocols",
+"Agile ways of organizing work",
+"Docker image formats",
+"YAML data types"
+],
+"answer": 1
+},
+{
+"id": "q117",
+"type": "mcq",
+"prompt": "In CI/CD, an artifact is usually:",
+"options": [
+"An untracked local editor setting",
+"A file produced by a build, such as a package, zip, or image",
+"A merge conflict marker",
+"A git stash entry"
+],
+"answer": 1
+},
+{
+"id": "q118",
+"type": "mcq",
+"prompt": "Where are build artifacts often stored?",
+"options": [
+"Only as a Git tag name with no files",
+"In an artifact repository or registry so they can be deployed later",
+"Only in a commit message",
+"Only inside .gitignore"
+],
+"answer": 1
+},
+{
+"id": "q119",
+"type": "mcq",
+"prompt": "What does a rollback do?",
+"options": [
+"Creates a new empty Git repository",
+"Converts YAML into a pull request",
+"Deletes all Docker images forever",
+"Returns a system to a previous working version after a bad change"
+],
+"answer": 3
+},
+{
+"id": "q120",
+"type": "mcq",
+"prompt": "Teams plan for rollback because: Section B — True or False Questions 121–180  ·  Mark True or False",
+"options": [
+"CI pipelines never fail",
+"Monitoring makes rollback unnecessary",
+"Git cannot store commit history",
+"A deploy might fail, and they need a safe way to undo it"
+],
+"answer": 3
+},
+{
+"id": "q121",
+"type": "true_false",
+"prompt": "git init creates a new Git repository.",
+"answer": true
+},
+{
+"id": "q122",
+"type": "true_false",
+"prompt": "git clone deletes the remote repository.",
+"answer": false
+},
+{
+"id": "q123",
+"type": "true_false",
+"prompt": "git add stages changes for the next commit.",
+"answer": true
+},
+{
+"id": "q124",
+"type": "true_false",
+"prompt": "git commit always uploads files to GitHub by itself.",
+"answer": false
+},
+{
+"id": "q125",
+"type": "true_false",
+"prompt": "git push sends local commits to a remote.",
+"answer": true
+},
+{
+"id": "q126",
+"type": "true_false",
+"prompt": "git pull is used to create a brand-new empty repository.",
+"answer": false
+},
+{
+"id": "q127",
+"type": "true_false",
+"prompt": "git status shows the current working tree and staging state.",
+"answer": true
+},
+{
+"id": "q128",
+"type": "true_false",
+"prompt": "git log shows only Docker container logs.",
+"answer": false
+},
+{
+"id": "q129",
+"type": "true_false",
+"prompt": "git diff is used to create a new empty repository.",
+"answer": false
+},
+{
+"id": "q130",
+"type": "true_false",
+"prompt": "A branch lets you work on changes separately from main.",
+"answer": true
+},
+{
+"id": "q131",
+"type": "true_false",
+"prompt": "git merge always deletes both branches when it finishes.",
+"answer": false
+},
+{
+"id": "q132",
+"type": "true_false",
+"prompt": "git switch can change which branch you are on.",
+"answer": true
+},
+{
+"id": "q133",
+"type": "true_false",
+"prompt": "origin is the Git command that deletes all branches.",
+"answer": false
+},
+{
+"id": "q134",
+"type": "true_false",
+"prompt": "GitHub is a Git hosting platform.",
+"answer": true
+},
+{
+"id": "q135",
+"type": "true_false",
+"prompt": "GitLab cannot store Git repositories.",
+"answer": false
+},
+{
+"id": "q136",
+"type": "true_false",
+"prompt": "Bitbucket is a spreadsheet tool, not a Git host.",
+"answer": false
+},
+{
+"id": "q137",
+"type": "true_false",
+"prompt": ".gitignore tells Git which files not to track.",
+"answer": true
+},
+{
+"id": "q138",
+"type": "true_false",
+"prompt": "A README is Git's hidden binary database.",
+"answer": false
+},
+{
+"id": "q139",
+"type": "true_false",
+"prompt": "Commit messages should be clear and useful.",
+"answer": true
+},
+{
+"id": "q140",
+"type": "true_false",
+"prompt": "HEAD is the name of the GitHub homepage.",
+"answer": false
+},
+{
+"id": "q141",
+"type": "true_false",
+"prompt": "The staging area holds changes that are ready to commit.",
+"answer": true
+},
+{
+"id": "q142",
+"type": "true_false",
+"prompt": "The working tree is only the remote named origin.",
+"answer": false
+},
+{
+"id": "q143",
+"type": "true_false",
+"prompt": "Merge conflicts can happen when two edits overlap.",
+"answer": true
+},
+{
+"id": "q144",
+"type": "true_false",
+"prompt": "A fork and a clone are exactly the same thing.",
+"answer": false
+},
+{
+"id": "q145",
+"type": "true_false",
+"prompt": "A pull request proposes merging your changes.",
+"answer": true
+},
+{
+"id": "q146",
+"type": "true_false",
+"prompt": "GitLab calls a similar review a merge request.",
+"answer": true
+},
+{
+"id": "q147",
+"type": "true_false",
+"prompt": "git tag can mark a release commit.",
+"answer": true
+},
+{
+"id": "q148",
+"type": "true_false",
+"prompt": "git stash permanently deletes your uncommitted work.",
+"answer": false
+},
+{
+"id": "q149",
+"type": "true_false",
+"prompt": "git revert creates a new commit that undoes a change.",
+"answer": true
+},
+{
+"id": "q150",
+"type": "true_false",
+"prompt": "git reset should be used carefully on history that others already have.",
+"answer": true
+},
+{
+"id": "q151",
+"type": "true_false",
+"prompt": "git config user.name sets the default Docker image tag.",
+"answer": false
+},
+{
+"id": "q152",
+"type": "true_false",
+"prompt": "HTTPS and SSH are two common ways to talk to a Git remote.",
+"answer": true
+},
+{
+"id": "q153",
+"type": "true_false",
+"prompt": "DevOps is only the name of a programming language.",
+"answer": false
+},
+{
+"id": "q154",
+"type": "true_false",
+"prompt": "CI stands for Compact Internet.",
+"answer": false
+},
+{
+"id": "q155",
+"type": "true_false",
+"prompt": "A pipeline can build, test, and deploy software.",
+"answer": true
+},
+{
+"id": "q156",
+"type": "true_false",
+"prompt": "A Docker image is a running instance of a container.",
+"answer": false
+},
+{
+"id": "q157",
+"type": "true_false",
+"prompt": "YAML is a Git command for merging branches.",
+"answer": false
+},
+{
+"id": "q158",
+"type": "true_false",
+"prompt": "Environment variables can hold config such as API keys outside source code.",
+"answer": true
+},
+{
+"id": "q159",
+"type": "true_false",
+"prompt": "Monitoring is the same thing as running git init.",
+"answer": false
+},
+{
+"id": "q160",
+"type": "true_false",
+"prompt": "Infrastructure as Code means managing infrastructure with files, often in Git.",
+"answer": true
+},
+{
+"id": "q161",
+"type": "true_false",
+"prompt": "Agile and DevOps are unrelated and never used together.",
+"answer": false
+},
+{
+"id": "q162",
+"type": "true_false",
+"prompt": "An artifact is an untracked local editor setting.",
+"answer": false
+},
+{
+"id": "q163",
+"type": "true_false",
+"prompt": "Rollback means returning to a previous working version.",
+"answer": true
+},
+{
+"id": "q164",
+"type": "true_false",
+"prompt": "You should force-push after every ordinary commit.",
+"answer": false
+},
+{
+"id": "q165",
+"type": "true_false",
+"prompt": "git commit never allows a message.",
+"answer": false
+},
+{
+"id": "q166",
+"type": "true_false",
+"prompt": "A Docker container runs from an image.",
+"answer": true
+},
+{
+"id": "q167",
+"type": "true_false",
+"prompt": "CD can mean Continuous Delivery or Continuous Deployment.",
+"answer": true
+},
+{
+"id": "q168",
+"type": "true_false",
+"prompt": ".gitignore is the file used to write the project README.",
+"answer": false
+},
+{
+"id": "q169",
+"type": "true_false",
+"prompt": "A remote named origin can only exist on GitHub, not GitLab or Bitbucket.",
+"answer": false
+},
+{
+"id": "q170",
+"type": "true_false",
+"prompt": "Pulling before you push helps you get other people's latest commits.",
+"answer": true
+},
+{
+"id": "q171",
+"type": "true_false",
+"prompt": "A tag usually moves forward with every new commit the way a branch does.",
+"answer": false
+},
+{
+"id": "q172",
+"type": "true_false",
+"prompt": "Stash is useful when you need to switch branches with unfinished work.",
+"answer": true
+},
+{
+"id": "q173",
+"type": "true_false",
+"prompt": "YAML structure depends on indentation.",
+"answer": true
+},
+{
+"id": "q174",
+"type": "true_false",
+"prompt": "It is a good idea to commit production secrets into public Git history.",
+"answer": false
+},
+{
+"id": "q175",
+"type": "true_false",
+"prompt": "Terraform and cloud templates are examples of Infrastructure as Code tools.",
+"answer": true
+},
+{
+"id": "q176",
+"type": "true_false",
+"prompt": "DevOps means you can skip automated tests.",
+"answer": false
+},
+{
+"id": "q177",
+"type": "true_false",
+"prompt": "A failed pipeline test should usually stop a bad deploy.",
+"answer": true
+},
+{
+"id": "q178",
+"type": "true_false",
+"prompt": "Clone copies a repo to your machine; fork copies it on the hosting site.",
+"answer": true
+},
+{
+"id": "q179",
+"type": "true_false",
+"prompt": "git checkout can be used to switch branches.",
+"answer": true
+},
+{
+"id": "q180",
+"type": "true_false",
+"prompt": "Monitoring is only useful before the first deploy and never after.",
+"answer": false
+}
+]

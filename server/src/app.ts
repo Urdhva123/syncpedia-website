@@ -10,6 +10,7 @@ import { applicationsRoutes } from "./routes/applications.routes.js";
 import { authRoutes } from "./routes/auth.routes.js";
 import { leadsRoutes } from "./routes/leads.routes.js";
 import { jobsRoutes } from "./routes/jobs.routes.js";
+import { gigsRoutes } from "./routes/gigs.routes.js";
 import { jobSourcesRoutes } from "./routes/job-sources.routes.js";
 import { reelsRoutes } from "./routes/reels.routes.js";
 import { adminRoutes } from "./routes/admin.routes.js";
@@ -20,6 +21,7 @@ import { turnstileRoutes } from "./routes/turnstile.routes.js";
 import { studentsRoutes } from "./routes/students.routes.js";
 import { roadmapRoutes } from "./routes/roadmap.routes.js";
 import { agentsRoutes } from "./routes/agents.routes.js";
+import { cybersyncRoutes } from "./routes/cybersync.routes.js";
 
 /** Apps API Express app (port APPS_API_PORT). */
 export function createAppsApp(): Express {
@@ -39,7 +41,7 @@ export function createAppsApp(): Express {
     res.setHeader("Access-Control-Allow-Origin", origin);
     res.setHeader(
       "Access-Control-Allow-Headers",
-      "Content-Type, Authorization, X-Applicant-Token, X-Student-Email",
+      "Content-Type, Authorization, X-Applicant-Token, X-Student-Email, X-API-Key",
     );
     res.setHeader("Access-Control-Allow-Methods", "GET,POST,PATCH,PUT,DELETE,OPTIONS");
     res.setHeader("X-Content-Type-Options", "nosniff");
@@ -66,8 +68,10 @@ export function createAppsApp(): Express {
   app.use("/api", studentsRoutes);
   app.use("/api", roadmapRoutes);
   app.use("/api", agentsRoutes);
+  app.use("/api", cybersyncRoutes);
   app.use("/api", leadsRoutes);
   app.use("/api", jobsRoutes);
+  app.use("/api", gigsRoutes);
   app.use("/api", jobSourcesRoutes);
   app.use("/api", reelsRoutes);
   app.use("/api", adminRoutes);

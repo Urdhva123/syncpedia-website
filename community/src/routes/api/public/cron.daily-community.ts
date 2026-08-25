@@ -14,7 +14,9 @@ export const Route = createFileRoute("/api/public/cron/daily-community")({
           const { ensureLegacyPostComments } = await import("@/lib/comments.server");
           const result = await runDailyVirtualCommunity(s);
           await ensureLegacyPostComments(s);
-          return Response.json({ ok: true, ...result });
+          const { purgeInactiveNewUsers } = await import("@/lib/activity-retention.server");
+          const purge = await purgeInactiveNewUsers(s);
+          return Response.json({ ok: true, ...result, purge });
         } catch (e) {
           return Response.json(
             { ok: false, error: e instanceof Error ? e.message : String(e) },

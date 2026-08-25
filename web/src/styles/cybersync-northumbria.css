@@ -1,0 +1,684 @@
+/* === CyberSync Northumbria B&W theme (full init) ===
+   Reference: https://london.northumbria.ac.uk/
+   Font: Montserrat (closest free match to their Azo Sans)
+*/
+
+.cs-nu-font,
+.cs-nu-font .cs-root,
+.cs-root.cs-theme-nu {
+  --font-cs-nu: "Montserrat", Arial, Helvetica, sans-serif;
+  --cs-ink: #111111;
+  --cs-paper: #ffffff;
+  --cs-surface: #ffffff;
+  --cs-surface-2: #f2f2f2;
+  --cs-lime: #000000;
+  --cs-orange: #111111;
+  --cs-muted: #555555;
+  --cs-line: rgba(0, 0, 0, 0.14);
+  --cs-card: #ffffff;
+  --cs-glow: transparent;
+  --cs-glow-orange: transparent;
+  --cs-on-accent: #ffffff;
+  color: var(--cs-ink);
+  background: #ffffff;
+  font-family: var(--font-cs-nu), "Montserrat", Arial, Helvetica, sans-serif !important;
+  font-size: 15px;
+  line-height: 1.55;
+  letter-spacing: 0;
+  -webkit-font-smoothing: antialiased;
+}
+
+.cs-nu-font *,
+.cs-nu-font *::before,
+.cs-nu-font *::after,
+.cs-theme-nu *,
+.cs-theme-nu *::before,
+.cs-theme-nu *::after {
+  font-family: inherit !important;
+}
+
+.cs-root.cs-theme-nu::before {
+  display: none !important;
+}
+
+/* Hide legacy chrome */
+.cs-theme-nu .cs-mobile-nav-strip,
+.cs-theme-nu .cs-site-header {
+  display: none !important;
+}
+
+/* ---------- Top utility bar ---------- */
+.cs-nu-topbar {
+  background: #ffffff;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+  color: #111111;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.cs-nu-topbar-inner,
+.cs-nu-bar {
+  width: min(1140px, calc(100% - 40px));
+  margin-left: auto;
+  margin-right: auto;
+  box-sizing: border-box;
+}
+
+.cs-nu-topbar-inner {
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* One single header row: logo | CyberSync | nav | CTAs */
+.cs-nu-bar {
+  position: relative;
+  min-height: 72px;
+  height: 72px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0;
+}
+
+.cs-nu-bar .cs-brand {
+  display: inline-flex;
+  align-items: center;
+  align-self: stretch;
+  text-decoration: none;
+  flex-shrink: 0;
+  height: 100%;
+  padding: 8px 0;
+  box-sizing: border-box;
+}
+
+.cs-nu-bar .cs-brand-lockup {
+  height: 100%;
+  width: auto;
+  max-height: none;
+  max-width: min(340px, 32vw);
+  object-fit: contain;
+  object-position: left center;
+  display: block;
+}
+
+.cs-nu-brand-divider {
+  width: 1px;
+  height: 36px;
+  background: rgba(255, 255, 255, 0.45);
+  flex-shrink: 0;
+}
+
+.cs-nu-brand-tag {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #ffffff;
+  flex-shrink: 0;
+  margin-right: 4px;
+}
+
+.cs-nu-main-menu {
+  display: flex;
+  align-items: stretch;
+  flex-wrap: nowrap;
+  gap: 0;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  flex: none;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  justify-content: center;
+}
+
+.cs-nu-item {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  height: 100%;
+}
+
+.cs-nu-item-trigger {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: #ffffff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  padding: 0 14px;
+  min-height: 72px;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+}
+
+.cs-nu-header-ctas {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-shrink: 0;
+  margin: 0 0 0 auto;
+  padding: 0;
+  height: 100%;
+}
+
+.cs-nu-header-ctas .cs-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  height: 36px;
+  margin: 0;
+  line-height: 1;
+  font-size: 13px;
+}
+
+.cs-nu-header-ctas .cs-action-mentor {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  color: #ffffff;
+  border-radius: 0;
+  box-shadow: none;
+  text-transform: none;
+  font-weight: 700;
+  padding: 0 16px;
+}
+
+.cs-nu-header-ctas .cs-action-mentor:hover {
+  background: #ffffff;
+  color: #000000;
+}
+
+.cs-nu-header-ctas .cs-action-cta {
+  background: #ffffff;
+  color: #000000;
+  border: 1px solid #ffffff;
+  border-radius: 0;
+  box-shadow: none;
+  text-transform: none;
+  font-weight: 700;
+  padding: 0 16px;
+  gap: 6px;
+}
+
+.cs-nu-bar .cs-menu-toggle {
+  display: none;
+  margin-left: auto;
+}
+
+.cs-nu-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cs-nu-topbar-link {
+  color: #111111;
+  text-decoration: none;
+  padding: 6px 4px;
+}
+
+.cs-nu-topbar-link:hover {
+  text-decoration: underline;
+}
+
+.cs-nu-topbar-search {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 28px;
+  padding: 0 12px;
+  background: #000000;
+  color: #ffffff !important;
+  text-decoration: none;
+  font-weight: 700;
+  border-radius: 0;
+}
+
+/* ---------- Black brand + menu (shared shell width set above) ---------- */
+.cs-nu-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: #000000;
+  color: #ffffff;
+}
+
+.cs-nu-item:hover > .cs-nu-item-trigger,
+.cs-nu-item.is-open > .cs-nu-item-trigger,
+.cs-nu-item.is-active > .cs-nu-item-trigger {
+  background: #ffffff;
+  color: #000000;
+}
+
+/* Apply / nav dropdown — light panel flush under white active tab (Northumbria) */
+.cs-nu-dropdown {
+  list-style: none;
+  margin: 0;
+  padding: 10px 0;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  min-width: 260px;
+  background: #e5e5e5;
+  box-shadow: none;
+  border: 0;
+  display: none;
+  z-index: 70;
+}
+
+.cs-nu-item.is-apply .cs-nu-dropdown {
+  min-width: 280px;
+}
+
+.cs-nu-item:hover > .cs-nu-dropdown,
+.cs-nu-item.is-open > .cs-nu-dropdown,
+.cs-nu-dropdown.is-open {
+  display: block;
+}
+
+.cs-nu-dropdown a {
+  display: block;
+  padding: 12px 20px;
+  color: #111111 !important;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.cs-nu-dropdown a:hover {
+  background: #ffffff;
+  color: #000000 !important;
+}
+
+.cs-nu-header-ctas .cs-action-cta:hover {
+  background: #000000;
+  color: #ffffff;
+  border-color: #ffffff;
+  transform: none;
+}
+
+.cs-nav-mobile-actions {
+  display: none;
+}
+
+.cs-nu-mobile-sub {
+  display: none;
+}
+
+/* ---------- Type / buttons / forms / tables ---------- */
+.cs-theme-nu h1,
+.cs-theme-nu h2,
+.cs-theme-nu h3,
+.cs-theme-nu h4,
+.cs-theme-nu .cs-hero h1,
+.cs-theme-nu .cs-section h2 {
+  font-family: inherit !important;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #111111;
+}
+
+.cs-theme-nu .cs-kicker {
+  color: #111111;
+  letter-spacing: 0.12em;
+  font-weight: 700;
+}
+
+.cs-theme-nu .cs-hero h1 em,
+.cs-theme-nu .cs-section h2 em,
+.cs-theme-nu em {
+  color: #000000;
+  text-shadow: none;
+  font-style: normal;
+}
+
+.cs-theme-nu .cs-btn {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  letter-spacing: 0.04em;
+  font-weight: 700;
+}
+
+.cs-theme-nu .cs-btn:hover {
+  transform: none;
+}
+
+.cs-theme-nu .cs-btn-lime,
+.cs-theme-nu .cs-btn-primary,
+.cs-theme-nu .cs-btn-orange {
+  background: #000000 !important;
+  color: #ffffff !important;
+  border: 1px solid #000000 !important;
+}
+
+.cs-theme-nu .cs-btn-lime:hover,
+.cs-theme-nu .cs-btn-primary:hover,
+.cs-theme-nu .cs-btn-orange:hover {
+  background: #ffffff !important;
+  color: #000000 !important;
+  border-color: #000000 !important;
+}
+
+.cs-theme-nu .cs-btn-ghost {
+  background: #ffffff !important;
+  color: #000000 !important;
+  border: 1px solid #000000 !important;
+  border-radius: 0 !important;
+}
+
+.cs-theme-nu .cs-btn-ghost:hover {
+  background: #000000 !important;
+  color: #ffffff !important;
+}
+
+.cs-theme-nu input,
+.cs-theme-nu select,
+.cs-theme-nu textarea,
+.cs-theme-nu .cs-filters input,
+.cs-theme-nu .cs-filters select,
+.cs-theme-nu .cs-form input,
+.cs-theme-nu .cs-form select,
+.cs-theme-nu .cs-form textarea {
+  border-radius: 0 !important;
+  border: 1px solid rgba(0, 0, 0, 0.22) !important;
+  background: #ffffff !important;
+  color: #111111 !important;
+  box-shadow: none !important;
+  font-family: inherit !important;
+}
+
+.cs-theme-nu input:focus,
+.cs-theme-nu select:focus,
+.cs-theme-nu textarea:focus {
+  outline: 2px solid #000000;
+  outline-offset: 0;
+  border-color: #000000 !important;
+}
+
+.cs-theme-nu .cs-table-wrap,
+.cs-theme-nu .cs-card,
+.cs-theme-nu .cs-panel,
+.cs-theme-nu .cs-status,
+.cs-theme-nu .cs-empty,
+.cs-theme-nu .cs-filters,
+.cs-theme-nu .cs-form {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+.cs-theme-nu .cs-table-wrap,
+.cs-theme-nu .cs-card,
+.cs-theme-nu .cs-panel {
+  border: 1px solid rgba(0, 0, 0, 0.14);
+  background: #ffffff;
+}
+
+.cs-theme-nu .cs-table th {
+  background: #f2f2f2 !important;
+  color: #111111 !important;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.cs-theme-nu .cs-table a {
+  color: #000000 !important;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  font-weight: 700;
+}
+
+/* ---------- Footer ---------- */
+.cs-theme-nu .cs-footer {
+  background: #000000;
+  color: rgba(255, 255, 255, 0.72);
+  border-top: 0;
+  padding: 36px 0 20px;
+}
+
+.cs-theme-nu .cs-footer-brand strong,
+.cs-theme-nu .cs-footer strong,
+.cs-theme-nu .cs-footer p {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.cs-theme-nu .cs-footer-credit {
+  color: rgba(255, 255, 255, 0.4);
+  opacity: 1;
+}
+
+.cs-nu-footer-cols {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  margin: 18px 0 14px;
+}
+
+.cs-nu-footer-cols strong {
+  display: block;
+  margin-bottom: 10px;
+  color: #ffffff !important;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.cs-nu-footer-cols a {
+  display: block;
+  color: rgba(255, 255, 255, 0.78) !important;
+  text-decoration: none;
+  font-size: 13px;
+  padding: 4px 0;
+}
+
+.cs-nu-footer-cols a:hover {
+  color: #ffffff !important;
+  text-decoration: underline;
+}
+
+/* ---------- Mobile ---------- */
+@media (max-width: 900px) {
+  .cs-nu-topbar-inner,
+  .cs-nu-bar {
+    width: calc(100% - 28px);
+  }
+
+  .cs-nu-topbar-inner {
+    min-height: 36px;
+    font-size: 11px;
+  }
+
+  .cs-nu-bar {
+    min-height: 64px;
+    height: 64px;
+    gap: 10px;
+  }
+
+  .cs-nu-bar .cs-brand {
+    padding: 6px 0;
+  }
+
+  .cs-nu-bar .cs-brand-lockup {
+    max-width: min(220px, 55vw);
+  }
+
+  .cs-nu-brand-tag {
+    font-size: 11px;
+    margin-right: 0;
+  }
+
+  .cs-nu-brand-divider {
+    height: 28px;
+  }
+
+  .cs-nu-item-trigger {
+    min-height: 64px;
+  }
+
+  .cs-nu-bar .cs-menu-toggle {
+    display: grid;
+    place-content: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    border-radius: 0;
+    background: transparent;
+    gap: 5px;
+    padding: 0;
+    cursor: pointer;
+    margin-left: auto;
+  }
+
+  .cs-nu-bar .cs-menu-toggle span {
+    display: block;
+    width: 18px;
+    height: 2px;
+    background: #ffffff;
+  }
+
+  .cs-nu-bar .cs-menu-toggle.is-open span:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+  }
+  .cs-nu-bar .cs-menu-toggle.is-open span:nth-child(2) {
+    opacity: 0;
+  }
+  .cs-nu-bar .cs-menu-toggle.is-open span:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+  }
+
+  .cs-nu-header-ctas {
+    display: none;
+  }
+
+  .cs-nu-main-menu {
+    display: none;
+  }
+
+  .cs-nu-main-menu.open {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    position: fixed;
+    inset: 0;
+    top: 96px;
+    z-index: 55;
+    background: #ffffff;
+    padding: 12px 16px 28px;
+    overflow-y: auto;
+    gap: 0;
+    height: auto;
+  }
+
+  .cs-nu-item {
+    display: block;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  }
+
+  .cs-nu-item-trigger {
+    width: 100%;
+    justify-content: space-between;
+    color: #111111;
+    padding: 16px 8px;
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  .cs-nu-item-trigger::after {
+    content: ">";
+    color: #111111;
+    font-size: 16px;
+  }
+
+  .cs-nu-item:hover > .cs-nu-item-trigger,
+  .cs-nu-item.is-open > .cs-nu-item-trigger,
+  .cs-nu-item.is-active > .cs-nu-item-trigger {
+    background: #f2f2f2;
+    color: #000000;
+  }
+
+  .cs-nu-dropdown {
+    display: none !important;
+  }
+
+  .cs-nu-mobile-sub {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .cs-nu-back {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    text-align: left;
+    font: inherit;
+    font-weight: 700;
+    font-size: 15px;
+    color: #111111;
+    padding: 10px 4px 14px;
+    cursor: pointer;
+  }
+
+  .cs-nu-mobile-sub-title {
+    margin: 0 0 8px;
+    padding: 0 4px;
+    font-size: 18px;
+    font-weight: 800;
+    color: #111111;
+  }
+
+  .cs-nu-mobile-sub a {
+    display: block;
+    padding: 14px 8px;
+    color: #111111 !important;
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 600;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  }
+
+  .cs-nav-mobile-actions {
+    display: grid;
+    gap: 10px;
+    margin-top: 18px;
+  }
+
+  .cs-nav-mobile-actions .cs-btn {
+    width: 100%;
+    min-height: 48px;
+    border-radius: 0 !important;
+  }
+
+  .cs-nav-mobile-actions .cs-action-mentor {
+    background: #ffffff;
+    color: #000000;
+    border: 1px solid #000000;
+  }
+
+  .cs-nav-mobile-actions .cs-action-cta {
+    background: #000000;
+    color: #ffffff;
+    border: 1px solid #000000;
+  }
+
+  .cs-nu-footer-cols {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+}

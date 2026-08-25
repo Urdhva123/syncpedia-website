@@ -1,0 +1,1802 @@
+[
+{
+"id": "q001",
+"type": "mcq",
+"prompt": "In REST, which statement best describes a resource versus a representation?",
+"options": [
+"A resource is an abstract entity identified by a URI; a representation is a snapshot of that entity in a media type such as JSON.",
+"A resource is an HTTP method; a representation is the status code.",
+"A resource and a representation are interchangeable names for an OpenAPI path item.",
+"A resource is always a database row; a representation is its primary key."
+],
+"answer": 0
+},
+{
+"id": "q002",
+"type": "mcq",
+"prompt": "Which set of HTTP methods is defined as both safe and idempotent?",
+"options": [
+"PUT and DELETE",
+"POST and PATCH",
+"GET, HEAD, and OPTIONS",
+"CONNECT and TRACE only"
+],
+"answer": 2
+},
+{
+"id": "q003",
+"type": "mcq",
+"prompt": "Why is PUT considered idempotent while a typical POST to a collection is not?",
+"options": [
+"POST is buffered by intermediaries, so the origin never sees duplicates.",
+"PUT always returns 204; POST always returns 201.",
+"Repeating the same PUT to a target URI leaves the resource in the same state; repeating POST can create additional resources or extra side effects.",
+"PUT cannot create resources, so retries are harmless by definition."
+],
+"answer": 2
+},
+{
+"id": "q004",
+"type": "mcq",
+"prompt": "Which description of PATCH is most accurate?",
+"options": [
+"PATCH is a safe method because it only updates metadata.",
+"PATCH is an alias for PUT defined in HTTP/2.",
+"PATCH must replace the entire resource and is therefore always idempotent.",
+"PATCH applies a partial modification; whether it is idempotent depends on the patch format and server semantics."
+],
+"answer": 3
+},
+{
+"id": "q005",
+"type": "mcq",
+"prompt": "A client PUTs a complete representation to /items/42 and the server creates that resource for the first time. The most appropriate success status is:",
+"options": [
+"202 Accepted, because all writes are asynchronous.",
+"204 No Content, because PUT must never return a body or Location.",
+"201 Created, typically with a Location (or Content-Location) identifying the new resource.",
+"200 OK with no further signaling, because PUT never creates."
+],
+"answer": 2
+},
+{
+"id": "q006",
+"type": "mcq",
+"prompt": "When is 202 Accepted the most appropriate success code?",
+"options": [
+"The resource was created synchronously and is immediately available.",
+"The request has been accepted for asynchronous processing and may not be completed yet.",
+"The cached representation is still valid.",
+"The client exceeded its quota but the request was queued indefinitely without acknowledgment."
+],
+"answer": 1
+},
+{
+"id": "q007",
+"type": "mcq",
+"prompt": "A successful DELETE (or PUT) that has nothing useful to return in the body should typically use:",
+"options": [
+"410 Gone even when the delete just succeeded",
+"204 No Content",
+"205 Reset Content, which is required after every mutation",
+"302 Found to the collection"
+],
+"answer": 1
+},
+{
+"id": "q008",
+"type": "mcq",
+"prompt": "A conditional GET with If-None-Match matching the current ETag should result in:",
+"options": [
+"412 Precondition Failed, because GET must not use validators",
+"204 No Content, which is the cache-hit code for APIs",
+"200 OK with a full body so caches stay warm",
+"304 Not Modified, typically with no body"
+],
+"answer": 3
+},
+{
+"id": "q009",
+"type": "mcq",
+"prompt": "How should a server typically distinguish 400 Bad Request from 422 Unprocessable Entity in a JSON API?",
+"options": [
+"400 is for malformed syntax (invalid JSON); 422 is often used when JSON is well-formed but semantically invalid.",
+"They are identical; 422 is only legal in SOAP.",
+"422 is for rate limits; 400 is for missing Accept headers.",
+"400 means the client is unauthenticated; 422 means it is forbidden."
+],
+"answer": 0
+},
+{
+"id": "q010",
+"type": "mcq",
+"prompt": "Which statement correctly contrasts 401 Unauthorized and 403 Forbidden?",
+"options": [
+"401 means the client is authenticated but not allowed; 403 means credentials were never sent.",
+"Both mean the same thing; 401 is the REST name and 403 is the SOAP name.",
+"401 means authentication is missing or failed (often with WWW-Authenticate); 403 means the identity is known but not permitted to perform the action.",
+"403 is only for CSRF failures; 401 is only for expired JWTs."
+],
+"answer": 2
+},
+{
+"id": "q011",
+"type": "mcq",
+"prompt": "When is 410 Gone more appropriate than 404 Not Found?",
+"options": [
+"The request used the wrong Content-Type.",
+"The resource never existed and the client should retry with POST.",
+"The resource previously existed and has been permanently removed; clients should stop requesting that URI.",
+"The server is overloaded and wants the client to back off."
+],
+"answer": 2
+},
+{
+"id": "q012",
+"type": "mcq",
+"prompt": "Optimistic concurrency: a client PUTs with If-Match of an outdated ETag. The server should respond:",
+"options": [
+"304 Not Modified",
+"202 Accepted and enqueue a merge",
+"409 Conflict or 412 Precondition Failed, indicating the current state does not match the precondition",
+"200 OK and silently overwrite, because PUT is idempotent"
+],
+"answer": 2
+},
+{
+"id": "q013",
+"type": "mcq",
+"prompt": "Which 4xx status specifically signals that the client has exceeded a rate limit?",
+"options": [
+"408 Request Timeout",
+"429 Too Many Requests, often with Retry-After",
+"451 Unavailable For Legal Reasons",
+"400 Bad Request"
+],
+"answer": 1
+},
+{
+"id": "q014",
+"type": "mcq",
+"prompt": "How do 502 Bad Gateway and 504 Gateway Timeout differ?",
+"options": [
+"502 means the upstream returned an invalid response; 504 means the gateway timed out waiting for upstream.",
+"They are aliases; both mean the origin process crashed.",
+"504 is a client error; 502 is used only by CDNs.",
+"502 means TLS failed; 504 means DNS failed."
+],
+"answer": 0
+},
+{
+"id": "q015",
+"type": "mcq",
+"prompt": "503 Service Unavailable is the best fit when:",
+"options": [
+"The client used HTTP/1.0.",
+"The named resource was deleted last year.",
+"The server (or a required dependency) is temporarily unable to handle the request, such as overload or maintenance.",
+"The JSON body failed schema validation."
+],
+"answer": 2
+},
+{
+"id": "q016",
+"type": "mcq",
+"prompt": "HATEOAS, as a REST constraint, primarily means:",
+"options": [
+"APIs must not use JSON.",
+"Servers store the client's application state in a session cookie.",
+"Every response must be HTML with embedded JavaScript.",
+"Clients discover available next actions from hypermedia links in representations rather than hard-coding URI templates."
+],
+"answer": 3
+},
+{
+"id": "q017",
+"type": "mcq",
+"prompt": "REST's statelessness constraint requires that:",
+"options": [
+"Each request contains all information needed to understand it; the server does not rely on stored client session context.",
+"WebSockets are forbidden.",
+"Load balancers cannot use health checks.",
+"The server never stores any data at all."
+],
+"answer": 0
+},
+{
+"id": "q018",
+"type": "mcq",
+"prompt": "Which description of SOAP is most accurate compared with typical REST/JSON APIs?",
+"options": [
+"SOAP is a binary protocol that requires HTTP/2 and Protocol Buffers.",
+"SOAP is an XML messaging protocol with a formal envelope, often described by WSDL, and is not limited to HTTP as a transport.",
+"SOAP forbids schemas and relies on HATEOAS.",
+"SOAP is simply REST with an XML Content-Type."
+],
+"answer": 1
+},
+{
+"id": "q019",
+"type": "mcq",
+"prompt": "A GraphQL query's main practical advantage over a fixed REST resource graph is:",
+"options": [
+"GraphQL responses cannot contain nested objects.",
+"Clients specify exactly the fields they need, reducing over-fetching and under-fetching in a single round trip.",
+"GraphQL is always cached by CDNs more easily than GET.",
+"GraphQL eliminates the N+1 problem by definition."
+],
+"answer": 1
+},
+{
+"id": "q020",
+"type": "mcq",
+"prompt": "Why do GraphQL servers often need DataLoader-style batching?",
+"options": [
+"HTTP/2 multiplexing is illegal for GraphQL.",
+"The GraphQL spec forbids JOIN-like selection sets.",
+"Protocol Buffers cannot encode lists.",
+"Naive per-field resolvers can issue an N+1 query pattern against the database."
+],
+"answer": 3
+},
+{
+"id": "q021",
+"type": "mcq",
+"prompt": "Compared with REST GET, why is HTTP caching for GraphQL often harder?",
+"options": [
+"Most GraphQL operations are POSTs to a single endpoint, so URL-based shared caches see little variation to key on.",
+"GraphQL responses are never JSON.",
+"CDNs are forbidden from caching any API traffic.",
+"GraphQL cannot use TLS."
+],
+"answer": 0
+},
+{
+"id": "q022",
+"type": "mcq",
+"prompt": "gRPC's typical wire stack is:",
+"options": [
+"HTTP/1.1 and XML envelopes",
+"SMTP and MIME multipart",
+"HTTP/2 (or HTTP/3 in newer stacks) with Protocol Buffer binary messages, including streaming RPCs",
+"WebSocket text frames with JSON-RPC 1.0 only"
+],
+"answer": 2
+},
+{
+"id": "q023",
+"type": "mcq",
+"prompt": "You need strict, versioned contracts, WS-Security, and XML tooling across an enterprise service bus. Which style is the most historically natural fit?",
+"options": [
+"gRPC-Web without protobufs",
+"Public GraphQL with no schema",
+"SOAP/WSDL",
+"Ad-hoc HTTP with no Content-Type"
+],
+"answer": 2
+},
+{
+"id": "q024",
+"type": "mcq",
+"prompt": "Low-latency internal service-to-service calls with strong typing and optional streaming point most strongly to:",
+"options": [
+"gRPC",
+"XML-RPC with CGI",
+"SOAP 1.1 over SMTP",
+"Polling a public REST collection every 10 ms"
+],
+"answer": 0
+},
+{
+"id": "q025",
+"type": "mcq",
+"prompt": "JSON compared with XML for API payloads is generally:",
+"options": [
+"Unable to represent arrays or nested objects.",
+"Typically more compact and closer to in-memory objects; XML is stronger at mixed content, attributes, and XSD-style schemas.",
+"Encrypted by default, unlike XML.",
+"More verbose, with mandatory namespaces and mixed content."
+],
+"answer": 1
+},
+{
+"id": "q026",
+"type": "mcq",
+"prompt": "Content negotiation using Accept: application/json versus Accept: application/xml is an example of:",
+"options": [
+"TLS termination",
+"The client stating which representation media types it can handle",
+"OAuth2 token introspection",
+"Sharding by content type"
+],
+"answer": 1
+},
+{
+"id": "q027",
+"type": "mcq",
+"prompt": "OpenAPI (Swagger) is best described as:",
+"options": [
+"A message broker protocol competing with Kafka.",
+"A runtime API gateway that enforces rate limits.",
+"A machine-readable contract describing paths, operations, schemas, and security, used for documentation, codegen, and validation.",
+"A replacement for TLS certificates."
+],
+"answer": 2
+},
+{
+"id": "q028",
+"type": "mcq",
+"prompt": "A dangerous drift risk with OpenAPI is:",
+"options": [
+"YAML is illegal in OpenAPI 3.",
+"OpenAPI forbids documenting OAuth2.",
+"The spec cannot describe query parameters.",
+"The published contract diverges from the running implementation, so generated clients and gateways enforce the wrong behavior."
+],
+"answer": 3
+},
+{
+"id": "q029",
+"type": "mcq",
+"prompt": "URI versioning (/v1/orders) compared with media-type versioning (Accept: application/vnd.api+json; version=2) is typically:",
+"options": [
+"More visible in logs and cache keys, but it proliferates routes and can freeze old URLs.",
+"The only versioning approach allowed by HTTP.",
+"Incompatible with TLS.",
+"Harder for caches and CDNs to key, because the path never changes."
+],
+"answer": 0
+},
+{
+"id": "q030",
+"type": "mcq",
+"prompt": "Which API change is most clearly a breaking change for existing JSON clients?",
+"options": [
+"Adding a new optional response field.",
+"Adding a new endpoint.",
+"Removing or renaming a field that clients already depend on, or changing a field's type.",
+"Documenting an existing field more clearly."
+],
+"answer": 2
+},
+{
+"id": "q031",
+"type": "mcq",
+"prompt": "OFFSET/LIMIT pagination is problematic under concurrent inserts because:",
+"options": [
+"Cursors cannot be stored in databases.",
+"SQL cannot express LIMIT.",
+"Rows can be skipped or duplicated as the result set shifts; large OFFSET also forces the database to scan and discard many rows.",
+"It requires HTTP/2."
+],
+"answer": 2
+},
+{
+"id": "q032",
+"type": "mcq",
+"prompt": "Keyset (cursor) pagination typically pages by:",
+"options": [
+"Random sampling of primary keys",
+"Always fetching the entire table into the API process",
+"SELECT * without ORDER BY",
+"A stable sort key (and unique tie-breaker) such as (created_at, id) rather than row offset"
+],
+"answer": 3
+},
+{
+"id": "q033",
+"type": "mcq",
+"prompt": "Token-bucket rate limiting differs from a classic leaky bucket in that a token bucket:",
+"options": [
+"Allows bursts up to the bucket capacity while refilling at a steady rate.",
+"Can only be applied at L4, never L7.",
+"Replaces TCP congestion control on the client.",
+"Forbids any burst above the long-term rate."
+],
+"answer": 0
+},
+{
+"id": "q034",
+"type": "mcq",
+"prompt": "A leaky-bucket limiter is most useful when the goal is to:",
+"options": [
+"Maximize burstiness for cache stampedes.",
+"Smooth outbound traffic to a nearly constant drain rate.",
+"Disable retries.",
+"Terminate TLS."
+],
+"answer": 1
+},
+{
+"id": "q035",
+"type": "mcq",
+"prompt": "After receiving 429 Too Many Requests with Retry-After: 30, a well-behaved client should:",
+"options": [
+"Treat 429 as success and ignore the body.",
+"Immediately retry in a tight loop to keep its place in line.",
+"Wait at least the indicated interval (and preferably add jitter) before retrying.",
+"Switch to HTTP/0.9."
+],
+"answer": 2
+},
+{
+"id": "q036",
+"type": "mcq",
+"prompt": "Authentication versus authorization is correctly stated as:",
+"options": [
+"Authentication verifies identity; authorization decides which actions or resources that identity may access.",
+"Authentication is only TLS; authorization is only CORS.",
+"Authorization proves who you are; authentication decides what you may do.",
+"They are the same control, just named differently in OAuth versus SAML."
+],
+"answer": 0
+},
+{
+"id": "q037",
+"type": "mcq",
+"prompt": "API keys as a credential are most accurately described as:",
+"options": [
+"A shared secret identifying a client (or project); they do not by themselves provide user consent or fine-grained delegated access.",
+"Self-expiring user identity tokens with aud and iss claims.",
+"A replacement for TLS on the public internet.",
+"A complete delegated-authorization protocol equivalent to OAuth2 authorization code + PKCE."
+],
+"answer": 0
+},
+{
+"id": "q038",
+"type": "mcq",
+"prompt": "A compact JWS JWT is typically three Base64url segments representing:",
+"options": [
+"username, password, and OTP",
+"header, payload (claims), and signature",
+"access token, refresh token, and id token concatenated",
+"IP, User-Agent, and ETag"
+],
+"answer": 1
+},
+{
+"id": "q039",
+"type": "mcq",
+"prompt": "A critical JWT verification rule is:",
+"options": [
+"Decrypt every JWT because JWS is encrypted by default.",
+"Always accept alg=none to support older clients.",
+"Trust the token's alg header blindly and skip signature checks if exp is in the future.",
+"Verify the signature with an expected algorithm and key, and validate exp, iss, aud, and nbf as required."
+],
+"answer": 3
+},
+{
+"id": "q040",
+"type": "mcq",
+"prompt": "Compared with opaque server-side session tokens, a signed JWT's operational tradeoff is:",
+"options": [
+"Opaque tokens never require storage.",
+"JWTs are unforgeable even if the signing key leaks.",
+"JWTs cannot carry an expiry.",
+"The resource server can validate locally without a session lookup, but prompt revocation is harder without a blocklist or short TTL."
+],
+"answer": 3
+},
+{
+"id": "q041",
+"type": "mcq",
+"prompt": "In OAuth 2.0, the four classic roles are:",
+"options": [
+"Resource owner, client, authorization server, and resource server",
+"SLI, SLO, SLA, and error budget",
+"Leader, follower, witness, and learner",
+"Producer, consumer, broker, and zookeeper"
+],
+"answer": 0
+},
+{
+"id": "q042",
+"type": "mcq",
+"prompt": "For a public native or SPA client, the recommended OAuth 2.0 pattern is authorization code with:",
+"options": [
+"The implicit flow and fragment tokens",
+"PKCE (code_verifier / code_challenge) to bind the token request to the authorization request",
+"Embedding the client_secret in the mobile binary",
+"Resource Owner Password Credentials as the default"
+],
+"answer": 1
+},
+{
+"id": "q043",
+"type": "mcq",
+"prompt": "The OAuth 2.0 client credentials grant is appropriate when:",
+"options": [
+"You want to put the access token in the URL query string for caching.",
+"A user must interactively consent in a browser.",
+"A confidential client authenticates as itself to access its own resources, with no end-user present.",
+"You need an ID token describing a human user without OpenID Connect."
+],
+"answer": 2
+},
+{
+"id": "q044",
+"type": "mcq",
+"prompt": "Refresh-token rotation is used primarily to:",
+"options": [
+"Eliminate the need for TLS.",
+"Convert OAuth2 into SOAP.",
+"Make access tokens last for years.",
+"Detect stolen refresh tokens: reuse of an already-rotated token can revoke the family."
+],
+"answer": 3
+},
+{
+"id": "q045",
+"type": "mcq",
+"prompt": "OpenID Connect relates to OAuth 2.0 as:",
+"options": [
+"An identity layer on top of OAuth 2.0, introducing the id_token and UserInfo endpoint.",
+"A mandatory replacement of access tokens with API keys.",
+"A DNS record type.",
+"A competing binary RPC protocol."
+],
+"answer": 0
+},
+{
+"id": "q046",
+"type": "mcq",
+"prompt": "Webhooks compared with polling:",
+"options": [
+"Webhooks have the client pull on a timer; polling pushes to a callback URL.",
+"The provider POSTs event payloads to a client-registered HTTPS endpoint when something happens, avoiding constant polling.",
+"Webhooks require SOAP envelopes.",
+"Polling is always lower latency than webhooks."
+],
+"answer": 1
+},
+{
+"id": "q047",
+"type": "mcq",
+"prompt": "A production webhook receiver should at minimum:",
+"options": [
+"Return 500 on success so the sender retries forever.",
+"Accept any unsigned HTTP POST from the public internet and process it twice for durability.",
+"Verify an HMAC (or similar) signature, use HTTPS, and reject stale timestamps to limit replay.",
+"Disable TLS so payloads are easier to debug."
+],
+"answer": 2
+},
+{
+"id": "q048",
+"type": "mcq",
+"prompt": "Webhook delivery is usually at-least-once, which implies:",
+"options": [
+"Events are never reordered and never duplicated.",
+"Polling is required after every webhook.",
+"The receiver must be idempotent (or deduplicate by event id) because retries can replay the same event.",
+"Exactly-once is guaranteed by HTTP status 200."
+],
+"answer": 2
+},
+{
+"id": "q049",
+"type": "mcq",
+"prompt": "CORS is enforced by:",
+"options": [
+"User agents (browsers) applying the same-origin policy, using Access-Control-* headers from the server",
+"DNSSEC only",
+"Kafka consumer groups",
+"The origin server's kernel, for all clients including curl and backend jobs"
+],
+"answer": 0
+},
+{
+"id": "q050",
+"type": "mcq",
+"prompt": "A CORS preflight is an OPTIONS request used when:",
+"options": [
+"The request is a simple GET with no custom headers.",
+"The browser classifies the request as non-simple (e.g., custom headers, application/json POST) and must check allowed methods and headers first.",
+"WebSockets upgrade.",
+"The server wants to skip TLS."
+],
+"answer": 1
+},
+{
+"id": "q051",
+"type": "mcq",
+"prompt": "Access-Control-Allow-Origin: * combined with Access-Control-Allow-Credentials: true is:",
+"options": [
+"Equivalent to disabling CORS.",
+"Required for every authenticated SPA.",
+"Invalid: credentialed requests cannot use a wildcard origin; a specific origin must be echoed.",
+"The only way to send cookies cross-site."
+],
+"answer": 2
+},
+{
+"id": "q052",
+"type": "mcq",
+"prompt": "Cache-Control: no-store versus no-cache means:",
+"options": [
+"no-cache forbids storing; no-store means revalidate.",
+"Both disable ETags.",
+"They are identical directives.",
+"no-store forbids storing the response; no-cache means a stored copy must be revalidated before reuse."
+],
+"answer": 3
+},
+{
+"id": "q053",
+"type": "mcq",
+"prompt": "Cache-Control: private versus public distinguishes:",
+"options": [
+"A response that may be stored only in a private (user) cache versus one that may be stored by shared caches such as CDNs",
+"JSON versus XML",
+"L4 versus L7 load balancing",
+"HTTP versus HTTPS"
+],
+"answer": 0
+},
+{
+"id": "q054",
+"type": "mcq",
+"prompt": "An ETag validator is used on subsequent GET with:",
+"options": [
+"If-None-Match; a match typically yields 304 Not Modified",
+"Authorization: Basic",
+"Trailer: ETag",
+"Expect: 100-continue as a substitute for validators"
+],
+"answer": 0
+},
+{
+"id": "q055",
+"type": "mcq",
+"prompt": "The Vary response header tells caches:",
+"options": [
+"That DNS TTLs should be zero.",
+"To ignore all request headers.",
+"That the selected representation depends on the listed request headers (for example Accept-Encoding), so those headers must be part of the cache key.",
+"To store only POST bodies."
+],
+"answer": 2
+},
+{
+"id": "q056",
+"type": "mcq",
+"prompt": "A CDN improves API or asset delivery primarily by:",
+"options": [
+"Sharding the primary database automatically.",
+"Converting REST to SOAP.",
+"Replacing TLS with cleartext at the edge.",
+"Serving cached responses from points of presence closer to clients, cutting latency and origin load."
+],
+"answer": 3
+},
+{
+"id": "q057",
+"type": "mcq",
+"prompt": "A reverse proxy differs from a forward proxy in that a reverse proxy:",
+"options": [
+"Sits in front of origin servers, accepting client traffic on their behalf (TLS, routing, caching, WAF).",
+"Can only load-balance UDP.",
+"Is another name for a Bloom filter.",
+"Is chosen by the client to hide the client's IP from any website."
+],
+"answer": 0
+},
+{
+"id": "q058",
+"type": "mcq",
+"prompt": "Layer-4 versus layer-7 load balancing:",
+"options": [
+"L4 inspects HTTP paths and cookies; L7 only uses IP and port.",
+"L4 balances on IP/port/TCP-UDP 5-tuple (or similar); L7 can route on host, path, headers, and method.",
+"L7 cannot terminate TLS.",
+"L4 is only used for GraphQL."
+],
+"answer": 1
+},
+{
+"id": "q059",
+"type": "mcq",
+"prompt": "Round-robin load balancing:",
+"options": [
+"Requires consistent hashing of POST bodies.",
+"Always sends the next request to the backend with the fewest connections.",
+"Cycles requests evenly across healthy backends, ignoring current in-flight load.",
+"Pins each client to one backend using a cookie."
+],
+"answer": 2
+},
+{
+"id": "q060",
+"type": "mcq",
+"prompt": "Least-connections balancing is preferable to round robin when:",
+"options": [
+"You must preserve HTTP/1.0 only.",
+"Backends are stateless and idle.",
+"All requests have identical, tiny duration.",
+"Request durations vary widely, so connection count is a better load proxy than turn-taking."
+],
+"answer": 3
+},
+{
+"id": "q061",
+"type": "mcq",
+"prompt": "Sticky sessions (session affinity) mainly exist to:",
+"options": [
+"Route a given client to the same backend because that instance holds in-memory session state.",
+"Replace TLS certificates automatically.",
+"Implement token-bucket rate limits.",
+"Guarantee linearizable storage across a cluster."
+],
+"answer": 0
+},
+{
+"id": "q062",
+"type": "mcq",
+"prompt": "A major drawback of sticky sessions at scale is:",
+"options": [
+"They make services easier to scale horizontally and drain.",
+"Uneven load, painful rolling deploys, and session loss if that instance dies, pushing teams toward external session stores.",
+"They forbid health checks.",
+"They require GraphQL."
+],
+"answer": 1
+},
+{
+"id": "q063",
+"type": "mcq",
+"prompt": "Horizontal scaling (scale out) versus vertical scaling (scale up):",
+"options": [
+"Vertical is the only way to scale stateless APIs.",
+"Horizontal adds CPU/RAM to one machine; vertical adds more machines.",
+"Horizontal adds machines/instances; vertical increases resources of an existing machine.",
+"They are identical in CAP terms."
+],
+"answer": 2
+},
+{
+"id": "q064",
+"type": "mcq",
+"prompt": "Stateless application servers enable horizontal scaling because:",
+"options": [
+"They store all sessions in process memory by design.",
+"They require a single global lock on every request.",
+"Any healthy instance can handle any request without local session affinity.",
+"They cannot sit behind a load balancer."
+],
+"answer": 2
+},
+{
+"id": "q065",
+"type": "mcq",
+"prompt": "The CAP theorem, precisely, says that during a network partition a distributed data system cannot simultaneously provide:",
+"options": [
+"Linearizability-style consistency and availability for every request",
+"Durability and isolation in a single-node ACID database",
+"Horizontal and vertical scaling",
+"Latency and throughput"
+],
+"answer": 0
+},
+{
+"id": "q066",
+"type": "mcq",
+"prompt": "A CP system facing a partition typically:",
+"options": [
+"Continues to serve possibly stale or conflicting writes on both sides.",
+"Refuses or delays some operations so it does not return inconsistent answers (for example ZooKeeper-like quorums).",
+"Ignores CAP because TCP is reliable.",
+"Becomes a monolith."
+],
+"answer": 1
+},
+{
+"id": "q067",
+"type": "mcq",
+"prompt": "An AP system facing a partition typically:",
+"options": [
+"Cannot use gossip or hinted handoff.",
+"Stops all reads and writes until the network heals.",
+"Remains available on both sides, accepting that replicas may diverge until they reconcile.",
+"Provides linearizability without quorums."
+],
+"answer": 2
+},
+{
+"id": "q068",
+"type": "mcq",
+"prompt": "Strong consistency (linearizability) for a read means:",
+"options": [
+"Replicas will converge eventually if writes stop.",
+"Only the writing client can ever see its write.",
+"The read may return any historically written value.",
+"The read returns the value of the latest completed write that precedes it in real time (as if there were a single copy)."
+],
+"answer": 3
+},
+{
+"id": "q069",
+"type": "mcq",
+"prompt": "Eventual consistency means:",
+"options": [
+"If writes stop, replicas converge to the same value; meanwhile reads can be stale.",
+"Conflicts are impossible.",
+"CAP does not apply.",
+"Every read is linearizable."
+],
+"answer": 0
+},
+{
+"id": "q070",
+"type": "mcq",
+"prompt": "Read-your-writes (session) consistency guarantees that:",
+"options": [
+"All clients worldwide see a write immediately.",
+"A client will not read a value older than its own acknowledged writes.",
+"Causal order between different clients is always preserved.",
+"Replicas never lag."
+],
+"answer": 1
+},
+{
+"id": "q071",
+"type": "mcq",
+"prompt": "In a quorum system with N replicas, a common rule for overlapping read/write quorums is:",
+"options": [
+"N must be even",
+"R + W ≤ N",
+"R + W > N, so the read set and write set intersect",
+"R = 0 and W = 0"
+],
+"answer": 2
+},
+{
+"id": "q072",
+"type": "mcq",
+"prompt": "A relational SQL database is typically preferred when:",
+"options": [
+"Schema must never be declared.",
+"You want to avoid indexes forever.",
+"You need ad-hoc joins, rich constraints, and multi-row ACID transactions on structured data.",
+"You only ever look up opaque blobs by key at extreme write scale."
+],
+"answer": 2
+},
+{
+"id": "q073",
+"type": "mcq",
+"prompt": "A document NoSQL store is a reasonable default when:",
+"options": [
+"Aggregates are naturally nested documents, schema varies, and you scale by partitioning documents.",
+"You need serializable transactions across arbitrary rows as the primary access path.",
+"You must use SOAP.",
+"You require complex multi-entity joins in every request as a first-class operation."
+],
+"answer": 0
+},
+{
+"id": "q074",
+"type": "mcq",
+"prompt": "Leader-follower (primary-replica) replication sends writes to:",
+"options": [
+"Every replica independently with no ordering",
+"A single primary; followers apply the replication stream and often serve reads",
+"Only the CDN",
+"The API gateway's in-memory cache"
+],
+"answer": 1
+},
+{
+"id": "q075",
+"type": "mcq",
+"prompt": "Synchronous versus asynchronous replication trades:",
+"options": [
+"OAuth versus API keys",
+"JSON versus XML",
+"Durability/consistency of failover versus write latency (sync waits for replica ack; async acknowledges sooner and can lose tail writes)",
+"L4 versus L7"
+],
+"answer": 2
+},
+{
+"id": "q076",
+"type": "mcq",
+"prompt": "Replication lag causes which user-visible bug if you read from a follower immediately after writing the primary?",
+"options": [
+"TLS hostname mismatch",
+"GraphQL N+1 by itself",
+"CORS preflight failure",
+"A stale read that omits the write you just performed"
+],
+"answer": 3
+},
+{
+"id": "q077",
+"type": "mcq",
+"prompt": "Sharding (horizontal partitioning) scales writes and storage by:",
+"options": [
+"Splitting rows across nodes according to a shard key",
+"Vertical partitioning of columns onto one node",
+"Storing all data in a single B-tree",
+"Adding indexes only"
+],
+"answer": 0
+},
+{
+"id": "q078",
+"type": "mcq",
+"prompt": "A monotonically increasing timestamp as the sole shard key often creates:",
+"options": [
+"Perfect load balance",
+"A hot partition (write hotspot) because new rows land on one shard",
+"Automatic causal consistency",
+"Fewer indexes"
+],
+"answer": 1
+},
+{
+"id": "q079",
+"type": "mcq",
+"prompt": "Cross-shard joins and multi-shard ACID transactions are hard because:",
+"options": [
+"Bloom filters forbid joins.",
+"HTTP cannot carry more than one query.",
+"Data and locks live on different nodes, so you lose single-node transactional simplicity.",
+"SQL parsers cannot name two tables."
+],
+"answer": 2
+},
+{
+"id": "q080",
+"type": "mcq",
+"prompt": "Consistent hashing, versus key % N, when a node is added:",
+"options": [
+"Cannot be used for caches or DHTs.",
+"Requires a central directory for every lookup.",
+"Remaps nearly every key.",
+"Remaps only a small fraction of keys (those that fall into the new node's ring arcs)."
+],
+"answer": 3
+},
+{
+"id": "q081",
+"type": "mcq",
+"prompt": "Virtual nodes (vnodes) on a consistent-hash ring exist mainly to:",
+"options": [
+"Spread each physical node across many ring points so load and failover are more even.",
+"Replace replication.",
+"Implement OAuth2.",
+"Encrypt keys at rest."
+],
+"answer": 0
+},
+{
+"id": "q082",
+"type": "mcq",
+"prompt": "CQRS (Command Query Responsibility Segregation) means:",
+"options": [
+"Using the same normalized model and store for all reads and writes.",
+"Separating the write (command) model from the read (query) model so each can be scaled and shaped independently.",
+"Forbidding caches.",
+"Replacing HTTP with SMTP."
+],
+"answer": 1
+},
+{
+"id": "q083",
+"type": "mcq",
+"prompt": "Event sourcing persists:",
+"options": [
+"OpenAPI documents in Git.",
+"Only the latest row snapshot, discarding history.",
+"A log of domain events; current state is a projection/fold of that log.",
+"Only CDN access logs."
+],
+"answer": 2
+},
+{
+"id": "q084",
+"type": "mcq",
+"prompt": "At-least-once delivery implies consumers must:",
+"options": [
+"Drop duplicates automatically at TCP.",
+"Use GET instead of POST.",
+"Assume each message is processed exactly once by the broker.",
+"Be idempotent or deduplicate, because retries and redelivery can occur."
+],
+"answer": 3
+},
+{
+"id": "q085",
+"type": "mcq",
+"prompt": "End-to-end exactly-once processing in practice is usually:",
+"options": [
+"At-least-once delivery plus idempotent handlers, dedupe stores, and (in logs like Kafka) idempotent producers/transactions — not magic in the network.",
+"Guaranteed by UDP.",
+"Impossible to approximate, so teams never try.",
+"A free property of HTTP 200."
+],
+"answer": 0
+},
+{
+"id": "q086",
+"type": "mcq",
+"prompt": "Kafka is architecturally a:",
+"options": [
+"Smart broker that inspects and rewrites every message through arbitrary Erlang routing plugins by default",
+"Durable, partitioned, ordered commit log; consumers track offsets; fan-out is cheap because data is retained",
+"Only an RPC framework like gRPC",
+"A replacement for DNS"
+],
+"answer": 1
+},
+{
+"id": "q087",
+"type": "mcq",
+"prompt": "RabbitMQ is typically chosen when you need:",
+"options": [
+"Linearizable SQL transactions",
+"A replayable multi-TB partitioned log with consumer groups as the primary model",
+"Flexible routing (exchanges, bindings, routing keys), per-message ack, and a smart broker pushing to queues",
+"Protocol Buffers as the only payload type"
+],
+"answer": 2
+},
+{
+"id": "q088",
+"type": "mcq",
+"prompt": "In Kafka, a consumer group provides parallelism by:",
+"options": [
+"Using round-robin at L4 only.",
+"Storing offsets exclusively in ZooKeeper for Kafka 3+ by requirement.",
+"Having every consumer read every partition fully.",
+"Assigning each partition to at most one consumer in the group at a time."
+],
+"answer": 3
+},
+{
+"id": "q089",
+"type": "mcq",
+"prompt": "A dead-letter queue (DLQ) is for:",
+"options": [
+"Messages that repeatedly fail processing, so they do not block the main queue forever",
+"TLS certificates",
+"DNS NXDOMAIN responses",
+"Successfully processed messages only"
+],
+"answer": 0
+},
+{
+"id": "q090",
+"type": "mcq",
+"prompt": "Backpressure in a streaming or RPC pipeline means:",
+"options": [
+"Dropping TLS so packets are smaller.",
+"A slow consumer signals upstream to slow production or apply load-shedding so queues do not grow without bound.",
+"Always buffering infinitely in memory for availability.",
+"Disabling health checks."
+],
+"answer": 1
+},
+{
+"id": "q091",
+"type": "mcq",
+"prompt": "The defining property of a microservice versus a modular monolith is:",
+"options": [
+"It must use GraphQL.",
+"It is written in a different language.",
+"It is independently deployable and usually owns its data store, communicating over the network.",
+"It cannot have a UI."
+],
+"answer": 2
+},
+{
+"id": "q092",
+"type": "mcq",
+"prompt": "A modular monolith is often the better early choice when:",
+"options": [
+"CAP is irrelevant to your data.",
+"You want to maximize network hops.",
+"Bounded contexts are unclear, the team is small, and you still need in-process transactions and simple ops.",
+"You already need independent scaling of 40 teams on day one."
+],
+"answer": 2
+},
+{
+"id": "q093",
+"type": "mcq",
+"prompt": "The saga pattern addresses distributed business transactions by:",
+"options": [
+"A sequence of local transactions with compensating actions if a later step fails (choreography or orchestration).",
+"Ignoring failures.",
+"Storing all services' tables in one shared database without boundaries.",
+"A single ACID transaction across all service databases (2PC as the default happy path)."
+],
+"answer": 0
+},
+{
+"id": "q094",
+"type": "mcq",
+"prompt": "Saga choreography versus orchestration:",
+"options": [
+"Choreography uses a central coordinator; orchestration uses only fire-and-forget events.",
+"Choreography: each service reacts to events; orchestration: a coordinator tells participants what to do next.",
+"They are identical to 2PC.",
+"Orchestration forbids compensations."
+],
+"answer": 1
+},
+{
+"id": "q095",
+"type": "mcq",
+"prompt": "A circuit breaker in the closed, open, and half-open states respectively will:",
+"options": [
+"Replace retries.",
+"Always fail, always call, always cache.",
+"Call the dependency normally; fail fast after a threshold; then allow a trial request to probe recovery.",
+"Only apply to SQL connections."
+],
+"answer": 2
+},
+{
+"id": "q096",
+"type": "mcq",
+"prompt": "Exponential backoff with jitter is used on retries to:",
+"options": [
+"Convert POST into GET.",
+"Disable circuit breakers.",
+"Retry as fast as possible to reduce latency.",
+"Increase delay exponentially and randomize it so clients do not retry in lockstep (thundering herd)."
+],
+"answer": 3
+},
+{
+"id": "q097",
+"type": "mcq",
+"prompt": "Retrying a non-idempotent POST without an idempotency key after a timeout is dangerous because:",
+"options": [
+"The original request may have succeeded; a retry can duplicate the side effect.",
+"POST cannot use TLS.",
+"Load balancers drop all POSTs.",
+"HTTP forbids POST retries at the TCP layer."
+],
+"answer": 0
+},
+{
+"id": "q098",
+"type": "mcq",
+"prompt": "Idempotency keys (for example Stripe-style Idempotency-Key) let a client:",
+"options": [
+"Skip TLS.",
+"Safely retry a mutating request: the server stores the first result and returns it for the same key.",
+"Turn 500s into 200s without executing logic.",
+"Bypass authorization."
+],
+"answer": 1
+},
+{
+"id": "q099",
+"type": "mcq",
+"prompt": "Logs, metrics, and traces in observability are respectively:",
+"options": [
+"Only applicable to monoliths",
+"Aggregates, request paths, and text files - in that order",
+"Discrete event records; numeric time series; causal request spans across services",
+"SLAs, SLOs, and SLIs"
+],
+"answer": 2
+},
+{
+"id": "q100",
+"type": "mcq",
+"prompt": "Distributed tracing requires that each hop:",
+"options": [
+"Log only to local disk without ids.",
+"Disable sampling forever.",
+"Invent a new random trace id so spans cannot be correlated.",
+"Propagate trace context (for example W3C Trace Context) so spans join one trace."
+],
+"answer": 3
+},
+{
+"id": "q101",
+"type": "mcq",
+"prompt": "High-cardinality metric labels (such as raw user id) are dangerous because they:",
+"options": [
+"Explode the number of time series, overloading metric storage and queries.",
+"Are required for every SLO.",
+"Replace structured logs.",
+"Improve compression of time series."
+],
+"answer": 0
+},
+{
+"id": "q102",
+"type": "mcq",
+"prompt": "An SLI is:",
+"options": [
+"A legal contract with refunds",
+"A quantitative indicator of service behavior (for example the ratio of successful requests or latency percentile)",
+"A marketing uptime slogan",
+"A TLS cipher suite"
+],
+"answer": 1
+},
+{
+"id": "q103",
+"type": "mcq",
+"prompt": "An SLO is:",
+"options": [
+"A Kafka partition count",
+"The raw counter before any ratio is computed",
+"A target on an SLI over a time window (for example 99.9% availability in 30 days)",
+"Always identical to the customer SLA"
+],
+"answer": 2
+},
+{
+"id": "q104",
+"type": "mcq",
+"prompt": "An SLA differs from an SLO in that an SLA is:",
+"options": [
+"A single log line",
+"A load-balancing algorithm",
+"Only an internal engineering goal",
+"An external contractual commitment, often with credits or penalties, usually looser than internal SLOs"
+],
+"answer": 3
+},
+{
+"id": "q105",
+"type": "mcq",
+"prompt": "An error budget derived from an SLO is used to:",
+"options": [
+"Quantify allowed unreliability so teams can balance change velocity against reliability work.",
+"Replace monitoring.",
+"Set DNS TTLs.",
+"Guarantee zero incidents."
+],
+"answer": 0
+},
+{
+"id": "q106",
+"type": "mcq",
+"prompt": "DNS TTL most directly affects:",
+"options": [
+"How long TLS certificates remain valid",
+"How quickly clients and recursive resolvers pick up a changed record after it is published",
+"Kafka offset retention",
+"SQL isolation level"
+],
+"answer": 1
+},
+{
+"id": "q107",
+"type": "mcq",
+"prompt": "TLS termination at a load balancer means:",
+"options": [
+"mTLS is impossible further downstream.",
+"Encrypted bytes are forwarded untouched to the backend (passthrough).",
+"The LB decrypts client TLS (certificates live at the edge); backends may see HTTP or a new TLS session.",
+"DNSSEC signs HTTP bodies."
+],
+"answer": 2
+},
+{
+"id": "q108",
+"type": "mcq",
+"prompt": "TLS passthrough (SNI routing without decrypting) is chosen when:",
+"options": [
+"You want to cache GET responses at L7 on that proxy.",
+"You need to rewrite cookies.",
+"The LB must inspect HTTP paths and inject headers.",
+"End-to-end encryption to the backend must be preserved and the proxy should not hold the origin certificate."
+],
+"answer": 3
+},
+{
+"id": "q109",
+"type": "mcq",
+"prompt": "A B-tree (or similar) secondary index speeds reads by:",
+"options": [
+"Allowing lookups and range scans on the indexed columns without a full table scan, at extra write and storage cost",
+"Guaranteeing O(1) for every ad-hoc JOIN",
+"Replacing the query planner",
+"Removing the need to ever write the table."
+],
+"answer": 0
+},
+{
+"id": "q110",
+"type": "mcq",
+"prompt": "A covering (covering/index-only) index is one that:",
+"options": [
+"Indexes every column in the database.",
+"Contains all columns a query needs, so the engine can avoid fetching the heap/base row",
+"Is only used for full-text search",
+"Disables transactions"
+],
+"answer": 1
+},
+{
+"id": "q111",
+"type": "mcq",
+"prompt": "Over-indexing a write-heavy table is costly because:",
+"options": [
+"Foreign keys become illegal.",
+"Indexes never affect writes.",
+"Each write must update many indexes, increasing latency, WAL volume, and storage.",
+"The query planner ignores indexes if there are more than two."
+],
+"answer": 2
+},
+{
+"id": "q112",
+"type": "mcq",
+"prompt": "Cache-aside (lazy loading) means:",
+"options": [
+"Every write is applied to the cache and database in one vendor protocol.",
+"Writes go only to the cache and are never persisted.",
+"The cache is the system of record and the database is optional.",
+"The application reads the cache, on miss loads the database, then populates the cache."
+],
+"answer": 3
+},
+{
+"id": "q113",
+"type": "mcq",
+"prompt": "Write-through caching means:",
+"options": [
+"The cache is updated only on read misses.",
+"Writes are acknowledged after cache update and persisted asynchronously later.",
+"The database is never updated.",
+"The application writes the cache and the database together (cache is updated on write) before acknowledging success."
+],
+"answer": 3
+},
+{
+"id": "q114",
+"type": "mcq",
+"prompt": "Write-behind (write-back) caching's main risk is:",
+"options": [
+"Higher write latency than write-through by definition.",
+"Acknowledging writes before durable persistence, so a cache crash can lose data.",
+"It cannot reduce origin load.",
+"It forbids TTLs."
+],
+"answer": 1
+},
+{
+"id": "q115",
+"type": "mcq",
+"prompt": "A cache stampede (dogpile) happens when:",
+"options": [
+"CDNs use origin shielding successfully.",
+"A single client hits a warm cache.",
+"Many clients miss the same expired key at once and slam the origin; mitigations include locks, singleflight, or probabilistic early refresh.",
+"ETags are used with If-None-Match."
+],
+"answer": 2
+},
+{
+"id": "q116",
+"type": "mcq",
+"prompt": "A standard Bloom filter answers set membership with:",
+"options": [
+"Cryptographic proof of inclusion",
+"O(n) disk seeks per lookup by design",
+"False negatives possible, false positives impossible",
+"False positives possible, false negatives not (for an unmodified Bloom filter)"
+],
+"answer": 3
+},
+{
+"id": "q117",
+"type": "mcq",
+"prompt": "UUID v4 as a clustered primary key is often avoided because:",
+"options": [
+"Random values scatter inserts across a B-tree, causing page splits and poor locality; they also are not time-sortable.",
+"UUID v4 is only 32 bits.",
+"UUIDs cannot be stored in JSON.",
+"It requires a central ID service."
+],
+"answer": 0
+},
+{
+"id": "q118",
+"type": "mcq",
+"prompt": "Snowflake-style 64-bit IDs typically combine:",
+"options": [
+"Only a cryptographic hash of the payload",
+"A timestamp, a worker/machine id, and a per-millisecond sequence, yielding roughly time-ordered ids without a single global lock",
+"A DNS A record and a port",
+"An OAuth refresh token"
+],
+"answer": 1
+},
+{
+"id": "q119",
+"type": "mcq",
+"prompt": "An API gateway is commonly responsible for:",
+"options": [
+"Implementing CAP itself",
+"Owning each microservice's database schema",
+"Edge cross-cutting concerns: routing, TLS, authn/authz, rate limiting, request logging, and sometimes aggregation",
+"Replacing Kafka for all async work"
+],
+"answer": 2
+},
+{
+"id": "q120",
+"type": "mcq",
+"prompt": "HTTP/2 multiplexing improves API performance over HTTP/1.1 mainly by: Section B — True or False Questions 121–180  ·  Mark True or False",
+"options": [
+"Forcing every request onto a new TCP handshake.",
+"Making POST cacheable by default.",
+"Removing TLS.",
+"Allowing many concurrent streams on one TCP connection, reducing head-of-line blocking from connection limits (though TCP HOL can still occur)."
+],
+"answer": 3
+},
+{
+"id": "q121",
+"type": "true_false",
+"prompt": "GET and HEAD are safe methods: they should not change server state as a result of the request.",
+"answer": true
+},
+{
+"id": "q122",
+"type": "true_false",
+"prompt": "DELETE is safe but not idempotent.",
+"answer": false
+},
+{
+"id": "q123",
+"type": "true_false",
+"prompt": "Repeating a PUT with the same complete representation should leave the resource in the same final state.",
+"answer": true
+},
+{
+"id": "q124",
+"type": "true_false",
+"prompt": "PATCH is guaranteed by HTTP to be idempotent for every patch document format.",
+"answer": false
+},
+{
+"id": "q125",
+"type": "true_false",
+"prompt": "201 Created is the conventional success status when a new resource has been created.",
+"answer": true
+},
+{
+"id": "q126",
+"type": "true_false",
+"prompt": "304 Not Modified is a client error indicating the ETag was malformed.",
+"answer": false
+},
+{
+"id": "q127",
+"type": "true_false",
+"prompt": "401 indicates missing or invalid authentication; 403 indicates the authenticated principal is not allowed to perform the action.",
+"answer": true
+},
+{
+"id": "q128",
+"type": "true_false",
+"prompt": "429 Too Many Requests is the standard status for rate-limit exhaustion.",
+"answer": true
+},
+{
+"id": "q129",
+"type": "true_false",
+"prompt": "502 Bad Gateway means the gateway timed out waiting on upstream, while 504 means upstream returned a malformed response.",
+"answer": false
+},
+{
+"id": "q130",
+"type": "true_false",
+"prompt": "HATEOAS requires that clients hard-code all resource URLs from a single SDK release.",
+"answer": false
+},
+{
+"id": "q131",
+"type": "true_false",
+"prompt": "REST statelessness means each request must be self-contained and not depend on server-stored client session context.",
+"answer": true
+},
+{
+"id": "q132",
+"type": "true_false",
+"prompt": "SOAP messages are XML envelopes and can be bound to transports other than HTTP.",
+"answer": true
+},
+{
+"id": "q133",
+"type": "true_false",
+"prompt": "GraphQL eliminates database N+1 query problems without any batching or dataloader-style support.",
+"answer": false
+},
+{
+"id": "q134",
+"type": "true_false",
+"prompt": "gRPC commonly uses HTTP/2 and Protocol Buffers and can stream messages in both directions.",
+"answer": true
+},
+{
+"id": "q135",
+"type": "true_false",
+"prompt": "JSON cannot represent nested objects or arrays; XML is required for those shapes.",
+"answer": false
+},
+{
+"id": "q136",
+"type": "true_false",
+"prompt": "OpenAPI is a machine-readable description of an HTTP API used for docs, codegen, and contract testing.",
+"answer": true
+},
+{
+"id": "q137",
+"type": "true_false",
+"prompt": "Removing a JSON field that existing clients depend on is a breaking API change.",
+"answer": true
+},
+{
+"id": "q138",
+"type": "true_false",
+"prompt": "OFFSET pagination remains stable when rows are inserted at the front of the ordered result set.",
+"answer": false
+},
+{
+"id": "q139",
+"type": "true_false",
+"prompt": "Cursor/keyset pagination uses a stable sort key rather than a numeric row offset.",
+"answer": true
+},
+{
+"id": "q140",
+"type": "true_false",
+"prompt": "A token bucket can allow short bursts up to the bucket size while enforcing a long-run fill rate.",
+"answer": true
+},
+{
+"id": "q141",
+"type": "true_false",
+"prompt": "Clients that receive Retry-After on a 429 should ignore it and retry immediately.",
+"answer": false
+},
+{
+"id": "q142",
+"type": "true_false",
+"prompt": "Authentication answers who the caller is; authorization answers what they may do.",
+"answer": true
+},
+{
+"id": "q143",
+"type": "true_false",
+"prompt": "An API key is a complete delegated-user authorization protocol equivalent to OAuth 2.0 authorization code with PKCE.",
+"answer": false
+},
+{
+"id": "q144",
+"type": "true_false",
+"prompt": "A typical signed JWT (JWS) can be validated locally with the issuer's key, without calling a session store on every request.",
+"answer": true
+},
+{
+"id": "q145",
+"type": "true_false",
+"prompt": "OAuth 2.0 by itself is an authentication protocol that always issues an ID token describing the user.",
+"answer": false
+},
+{
+"id": "q146",
+"type": "true_false",
+"prompt": "Authorization code with PKCE is the recommended OAuth 2.0 flow for public native and many SPA clients.",
+"answer": true
+},
+{
+"id": "q147",
+"type": "true_false",
+"prompt": "Webhooks push events to a client-registered HTTPS endpoint instead of requiring constant polling.",
+"answer": true
+},
+{
+"id": "q148",
+"type": "true_false",
+"prompt": "Webhook providers never retry; receivers can assume exactly-once delivery.",
+"answer": false
+},
+{
+"id": "q149",
+"type": "true_false",
+"prompt": "CORS is a browser-enforced access control model, not a protection against non-browser clients such as curl.",
+"answer": true
+},
+{
+"id": "q150",
+"type": "true_false",
+"prompt": "Access-Control-Allow-Origin: * may be combined with Access-Control-Allow-Credentials: true according to the CORS specification.",
+"answer": false
+},
+{
+"id": "q151",
+"type": "true_false",
+"prompt": "Cache-Control: no-cache forbids storing the response in any cache.",
+"answer": false
+},
+{
+"id": "q152",
+"type": "true_false",
+"prompt": "An ETag plus If-None-Match enables conditional GET and 304 responses.",
+"answer": true
+},
+{
+"id": "q153",
+"type": "true_false",
+"prompt": "The Vary header must be included in the cache key so that responses that differ by Accept-Encoding are not mixed.",
+"answer": true
+},
+{
+"id": "q154",
+"type": "true_false",
+"prompt": "A reverse proxy is selected by the client to hide the client's identity from arbitrary websites.",
+"answer": false
+},
+{
+"id": "q155",
+"type": "true_false",
+"prompt": "Layer-7 load balancers can route on HTTP host, path, and headers; layer-4 balancers generally cannot.",
+"answer": true
+},
+{
+"id": "q156",
+"type": "true_false",
+"prompt": "Sticky sessions make it easier to run fully stateless, evenly loaded, freely drained application fleets.",
+"answer": false
+},
+{
+"id": "q157",
+"type": "true_false",
+"prompt": "Horizontal scaling adds instances; vertical scaling adds resources to an existing instance.",
+"answer": true
+},
+{
+"id": "q158",
+"type": "true_false",
+"prompt": "CAP says that even without any partition, a system cannot be both consistent and available.",
+"answer": false
+},
+{
+"id": "q159",
+"type": "true_false",
+"prompt": "Eventual consistency allows stale reads until replicas converge in the absence of new writes.",
+"answer": true
+},
+{
+"id": "q160",
+"type": "true_false",
+"prompt": "If R + W > N in a quorum system, the read quorum and write quorum are guaranteed to overlap.",
+"answer": true
+},
+{
+"id": "q161",
+"type": "true_false",
+"prompt": "Asynchronous replication can lose acknowledged-on-primary writes if the primary fails before replicas catch up.",
+"answer": true
+},
+{
+"id": "q162",
+"type": "true_false",
+"prompt": "Using created_at as the only shard key is a good way to spread time-series writes evenly across shards.",
+"answer": false
+},
+{
+"id": "q163",
+"type": "true_false",
+"prompt": "Consistent hashing remaps far fewer keys than key modulo N when membership changes.",
+"answer": true
+},
+{
+"id": "q164",
+"type": "true_false",
+"prompt": "CQRS separates models optimized for writes from models optimized for reads.",
+"answer": true
+},
+{
+"id": "q165",
+"type": "true_false",
+"prompt": "Kafka is a durable partitioned log; RabbitMQ is a smart broker with exchanges and queues.",
+"answer": true
+},
+{
+"id": "q166",
+"type": "true_false",
+"prompt": "At-least-once delivery requires idempotent consumers because duplicates can occur.",
+"answer": true
+},
+{
+"id": "q167",
+"type": "true_false",
+"prompt": "A saga provides the same isolation as a single-database serializable ACID transaction across all participants.",
+"answer": false
+},
+{
+"id": "q168",
+"type": "true_false",
+"prompt": "A circuit breaker that is open fails fast instead of calling an unhealthy dependency.",
+"answer": true
+},
+{
+"id": "q169",
+"type": "true_false",
+"prompt": "Exponential backoff without jitter can synchronize retries and amplify load spikes.",
+"answer": true
+},
+{
+"id": "q170",
+"type": "true_false",
+"prompt": "Idempotency keys allow safe retries of otherwise non-idempotent POST operations.",
+"answer": true
+},
+{
+"id": "q171",
+"type": "true_false",
+"prompt": "Metrics with unbounded user-id labels are a recommended high-cardinality observability practice.",
+"answer": false
+},
+{
+"id": "q172",
+"type": "true_false",
+"prompt": "An SLA is typically a customer-facing contract; an SLO is an internal reliability target on an SLI.",
+"answer": true
+},
+{
+"id": "q173",
+"type": "true_false",
+"prompt": "Short DNS TTLs make record changes visible faster but increase resolver query load.",
+"answer": true
+},
+{
+"id": "q174",
+"type": "true_false",
+"prompt": "TLS termination at the load balancer decrypts client traffic at the edge rather than passing ciphertext through.",
+"answer": true
+},
+{
+"id": "q175",
+"type": "true_false",
+"prompt": "Write-through caches update the cache as part of the write path, unlike classic cache-aside which fills on read miss.",
+"answer": true
+},
+{
+"id": "q176",
+"type": "true_false",
+"prompt": "A standard Bloom filter can report that an item is present when it is not, but should not report absent when it is present.",
+"answer": true
+},
+{
+"id": "q177",
+"type": "true_false",
+"prompt": "Random UUID v4 values make excellent monotonically increasing clustered primary keys.",
+"answer": false
+},
+{
+"id": "q178",
+"type": "true_false",
+"prompt": "Snowflake-like IDs embed a timestamp so they are roughly time-ordered.",
+"answer": true
+},
+{
+"id": "q179",
+"type": "true_false",
+"prompt": "An API gateway typically centralizes routing, authentication, and rate limiting in front of services.",
+"answer": true
+},
+{
+"id": "q180",
+"type": "true_false",
+"prompt": "Backpressure lets a slow consumer force unbounded in-memory queue growth as the preferred availability strategy.",
+"answer": false
+}
+]
