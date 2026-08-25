@@ -75,11 +75,11 @@
 /* One single header row: logo | CyberSync | nav | CTAs */
 .cs-nu-bar {
   position: relative;
-  min-height: 72px;
-  height: 72px;
+  min-height: 96px;
+  height: 96px;
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 16px;
   padding: 0;
 }
 
@@ -98,7 +98,7 @@
   height: 100%;
   width: auto;
   max-height: none;
-  max-width: min(340px, 32vw);
+  max-width: min(520px, 44vw);
   object-fit: contain;
   object-position: left center;
   display: block;
@@ -155,7 +155,7 @@
   letter-spacing: 0.02em;
   line-height: 1;
   padding: 0 14px;
-  min-height: 72px;
+  min-height: 96px;
   cursor: pointer;
   text-decoration: none;
   display: inline-flex;
@@ -505,17 +505,17 @@
   }
 
   .cs-nu-bar {
-    min-height: 64px;
-    height: 64px;
+    min-height: 76px;
+    height: 76px;
     gap: 10px;
   }
 
   .cs-nu-bar .cs-brand {
-    padding: 6px 0;
+    padding: 8px 0;
   }
 
   .cs-nu-bar .cs-brand-lockup {
-    max-width: min(220px, 55vw);
+    max-width: min(280px, 62vw);
   }
 
   .cs-nu-brand-tag {
@@ -528,7 +528,7 @@
   }
 
   .cs-nu-item-trigger {
-    min-height: 64px;
+    min-height: 76px;
   }
 
   .cs-nu-bar .cs-menu-toggle {

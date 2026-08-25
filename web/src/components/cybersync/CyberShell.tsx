@@ -147,8 +147,8 @@ export function CyberShell({ base = "/cyber", children }: { base?: string; child
             <img
               src={BRAND_LOGOS.lockupMono}
               alt="Syncpedia"
-              width={200}
-              height={56}
+              width={280}
+              height={78}
               className="cs-brand-lockup"
               decoding="async"
             />

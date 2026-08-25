@@ -8,8 +8,81 @@ import {
   CyberLeaderboardPopup,
   type LbPopupStudent,
 } from "@/components/cybersync/CyberLeaderboardPopup";
+import { ScholFlexGallery } from "@/components/cybersync/ScholFlexGallery";
 import { csFetch } from "@/lib/cybersync/client";
 import { cyberHref } from "@/lib/cybersync/paths";
+
+const PATH1_PANELS = [
+  {
+    id: "p1-exam",
+    kind: "exam" as const,
+    animLabel: "Laptop typing and pen writing the exam",
+    step: "Step 1",
+    title: "Write the exam",
+    desc: "Anyone from TG / AP colleges can write in that month.",
+  },
+  {
+    id: "p1-lb",
+    kind: "leaderboard" as const,
+    animLabel: "Live leaderboard bars and ranks moving",
+    step: "Step 2",
+    title: "Watch the live leaderboard",
+    desc: "Your place can rise or fall until the month closes.",
+  },
+  {
+    id: "p1-lock",
+    kind: "locked-top3" as const,
+    animLabel: "Top 3 podium with lock pulse",
+    step: "Step 3",
+    title: "Month ends — Top 3 locked",
+    desc: "Only the final #1, #2 and #3 on that month’s board are selected.",
+  },
+  {
+    id: "p1-result",
+    kind: "result-100" as const,
+    animLabel: "100 percent scholarship badge with spark motion",
+    step: "Result",
+    title: "Those 3 get 100% scholarship",
+    desc: "Full CyberSync seat paid — you pay ₹0 for the program seat.",
+    result: true,
+  },
+];
+
+const PATH2_PANELS = [
+  {
+    id: "p2-exam",
+    kind: "exam" as const,
+    animLabel: "Laptop typing and pen writing the same exam",
+    step: "Step 1",
+    title: "Write the same monthly exam",
+    desc: "One attempt in the open exam window — same board as everyone.",
+  },
+  {
+    id: "p2-ranks",
+    kind: "ranks-456" as const,
+    animLabel: "Ranks 4 to 6 with live fill motion",
+    step: "Step 2",
+    title: "Aim for ranks 4, 5 or 6",
+    desc: "Different from Top 3 — this band wins half scholarship.",
+  },
+  {
+    id: "p2-lock",
+    kind: "locked-456" as const,
+    animLabel: "Ranks 4 to 6 podium with lock pulse",
+    step: "Step 3",
+    title: "Month ends — #4 #5 #6 locked",
+    desc: "If you finish at 4th, 5th or 6th place, you are selected for half seat.",
+  },
+  {
+    id: "p2-result",
+    kind: "result-50" as const,
+    animLabel: "50 percent scholarship badge with spark motion",
+    step: "Result",
+    title: "Those 3 get 50% scholarship",
+    desc: "Half CyberSync seat fee — you pay only 50%.",
+    result: true,
+  },
+];
 
 type Cycle = {
   id: string;
@@ -264,80 +337,11 @@ export function CyberHome({ base = "/cyber" }: { base?: string }) {
                   </div>
                 </div>
 
-                <ol className="cs-schol-story" aria-label="Top 3 scholarship process">
-                  <li>
-                    <figure className="cs-schol-story-art">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src="/assets/cybersync/scholarship/step1-exam.jpg"
-                        alt="Cartoon: student writing the monthly exam"
-                        width={480}
-                        height={480}
-                        loading="lazy"
-                        decoding="async"
-                      />
-                    </figure>
-                    <div className="cs-schol-story-copy">
-                      <span className="cs-schol-story-step">Step 1</span>
-                      <strong>Write the exam</strong>
-                      <em>Anyone from TG / AP colleges can write in that month.</em>
-                    </div>
-                  </li>
-                  <li>
-                    <figure className="cs-schol-story-art">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src="/assets/cybersync/scholarship/step2-leaderboard.jpg"
-                        alt="Cartoon: student watching the live leaderboard"
-                        width={480}
-                        height={480}
-                        loading="lazy"
-                        decoding="async"
-                      />
-                    </figure>
-                    <div className="cs-schol-story-copy">
-                      <span className="cs-schol-story-step">Step 2</span>
-                      <strong>Watch the live leaderboard</strong>
-                      <em>Your place can rise or fall until the month closes.</em>
-                    </div>
-                  </li>
-                  <li>
-                    <figure className="cs-schol-story-art">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src="/assets/cybersync/scholarship/step3-locked.jpg"
-                        alt="Cartoon: Top 3 podium locked at month end"
-                        width={480}
-                        height={480}
-                        loading="lazy"
-                        decoding="async"
-                      />
-                    </figure>
-                    <div className="cs-schol-story-copy">
-                      <span className="cs-schol-story-step">Step 3</span>
-                      <strong>Month ends — Top 3 locked</strong>
-                      <em>Only the final #1, #2 and #3 on that month’s board are selected.</em>
-                    </div>
-                  </li>
-                  <li className="is-result">
-                    <figure className="cs-schol-story-art">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src="/assets/cybersync/scholarship/result-free.jpg"
-                        alt="Cartoon: student celebrating 100% scholarship"
-                        width={480}
-                        height={480}
-                        loading="lazy"
-                        decoding="async"
-                      />
-                    </figure>
-                    <div className="cs-schol-story-copy">
-                      <span className="cs-schol-story-step">Result</span>
-                      <strong>Those 3 get 100% scholarship</strong>
-                      <em>Full CyberSync seat paid — you pay ₹0 for the program seat.</em>
-                    </div>
-                  </li>
-                </ol>
+                <ScholFlexGallery
+                  pathClass="is-path-gold"
+                  ariaLabel="Top 3 scholarship process"
+                  panels={PATH1_PANELS}
+                />
               </div>
             </article>
 
@@ -368,80 +372,11 @@ export function CyberHome({ base = "/cyber" }: { base?: string }) {
                   </div>
                 </div>
 
-                <ol className="cs-schol-story" aria-label="Ranks 4 to 6 scholarship process">
-                  <li>
-                    <figure className="cs-schol-story-art">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src="/assets/cybersync/scholarship/p2-step1-exam.jpg"
-                        alt="Cartoon: student writing the same monthly exam"
-                        width={480}
-                        height={480}
-                        loading="lazy"
-                        decoding="async"
-                      />
-                    </figure>
-                    <div className="cs-schol-story-copy">
-                      <span className="cs-schol-story-step">Step 1</span>
-                      <strong>Write the same monthly exam</strong>
-                      <em>One attempt in the open exam window — same board as everyone.</em>
-                    </div>
-                  </li>
-                  <li>
-                    <figure className="cs-schol-story-art">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src="/assets/cybersync/scholarship/p2-step2-ranks.jpg"
-                        alt="Cartoon: student aiming for ranks 4, 5 or 6"
-                        width={480}
-                        height={480}
-                        loading="lazy"
-                        decoding="async"
-                      />
-                    </figure>
-                    <div className="cs-schol-story-copy">
-                      <span className="cs-schol-story-step">Step 2</span>
-                      <strong>Aim for ranks 4, 5 or 6</strong>
-                      <em>Different from Top 3 — this band wins half scholarship.</em>
-                    </div>
-                  </li>
-                  <li>
-                    <figure className="cs-schol-story-art">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src="/assets/cybersync/scholarship/p2-step3-locked.jpg"
-                        alt="Cartoon: ranks 4 to 6 locked at month end"
-                        width={480}
-                        height={480}
-                        loading="lazy"
-                        decoding="async"
-                      />
-                    </figure>
-                    <div className="cs-schol-story-copy">
-                      <span className="cs-schol-story-step">Step 3</span>
-                      <strong>Month ends — #4 #5 #6 locked</strong>
-                      <em>If you finish at 4th, 5th or 6th place, you are selected for half seat.</em>
-                    </div>
-                  </li>
-                  <li className="is-result">
-                    <figure className="cs-schol-story-art">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src="/assets/cybersync/scholarship/p2-result-half.jpg"
-                        alt="Cartoon: student celebrating 50% scholarship"
-                        width={480}
-                        height={480}
-                        loading="lazy"
-                        decoding="async"
-                      />
-                    </figure>
-                    <div className="cs-schol-story-copy">
-                      <span className="cs-schol-story-step">Result</span>
-                      <strong>Those 3 get 50% scholarship</strong>
-                      <em>Half CyberSync seat fee — you pay only 50%.</em>
-                    </div>
-                  </li>
-                </ol>
+                <ScholFlexGallery
+                  pathClass="is-path-silver"
+                  ariaLabel="Ranks 4 to 6 scholarship process"
+                  panels={PATH2_PANELS}
+                />
               </div>
             </article>
 
@@ -472,113 +407,93 @@ export function CyberHome({ base = "/cyber" }: { base?: string }) {
                   </div>
                 </div>
 
-                <ol className="cs-schol-story is-six" aria-label="Training to internship process">
-                  <li>
-                    <figure className="cs-schol-story-art">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src="/assets/cybersync/scholarship/p3-step1-train.jpg"
-                        alt="Cartoon: students joining CyberSync training"
-                        width={480}
-                        height={480}
-                        loading="lazy"
-                        decoding="async"
-                      />
-                    </figure>
-                    <div className="cs-schol-story-copy">
-                      <span className="cs-schol-story-step">Step 1</span>
-                      <strong>Join 3.5 months training</strong>
-                      <em>Selected students start the CyberSync program.</em>
+                <ol className="cs-bento cs-bento--6" aria-label="Training to internship process">
+                  <li className="cs-bento-tile is-tall-a">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/assets/cybersync/scholarship/p3-step1-train.jpg?v=2"
+                      alt="Students in CyberSync training session"
+                      width={720}
+                      height={720}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <div className="cs-bento-label">
+                      <strong>3.5 months training</strong>
+                      <p>
+                        Selected students join the CyberSync program and start the full 3.5-month training journey.
+                      </p>
                     </div>
                   </li>
-                  <li>
-                    <figure className="cs-schol-story-art">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src="/assets/cybersync/scholarship/p3-step2-team.jpg"
-                        alt="Cartoon: team of 2 to 3 students forming"
-                        width={480}
-                        height={480}
-                        loading="lazy"
-                        decoding="async"
-                      />
-                    </figure>
-                    <div className="cs-schol-story-copy">
-                      <span className="cs-schol-story-step">Step 2</span>
-                      <strong>Team formation (2–3 people)</strong>
-                      <em>We put you in a small team for the whole program.</em>
+                  <li className="cs-bento-tile is-mid">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/assets/cybersync/scholarship/p3-step2-team.jpg?v=2"
+                      alt="Small team collaborating on laptops"
+                      width={720}
+                      height={720}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <div className="cs-bento-label">
+                      <strong>Team of 2–3</strong>
+                      <p>We place you in a small team for the whole program so you learn and ship work together.</p>
                     </div>
                   </li>
-                  <li>
-                    <figure className="cs-schol-story-art">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src="/assets/cybersync/scholarship/p3-step3-mentor.jpg"
-                        alt="Cartoon: mentor connecting with the team"
-                        width={480}
-                        height={480}
-                        loading="lazy"
-                        decoding="async"
-                      />
-                    </figure>
-                    <div className="cs-schol-story-copy">
-                      <span className="cs-schol-story-step">Step 3</span>
+                  <li className="cs-bento-tile is-tall-c">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/assets/cybersync/scholarship/p3-step3-mentor.jpg?v=2"
+                      alt="Mentor leading a whiteboard session with the team"
+                      width={720}
+                      height={720}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <div className="cs-bento-label">
                       <strong>Mentor connection</strong>
-                      <em>Each team gets a mentor linked for guidance.</em>
+                      <p>Each team is linked with a mentor for guidance, reviews, and real-world feedback.</p>
                     </div>
                   </li>
-                  <li>
-                    <figure className="cs-schol-story-art">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src="/assets/cybersync/scholarship/p3-step4-tasks.jpg"
-                        alt="Cartoon: team solving real-time tasks"
-                        width={480}
-                        height={480}
-                        loading="lazy"
-                        decoding="async"
-                      />
-                    </figure>
-                    <div className="cs-schol-story-copy">
-                      <span className="cs-schol-story-step">Step 4</span>
+                  <li className="cs-bento-tile is-wide">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/assets/cybersync/scholarship/p3-step4-tasks.jpg?v=2"
+                      alt="Team working through live tasks in the office"
+                      width={720}
+                      height={720}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <div className="cs-bento-label">
                       <strong>Real-time tasks &amp; issue solving</strong>
-                      <em>Live work, projects, and problems you solve with your team.</em>
+                      <p>Live projects, deadlines, and problems you solve with your team — the way real work happens.</p>
                     </div>
                   </li>
-                  <li>
-                    <figure className="cs-schol-story-art">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src="/assets/cybersync/scholarship/p3-step5-exam.jpg"
-                        alt="Cartoon: final assessment exam"
-                        width={480}
-                        height={480}
-                        loading="lazy"
-                        decoding="async"
-                      />
-                    </figure>
-                    <div className="cs-schol-story-copy">
-                      <span className="cs-schol-story-step">Step 5</span>
+                  <li className="cs-bento-tile is-feature">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/assets/cybersync/scholarship/p3-step5-exam.jpg?v=2"
+                      alt="Students focused during final assessment"
+                      width={720}
+                      height={720}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <div className="cs-bento-label">
                       <strong>Final assessment</strong>
-                      <em>End-of-program test for everyone in training.</em>
+                      <p>End-of-program test for everyone in training — this decides your internship unlock.</p>
                     </div>
                   </li>
-                  <li className="is-result">
-                    <figure className="cs-schol-story-art">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src="/assets/cybersync/scholarship/p3-result-intern.jpg"
-                        alt="Cartoon: unlocking internship after 70 percent score"
-                        width={480}
-                        height={480}
-                        loading="lazy"
-                        decoding="async"
-                      />
-                    </figure>
-                    <div className="cs-schol-story-copy">
-                      <span className="cs-schol-story-step">Result</span>
+                  <li className="cs-bento-tile is-dark is-result">
+                    <div className="cs-bento-dark">
+                      <p>Discover more</p>
                       <strong>Score 70%+ → internship</strong>
-                      <em>Pass the final test at 70% or more to unlock internship.</em>
+                      <ul>
+                        <li>Pass the end-of-program test</li>
+                        <li>Hit 70% or more</li>
+                        <li>Unlock your internship seat</li>
+                      </ul>
                     </div>
                   </li>
                 </ol>

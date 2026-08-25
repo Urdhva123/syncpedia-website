@@ -53,15 +53,23 @@
 }
 
 .cs-theme-nu .cs-poster-inner,
-.cs-theme-nu .cs-poster-inner.is-blue,
-.cs-theme-nu .cs-poster-inner.is-mix,
-.cs-theme-nu .cs-poster-inner.is-orange,
 .cs-theme-nu .cs-poster-inner.is-soon {
-  background: #111111 !important;
-  border: 1px solid #000000 !important;
+  border: 0 !important;
   box-shadow: none !important;
   color: #ffffff !important;
   border-radius: 0 !important;
+}
+
+.cs-theme-nu .cs-poster-inner.is-blue {
+  background: #00c2d7 !important;
+}
+
+.cs-theme-nu .cs-poster-inner.is-mix {
+  background: #7c3aed !important;
+}
+
+.cs-theme-nu .cs-poster-inner.is-orange {
+  background: #f59e0b !important;
 }
 
 .cs-theme-nu .cs-poster-title-light,
@@ -78,19 +86,19 @@
 
 .cs-theme-nu .cs-poster-hello-track span:nth-child(3n + 1) {
   color: #ffffff !important;
-  background: rgba(255, 255, 255, 0.3) !important;
+  background: rgba(255, 255, 255, 0.28) !important;
   text-shadow: none !important;
 }
 
 .cs-theme-nu .cs-poster-hello-track span:nth-child(3n + 2) {
-  color: rgba(255, 255, 255, 0.9) !important;
-  background: rgba(255, 255, 255, 0.12) !important;
+  color: rgba(255, 255, 255, 0.95) !important;
+  background: rgba(255, 255, 255, 0.16) !important;
   text-shadow: none !important;
 }
 
 .cs-theme-nu .cs-poster-hello-track span:nth-child(3n + 3) {
-  color: rgba(255, 255, 255, 0.7) !important;
-  background: rgba(0, 0, 0, 0.4) !important;
+  color: rgba(255, 255, 255, 0.9) !important;
+  background: rgba(255, 255, 255, 0.1) !important;
   text-shadow: none !important;
 }
 
@@ -106,49 +114,97 @@
 
 .cs-theme-nu .cs-poster-cta p span {
   background: #ffffff !important;
-  color: #000000 !important;
+  color: #111111 !important;
   border-radius: 0 !important;
 }
 
 .cs-theme-nu .cs-poster-demo,
 .cs-theme-nu .cs-poster-deadline {
-  background: rgba(255, 255, 255, 0.12) !important;
-  border: 1px solid rgba(255, 255, 255, 0.35) !important;
+  background: rgba(255, 255, 255, 0.18) !important;
+  border: 1px solid rgba(255, 255, 255, 0.45) !important;
   border-radius: 0 !important;
   color: #ffffff !important;
 }
 
 .cs-theme-nu .cs-poster-rule {
-  background: rgba(255, 255, 255, 0.35) !important;
+  background: rgba(255, 255, 255, 0.55) !important;
 }
 
 .cs-theme-nu .cs-poster-soon-pill,
 .cs-theme-nu .cs-poster-soon-badge {
   background: #ffffff !important;
-  color: #000000 !important;
+  color: #111111 !important;
   border: 1px solid #ffffff !important;
   border-radius: 0 !important;
+}
+
+.cs-theme-nu .cs-poster-soon-scroll,
+.cs-theme-nu .cs-poster-soon-cta {
+  display: none !important;
+}
+
+.cs-theme-nu .cs-poster-soon-bar.is-fullbleed {
+  background: rgba(255, 255, 255, 0.2) !important;
+  border: 0 !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.28) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.28) !important;
+  border-radius: 0 !important;
+  width: calc(100% + 64px) !important;
+  max-width: none !important;
+  margin-left: -32px !important;
+  margin-right: -32px !important;
+  height: 30px !important;
+  min-height: 30px !important;
+}
+
+.cs-theme-nu .cs-poster-top .cs-poster-soon-bar.is-top-right {
+  display: none !important;
+}
+
+.cs-theme-nu .cs-poster-soon-pill {
+  display: none !important;
+}
+
+.cs-theme-nu .cs-poster-soon-bar-track span,
+.cs-theme-nu .cs-poster-soon-bar-track i {
+  color: rgba(255, 255, 255, 0.95) !important;
+  background: transparent !important;
+}
+
+.cs-theme-nu .cs-poster-cta-panel {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+.cs-theme-nu .cs-poster-inner.is-soon .cs-poster-mark,
+.cs-theme-nu .cs-poster-inner .cs-poster-mark {
+  opacity: 0.14 !important;
+  filter: brightness(2) !important;
+  width: 580px !important;
+  right: -2% !important;
 }
 
 .cs-theme-nu .cs-poster-features {
   border-top: 0 !important;
   background: transparent !important;
-  gap: 10px !important;
+  gap: 8px !important;
+  align-items: stretch !important;
 }
 
-.cs-theme-nu .cs-poster-features li.is-shade-1 {
-  background: #000000 !important;
-  border-color: rgba(255, 255, 255, 0.28) !important;
+.cs-theme-nu .cs-poster-features li {
+  min-height: 112px !important;
+  height: 100% !important;
+  justify-content: center !important;
+  background: rgba(255, 255, 255, 0.16) !important;
+  border: 1px solid rgba(255, 255, 255, 0.35) !important;
 }
 
-.cs-theme-nu .cs-poster-features li.is-shade-2 {
-  background: #3a3a3a !important;
-  border-color: rgba(255, 255, 255, 0.22) !important;
-}
-
+.cs-theme-nu .cs-poster-features li.is-shade-1,
+.cs-theme-nu .cs-poster-features li.is-shade-2,
 .cs-theme-nu .cs-poster-features li.is-shade-3 {
-  background: #6a6a6a !important;
-  border-color: rgba(255, 255, 255, 0.18) !important;
+  background: rgba(255, 255, 255, 0.16) !important;
+  border-color: rgba(255, 255, 255, 0.35) !important;
 }
 
 .cs-theme-nu .cs-poster-features strong,
@@ -164,7 +220,7 @@
 .cs-theme-nu .cs-poster-inner .cs-btn,
 .cs-theme-nu .cs-poster-cta .cs-btn {
   background: #ffffff !important;
-  color: #000000 !important;
+  color: #111111 !important;
   border: 1px solid #ffffff !important;
   border-radius: 0 !important;
   box-shadow: none !important;
@@ -172,15 +228,15 @@
 
 .cs-theme-nu .cs-poster-inner .cs-btn:hover,
 .cs-theme-nu .cs-poster-cta .cs-btn:hover {
-  background: #000000 !important;
+  background: rgba(0, 0, 0, 0.2) !important;
   color: #ffffff !important;
   border-color: #ffffff !important;
 }
 
 .cs-theme-nu .cs-poster-inner .cs-btn.is-disabled {
-  background: #666666 !important;
+  background: rgba(255, 255, 255, 0.35) !important;
   color: #ffffff !important;
-  border-color: #666666 !important;
+  border-color: rgba(255, 255, 255, 0.45) !important;
   opacity: 1;
 }
 
@@ -197,6 +253,19 @@
   border-radius: 0 !important;
 }
 
+.cs-theme-nu .cs-schol-story,
+.cs-theme-nu .cs-schol-story > li,
+.cs-theme-nu .cs-schol-story-art,
+.cs-theme-nu .cs-schol-anim,
+.cs-theme-nu .cs-schol-flex {
+  border-radius: 0 !important;
+}
+
+.cs-theme-nu .cs-schol-story > li {
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
 .cs-theme-nu .cs-top6-bar,
 .cs-theme-nu .cs-bar,
 .cs-theme-nu [class*="bar-fill"] {
@@ -205,9 +274,41 @@
 }
 
 .cs-theme-nu .cs-table a,
-.cs-theme-nu .cs-sub a,
-.cs-theme-nu .cs-status-view {
+.cs-theme-nu .cs-sub a {
   color: #000000 !important;
+}
+
+.cs-theme-nu .cs-status-view {
+  color: #ffffff !important;
+  background: #111111 !important;
+  border-color: #111111 !important;
+  box-shadow: none !important;
+  border-radius: 6px !important;
+}
+
+.cs-theme-nu .cs-status-view:hover,
+.cs-theme-nu .cs-status-view:active {
+  color: #ffffff !important;
+  background: #000000 !important;
+}
+
+/* Exam results card — soft little curve */
+.cs-theme-nu .cs-status-card,
+.cs-theme-nu .cs-home-board,
+.cs-theme-nu .cs-home-podium,
+.cs-theme-nu .cs-home-rest,
+.cs-theme-nu .cs-status-pill,
+.cs-theme-nu .cs-home-tip {
+  border-radius: 8px !important;
+}
+
+.cs-theme-nu .cs-home-podium-avatar,
+.cs-theme-nu .cs-home-rest-avatar {
+  border-radius: 8px !important;
+}
+
+.cs-theme-nu .cs-home-podium-badge {
+  border-radius: 6px !important;
 }
 
 .cs-theme-nu .cs-kicker {
@@ -236,8 +337,18 @@
 .cs-theme-nu .cs-modal {
   background: #ffffff !important;
   color: #111111 !important;
-  border-radius: 0 !important;
+  border-radius: 8px !important;
   border: 1px solid #000000 !important;
+}
+
+.cs-theme-nu .cs-lb-modal-panel,
+.cs-theme-nu .cs-lb-modal-podium,
+.cs-theme-nu .cs-lb-modal-list {
+  border-radius: 8px !important;
+}
+
+.cs-theme-nu .cs-lb-modal-close {
+  border-radius: 6px !important;
 }
 
 /* Soft gray band sections like Featured Courses */

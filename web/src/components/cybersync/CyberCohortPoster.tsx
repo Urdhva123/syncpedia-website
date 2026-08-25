@@ -1,11 +1,64 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { TransitionEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import type { CSSProperties, ReactNode, RefObject, TransitionEvent } from "react";
 import { BRAND_LOGOS } from "@/lib/brand-logos";
 import { csFetch, useCyberBase } from "@/lib/cybersync/client";
 import { cyberHref } from "@/lib/cybersync/paths";
+
+const POSTER_W = 1920;
+/** Compact design height so content fills the frame (no empty middle band). */
+const POSTER_H = 720;
+
+function usePosterFitScale() {
+  const frameRef = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(1);
+
+  useLayoutEffect(() => {
+    const el = frameRef.current;
+    if (!el) return;
+
+    const measure = () => {
+      const w = el.clientWidth || el.getBoundingClientRect().width;
+      if (w > 0) setScale(Math.min(1, w / POSTER_W));
+    };
+
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  const scaleStyle = useMemo(
+    () =>
+      ({
+        ["--cs-poster-s" as string]: String(scale),
+        transform: `scale(${scale})`,
+      }) as CSSProperties,
+    [scale],
+  );
+
+  return { frameRef, scaleStyle };
+}
+
+function PosterFitFrame({
+  frameRef,
+  scaleStyle,
+  children,
+}: {
+  frameRef: RefObject<HTMLDivElement | null>;
+  scaleStyle: CSSProperties;
+  children: ReactNode;
+}) {
+  return (
+    <div className="cs-poster-frame" ref={frameRef}>
+      <div className="cs-poster-scale" style={scaleStyle}>
+        {children}
+      </div>
+    </div>
+  );
+}
 
 type Cycle = {
   label: string;
@@ -177,8 +230,6 @@ function PosterCard({
 
   return (
     <article className={`cs-poster-inner is-${card.tone}${card.live ? "" : " is-soon"}`}>
-      {!card.live ? <span className="cs-poster-soon-pill">Coming soon</span> : null}
-
       <div className="cs-poster-mark" aria-hidden="true">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={BRAND_LOGOS.mark} alt="" />
@@ -190,7 +241,24 @@ function PosterCard({
         <span className="cs-poster-hash">#cybersync</span>
       </header>
 
-      <div className="cs-poster-hello" aria-label="Upcoming cohort updates">
+      {!card.live ? (
+        <div className="cs-poster-soon-bar is-fullbleed" aria-label="Coming soon">
+          <div className="cs-poster-soon-bar-track">
+            {Array.from({ length: 12 }, (_, i) => (
+              <span key={`${card.code}-bar-${i}`}>
+                Coming soon
+                <i aria-hidden="true">·</i>
+                {card.title}
+                <i aria-hidden="true">·</i>
+                {card.label}
+                <i aria-hidden="true">·</i>
+              </span>
+            ))}
+          </div>
+        </div>
+      ) : null}
+
+      <div className="cs-poster-hello" aria-label="Upcoming cohort updates" hidden>
         <div className="cs-poster-hello-track">
           {tickerLoop.map((item, i) => (
             <span key={`${card.tone}-${item}-${i}`}>
@@ -201,65 +269,73 @@ function PosterCard({
         </div>
       </div>
 
-      <div className="cs-poster-copy">
-        <p className="cs-poster-month">{card.label}</p>
-        <h1>
-          <span className="cs-poster-title-light">{card.title}</span>
-          <span className="cs-poster-title-dark">{copy.posterTitleSuffix}</span>
-        </h1>
-        <div className="cs-poster-rule" aria-hidden="true" />
+      <div className="cs-poster-main">
+        <div className="cs-poster-copy">
+          <div className="cs-poster-copy-head">
+            <p className="cs-poster-month">{card.label}</p>
+            <h1>
+              <span className="cs-poster-title-light">{card.title}</span>
+              <span className="cs-poster-title-dark">{copy.posterTitleSuffix}</span>
+            </h1>
+            <div className="cs-poster-rule" aria-hidden="true" />
+          </div>
 
-        <div className="cs-poster-demo">
-          <span className="cs-poster-demo-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24">
-              <path
-                fill="currentColor"
-                d="M7 2h2v2h6V2h2v2h3v18H4V4h3V2Zm11 8H6v10h12V10Zm-9 2h2v2H9v-2Zm4 0h2v2h-2v-2Zm-4 4h2v2H9v-2Zm4 0h2v2h-2v-2Z"
-              />
-            </svg>
-          </span>
-          <strong>{copy.posterDemoLabel}</strong>
-        </div>
-
-        <div className="cs-poster-deadline">
-          <span>
-            End date for <em>{card.code}</em>
-          </span>
-          <i aria-hidden="true" />
-          <span>
-            By <b>{card.endDate}</b>
-          </span>
-        </div>
-
-        <div className="cs-poster-cta">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            className="cs-poster-qr"
-            src={qrSrc}
-            alt={card.live ? "QR code to register" : "QR code — registration coming soon"}
-            width={160}
-            height={160}
-          />
-          <div>
-            <p>
-              {registerParts.lead ? (
-                <>
-                  {registerParts.lead} <span>{registerParts.last}</span>
-                </>
-              ) : (
-                <span>{registerParts.last}</span>
-              )}
-            </p>
-            {card.live ? (
-              <Link className="cs-btn cs-btn-lime" href={applyHref}>
-                {copy.posterApplyCta}
-              </Link>
-            ) : (
-              <span className="cs-btn cs-btn-lime is-disabled" aria-disabled="true">
-                Coming soon
+          <div className="cs-poster-copy-meta">
+            <div className="cs-poster-demo">
+              <span className="cs-poster-demo-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <path
+                    fill="currentColor"
+                    d="M7 2h2v2h6V2h2v2h3v18H4V4h3V2Zm11 8H6v10h12V10Zm-9 2h2v2H9v-2Zm4 0h2v2h-2v-2Zm-4 4h2v2H9v-2Zm4 0h2v2h-2v-2Z"
+                  />
+                </svg>
               </span>
-            )}
-            <p className="cs-poster-url">{copy.posterSiteUrl}</p>
+              <strong>{copy.posterDemoLabel}</strong>
+            </div>
+
+            <div className="cs-poster-deadline">
+              <span>
+                End date for <em>{card.code}</em>
+              </span>
+              <i aria-hidden="true" />
+              <span>
+                By <b>{card.endDate}</b>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div className="cs-poster-cta-panel">
+          <div className="cs-poster-cta">
+            <div className="cs-poster-cta-text">
+              <p>
+                {registerParts.lead ? (
+                  <>
+                    {registerParts.lead} <span>{registerParts.last}</span>
+                  </>
+                ) : (
+                  <span>{registerParts.last}</span>
+                )}
+              </p>
+              {card.live ? (
+                <Link className="cs-btn cs-btn-lime" href={applyHref}>
+                  {copy.posterApplyCta}
+                </Link>
+              ) : (
+                <span className="cs-btn cs-btn-lime is-disabled" aria-disabled="true">
+                  Coming soon
+                </span>
+              )}
+              <p className="cs-poster-url">{copy.posterSiteUrl}</p>
+            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              className="cs-poster-qr"
+              src={qrSrc}
+              alt={card.live ? "QR code to register" : "QR code — registration coming soon"}
+              width={200}
+              height={200}
+            />
           </div>
         </div>
       </div>
@@ -281,14 +357,14 @@ function PosterCard({
 function posterLoopForCard(card: PosterCardModel, liveTicker: string[]): string[] {
   if (card.live) return liveTicker;
   const soon = [
-    `Hello · Welcome to CyberSync`,
-    `Upcoming cohort · ${card.label}`,
-    `${card.title} · ${card.code}`,
-    `Duration · 14 weeks`,
+    "Coming soon",
+    `${card.title}`,
+    `Upcoming · ${card.label}`,
+    "Coming soon",
     `Registration ends · ${card.endDate}`,
-    `Coming soon · ${card.label}`,
-    `Telangana + Andhra Pradesh`,
-    `#cybersync`,
+    "Coming soon",
+    "Telangana + Andhra Pradesh",
+    "#cybersync",
   ];
   return [...soon, ...soon];
 }
@@ -444,6 +520,7 @@ export function CyberCohortPoster({
   const animatingRef = useRef(false);
   const trackIndexRef = useRef(0);
   const dwellTimerRef = useRef(0);
+  const { frameRef, scaleStyle } = usePosterFitScale();
 
   const DWELL_MS = 4200;
 
@@ -585,17 +662,22 @@ export function CyberCohortPoster({
   if (!carousel || slideCount < 2) {
     return (
       <section className="cs-poster" aria-label="Cohort registration posters">
-        <div className="cs-poster-rail is-single">
-          {cards.map((card) => (
-            <PosterCard
-              key={card.tone}
-              card={card}
-              copy={copy}
-              tickerLoop={posterLoopForCard(card, tickerLoop)}
-              applyHref={h("/apply")}
-              qrSrc={qrSrc}
-            />
-          ))}
+        <div className="cs-poster-viewport">
+          <PosterFitFrame frameRef={frameRef} scaleStyle={scaleStyle}>
+            <div className="cs-poster-track is-reduced" style={{ transform: "translate3d(0, 0, 0)" }}>
+              {cards.map((card) => (
+                <div key={card.tone} className="cs-poster-slide is-active">
+                  <PosterCard
+                    card={card}
+                    copy={copy}
+                    tickerLoop={posterLoopForCard(card, tickerLoop)}
+                    applyHref={h("/apply")}
+                    qrSrc={qrSrc}
+                  />
+                </div>
+              ))}
+            </div>
+          </PosterFitFrame>
         </div>
       </section>
     );
@@ -612,55 +694,35 @@ export function CyberCohortPoster({
           if (!e.currentTarget.contains(e.relatedTarget as Node)) setPaused(false);
         }}
       >
-        <div
-          className={`cs-poster-track${instantJump ? " is-instant" : ""}${reduceMotion ? " is-reduced" : ""}`}
-          style={{ transform: `translate3d(-${trackIndex * 100}%, 0, 0)` }}
-          onTransitionEnd={onTrackTransitionEnd}
-        >
-          {trackSlides.map((card, i) => {
-            const logical = i % slideCount;
-            const showing =
-              trackIndex === i || (trackIndex >= slideCount && i === slideCount) || (trackIndex === 0 && i === 0);
-            const isActive = logical === activeIndex && showing;
-            return (
-              <div
-                key={`${card.tone}-${i}`}
-                className={`cs-poster-slide${isActive ? " is-active" : ""}`}
-                aria-hidden={logical !== activeIndex}
-              >
-                <PosterCard
-                  card={card}
-                  copy={copy}
-                  tickerLoop={posterLoopForCard(card, tickerLoop)}
-                  applyHref={h("/apply")}
-                  qrSrc={qrSrc}
-                />
-              </div>
-            );
-          })}
-        </div>
-
-        <div className="cs-poster-nav" aria-label="Cohort poster controls">
-          <button type="button" className="cs-poster-nav-btn" onClick={goPrev} aria-label="Previous cohort">
-            ‹
-          </button>
-          <div className="cs-poster-dots" role="tablist" aria-label="Cohorts">
-            {cards.map((card, i) => (
-              <button
-                key={card.code}
-                type="button"
-                role="tab"
-                aria-selected={i === activeIndex}
-                className={`cs-poster-dot${i === activeIndex ? " is-active" : ""}`}
-                onClick={() => goToIndex(i)}
-                aria-label={card.title}
-              />
-            ))}
+        <PosterFitFrame frameRef={frameRef} scaleStyle={scaleStyle}>
+          <div
+            className={`cs-poster-track${instantJump ? " is-instant" : ""}${reduceMotion ? " is-reduced" : ""}`}
+            style={{ transform: `translate3d(-${trackIndex * POSTER_W}px, 0, 0)` }}
+            onTransitionEnd={onTrackTransitionEnd}
+          >
+            {trackSlides.map((card, i) => {
+              const logical = i % slideCount;
+              const showing =
+                trackIndex === i || (trackIndex >= slideCount && i === slideCount) || (trackIndex === 0 && i === 0);
+              const isActive = logical === activeIndex && showing;
+              return (
+                <div
+                  key={`${card.tone}-${i}`}
+                  className={`cs-poster-slide${isActive ? " is-active" : ""}`}
+                  aria-hidden={logical !== activeIndex}
+                >
+                  <PosterCard
+                    card={card}
+                    copy={copy}
+                    tickerLoop={posterLoopForCard(card, tickerLoop)}
+                    applyHref={h("/apply")}
+                    qrSrc={qrSrc}
+                  />
+                </div>
+              );
+            })}
           </div>
-          <button type="button" className="cs-poster-nav-btn" onClick={goNext} aria-label="Next cohort">
-            ›
-          </button>
-        </div>
+        </PosterFitFrame>
       </div>
     </section>
   );
