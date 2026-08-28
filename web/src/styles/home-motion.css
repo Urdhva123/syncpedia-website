@@ -1,0 +1,78 @@
+/* Homepage-only 3D / highlight motion (hero + explore). */
+.hex-mark {
+  background-image: linear-gradient(#ffe08a, #ffe08a);
+  background-repeat: no-repeat;
+  background-size: 0% 42%;
+  background-position: 0 86%;
+  padding: 0 0.08em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  animation: hex-mark-draw 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.15s forwards;
+}
+
+.hex-heading-light .hex-mark {
+  background-image: linear-gradient(#ffd36a, #ffd36a);
+  color: inherit;
+}
+
+.hero-pro .hex-mark {
+  background-image: linear-gradient(#ffd9a0, #ffc56a);
+}
+
+@keyframes hex-mark-draw {
+  to {
+    background-size: 100% 42%;
+  }
+}
+
+.hex-tilt {
+  --hex-lx: 50%;
+  --hex-ly: 50%;
+  display: block;
+  position: relative;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+.hex-tilt::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: 0;
+  background: radial-gradient(
+    420px circle at var(--hex-lx, 50%) var(--hex-ly, 50%),
+    rgba(255, 255, 255, 0.34),
+    transparent 55%
+  );
+  mix-blend-mode: soft-light;
+  transition: opacity 0.2s ease;
+}
+
+.hex-tilt:hover::before {
+  opacity: 0.9;
+}
+
+.hero-pro.hero-live {
+  perspective: 1400px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hex-mark {
+    animation: none;
+    background-size: 100% 42%;
+  }
+}
+
+@media (pointer: coarse) {
+  .home-explore .hex-pick:hover,
+  .home-explore .hex-pick:active,
+  .home-explore .hex-lift:hover,
+  .home-explore .hex-lift:active {
+    transform: translateY(-8px);
+    box-shadow: 0 14px 28px rgba(20, 36, 72, 0.16);
+    border-color: var(--hex-blue);
+  }
+}

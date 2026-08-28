@@ -6,6 +6,7 @@ import { FinalCta } from "@/components/home/FinalCta";
 import { FutureRoadmapSection } from "@/components/home/FutureRoadmapSection";
 import { GlobalLearners } from "@/components/home/GlobalLearners";
 import { HomeBlogsSection } from "@/components/home/HomeBlogsSection";
+import { HomeExploreCatalog } from "@/components/home/HomeExploreCatalog";
 import { HomeHero } from "@/components/home/HomeHero";
 import { MajorProgramsSection } from "@/components/home/MajorProgramsSection";
 import { PartnersMarquee } from "@/components/home/PartnersMarquee";
@@ -19,6 +20,7 @@ export default function HomePage() {
     <main id="top">
       <HomeHero />
       <PartnersMarquee />
+      <HomeExploreCatalog />
       <MajorProgramsSection />
       <StudentReels />
       <FutureRoadmapSection />

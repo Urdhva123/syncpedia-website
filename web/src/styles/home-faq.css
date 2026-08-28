@@ -1,0 +1,67 @@
+/* Homepage FAQ — icon card grid. */
+.faq-pro .faq-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px 32px;
+}
+
+.faq-pro .faq-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 100%;
+  padding: 4px 2px 16px;
+  border-bottom: 3px solid #1e4fd7;
+}
+
+.faq-pro .faq-card header {
+  display: grid;
+  grid-template-columns: 36px 1fr;
+  gap: 12px;
+  align-items: start;
+}
+
+.faq-pro .faq-card-icon {
+  width: 36px;
+  height: 36px;
+  margin-top: 2px;
+  color: #1e4fd7;
+}
+
+.faq-pro .faq-card-icon svg {
+  width: 28px;
+  height: 28px;
+  display: block;
+}
+
+.faq-pro .faq-card h3 {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.3;
+  letter-spacing: -0.03em;
+}
+
+.faq-pro .faq-card p {
+  margin: 0;
+  padding-left: 48px;
+  color: var(--muted, #5b616b);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+@media (max-width: 900px) {
+  .faq-pro .faq-cards {
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+  }
+}
+
+@media (max-width: 640px) {
+  .faq-pro .faq-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .faq-pro .faq-card p {
+    padding-left: 0;
+  }
+}

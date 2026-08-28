@@ -13,6 +13,7 @@ const nextConfig: NextConfig = {
   images: {
     remotePatterns: [],
     unoptimized: false,
+    qualities: [75, 90, 92],
   },
   async redirects() {
     return [

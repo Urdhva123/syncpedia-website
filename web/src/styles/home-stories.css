@@ -1,0 +1,182 @@
+/* Success stories — career-card portraits, no tilt. */
+.stories-pro .stories-tools {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.stories-pro .stories-all {
+  color: #1e4fd7;
+  font-weight: 700;
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+.stories-pro .stories-all:hover {
+  color: #163bb0;
+}
+
+.stories-pro .stories-track {
+  gap: 16px;
+  padding-top: 8px;
+}
+
+.stories-pro .story-card {
+  flex: 0 0 calc((100% - 48px) / 4);
+  min-width: 240px;
+  height: auto;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #fff;
+  border-radius: 16px;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  box-shadow: 0 8px 22px rgba(30, 24, 10, 0.08);
+  transform: none;
+  scroll-snap-align: start;
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.stories-pro .story-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 16px 30px rgba(20, 36, 72, 0.14);
+}
+
+.stories-pro .story-art {
+  --story-bg: #f3e6cc;
+  --story-fan-1: #f0c14b;
+  --story-fan-2: rgba(255, 255, 255, 0.72);
+  --story-fan-3: #c98b14;
+  position: relative;
+  height: 210px;
+  overflow: hidden;
+  background: var(--story-bg);
+}
+
+.stories-pro .story-card.is-blue .story-art {
+  --story-bg: #d9e7fb;
+  --story-fan-1: #5b86d6;
+  --story-fan-2: rgba(255, 255, 255, 0.7);
+  --story-fan-3: #1e4fd7;
+}
+
+.stories-pro .story-card.is-peach .story-art {
+  --story-bg: #f8ddd2;
+  --story-fan-1: #f0a07a;
+  --story-fan-2: rgba(255, 255, 255, 0.7);
+  --story-fan-3: #d45c2e;
+}
+
+.stories-pro .story-art img,
+.stories-pro .story-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: center 12%;
+}
+
+.stories-pro .story-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(to top, rgba(0, 0, 0, 0.18), transparent 42%),
+    linear-gradient(90deg, transparent 42%, color-mix(in srgb, var(--story-bg) 38%, transparent) 100%);
+}
+
+.stories-pro .story-fan {
+  position: absolute;
+  right: -22%;
+  top: -8%;
+  z-index: 2;
+  width: 88%;
+  aspect-ratio: 1;
+  pointer-events: none;
+  border-radius: 50%;
+  box-shadow:
+    inset 0 0 0 14px var(--story-fan-1),
+    inset 0 0 0 28px var(--story-fan-2),
+    inset 0 0 0 42px var(--story-fan-3);
+  opacity: 0.92;
+  clip-path: polygon(18% 0, 100% 0, 100% 100%, 42% 100%);
+}
+
+.stories-pro .story-hex {
+  position: absolute;
+  right: 14%;
+  top: 22%;
+  z-index: 3;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  color: #1a1a1a;
+  background: #fff;
+  clip-path: polygon(50% 0, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%);
+}
+
+.stories-pro .story-hex svg {
+  width: 16px;
+  height: 16px;
+}
+
+.stories-pro .story-copy {
+  display: grid;
+  gap: 6px;
+  padding: 14px 16px 16px;
+}
+
+.stories-pro .story-copy h3 {
+  margin: 0;
+  font-size: 18px;
+  letter-spacing: -0.03em;
+  line-height: 1.25;
+}
+
+.stories-pro .story-copy p {
+  margin: 0;
+  color: #5b616b;
+  font-size: 14px;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.stories-pro .story-copy small {
+  color: #1e4fd7;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+@media (max-width: 1080px) {
+  .stories-pro .story-card {
+    flex: 0 0 calc((100% - 16px) / 2);
+  }
+}
+
+@media (max-width: 760px) {
+  .stories-pro .stories-tools {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .stories-pro .story-card {
+    flex: 0 0 min(280px, 78vw);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stories-pro .story-card,
+  .stories-pro .story-card:hover {
+    transition: none;
+    transform: none;
+  }
+}

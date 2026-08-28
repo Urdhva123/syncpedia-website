@@ -7,6 +7,8 @@ import { cyberBaseFromHeaders } from "@/lib/cybersync/paths";
 import "@/styles/cybersync.css";
 import "@/styles/cybersync-northumbria.css";
 import "@/styles/cybersync-bw-lock.css";
+import "@/styles/cybersync-p1-glass.css";
+import "@/styles/cybersync-p2-gold.css";
 
 /**
  * Northumbria London uses commercial "Azo Sans".

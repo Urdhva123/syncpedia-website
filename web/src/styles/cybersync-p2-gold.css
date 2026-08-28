@@ -1,0 +1,596 @@
+/* Path 2 only — dark gold dashboard. Loaded last so it can beat the B&W lock. */
+
+.cs-theme-nu .cs-gui-panel.cs-p2-gold,
+.cs-gui-panel.cs-p2-gold {
+  --p2-gold: #c5a059;
+  --p2-gold-2: #e0c07a;
+  --p2-ink: #f4f0e8;
+  --p2-muted: #8a8378;
+  --p2-bg: #121212;
+  --p2-card: #1c1c1c;
+  --sa-ink: #f4f0e8;
+  --sa-paper: #1a1814;
+  --sa-accent: #c5a059;
+  --sa-accent-2: #e0c07a;
+  --sa-accent-3: #8a6d3a;
+  --sa-soft: #242018;
+  --sa-mid: #3a3220;
+  --sa-deep: #c5a059;
+  --sa-glow: rgba(197, 160, 89, 0.45);
+  position: relative;
+  overflow: hidden;
+  color: var(--p2-ink) !important;
+  background: radial-gradient(ellipse at 12% 0%, #1a1712 0%, #121212 42%, #0e0e0e 100%) !important;
+  border: 1px solid rgba(197, 160, 89, 0.22) !important;
+  border-radius: 28px !important;
+  box-shadow:
+    0 22px 50px rgba(0, 0, 0, 0.38),
+    inset 0 1px 0 rgba(197, 160, 89, 0.12) !important;
+}
+
+.cs-p2-dash {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1.05fr) minmax(0, 0.95fr) minmax(0, 1.15fr);
+  grid-template-areas:
+    "rail head head head"
+    "rail gauge ranks rule"
+    "rail stage stage list";
+  gap: 12px;
+  padding: 14px 14px 16px;
+  outline: none;
+}
+
+.cs-p2-dash:focus-visible {
+  box-shadow: inset 0 0 0 2px rgba(197, 160, 89, 0.55);
+}
+
+.cs-p2-rail {
+  grid-area: rail;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0 18px;
+  position: relative;
+}
+
+.cs-p2-rail button {
+  width: 42px;
+  height: 42px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(197, 160, 89, 0.28);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--p2-gold);
+  cursor: pointer;
+  transition:
+    background 220ms ease,
+    box-shadow 220ms ease,
+    border-color 220ms ease;
+}
+
+.cs-p2-rail button svg {
+  width: 18px;
+  height: 18px;
+}
+
+.cs-p2-rail button:hover {
+  border-color: var(--p2-gold);
+}
+
+.cs-p2-rail button.is-on {
+  background: rgba(197, 160, 89, 0.18);
+  border-color: var(--p2-gold);
+  box-shadow: 0 0 0 4px rgba(197, 160, 89, 0.14), 0 0 18px rgba(197, 160, 89, 0.35);
+  color: var(--p2-gold-2);
+}
+
+.cs-p2-rail button:focus-visible {
+  outline: 2px solid var(--p2-gold);
+  outline-offset: 2px;
+}
+
+.cs-p2-rail-wave {
+  margin-top: auto;
+  width: 28px;
+  height: 54px;
+  border-radius: 40px 40px 18px 18px;
+  background: linear-gradient(180deg, transparent, rgba(197, 160, 89, 0.55));
+  clip-path: polygon(40% 0, 70% 18%, 50% 38%, 80% 58%, 45% 78%, 72% 100%, 20% 100%, 8% 62%, 32% 40%, 12% 18%);
+  opacity: 0.85;
+}
+
+.cs-p2-head {
+  grid-area: head;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 4px 8px 2px 0;
+}
+
+.cs-p2-kicker {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--p2-gold);
+  color: #141414;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.cs-theme-nu .cs-p2-gold h3,
+.cs-p2-gold h3 {
+  flex: 1;
+  margin: 0 !important;
+  font-size: clamp(1.05rem, 2.2vw, 1.4rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--p2-ink) !important;
+}
+
+.cs-p2-live {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(197, 160, 89, 0.4);
+  color: var(--p2-gold);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.cs-p2-card {
+  background: var(--p2-card);
+  border: 1px solid rgba(197, 160, 89, 0.12);
+  border-radius: 24px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.cs-p2-gauge {
+  grid-area: gauge;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 8px;
+  padding: 16px 12px 14px;
+}
+
+.cs-p2-dial {
+  position: relative;
+  width: min(100%, 168px);
+  aspect-ratio: 1;
+}
+
+.cs-p2-dial-svg {
+  width: 100%;
+  height: 100%;
+}
+
+.cs-p2-dial-read {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  pointer-events: none;
+}
+
+.cs-p2-dial-read strong {
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  color: var(--p2-ink);
+}
+
+.cs-p2-dial-read em {
+  margin-top: 4px;
+  font-style: normal !important;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--p2-gold) !important;
+}
+
+.cs-p2-gauge > p {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--p2-muted);
+}
+
+.cs-p2-ranks {
+  grid-area: ranks;
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: 16px 16px 14px;
+}
+
+.cs-p2-label {
+  margin: 0;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--p2-gold);
+}
+
+.cs-p2-rank-pills {
+  display: flex;
+  gap: 8px;
+}
+
+.cs-p2-rank-pills span {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: 36px;
+  border-radius: 999px;
+  background: rgba(197, 160, 89, 0.12);
+  border: 1px solid rgba(197, 160, 89, 0.35);
+  color: var(--p2-gold-2);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.cs-p2-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  height: 84px;
+  padding: 0 2px;
+}
+
+.cs-p2-bars i {
+  flex: 1;
+  position: relative;
+  display: block;
+  border-radius: 8px 8px 4px 4px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.cs-p2-bars i.is-on {
+  background: linear-gradient(180deg, var(--p2-gold-2), var(--p2-gold));
+  box-shadow: 0 0 14px rgba(197, 160, 89, 0.35);
+}
+
+.cs-p2-bars b {
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  transform: translateX(-50%);
+  font-size: 9px;
+  font-weight: 700;
+  color: rgba(244, 240, 232, 0.55);
+}
+
+.cs-p2-bars i.is-on b {
+  color: #141414;
+}
+
+.cs-p2-ranks small {
+  color: var(--p2-muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.cs-p2-rule {
+  grid-area: rule;
+  display: grid;
+  align-content: center;
+  gap: 8px;
+  padding: 18px 18px 16px;
+}
+
+.cs-theme-nu .cs-p2-gold h4,
+.cs-p2-gold h4 {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--p2-ink) !important;
+}
+
+.cs-p2-rule p:last-child {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: rgba(244, 240, 232, 0.72);
+}
+
+.cs-p2-rule b {
+  color: var(--p2-gold-2);
+}
+
+.cs-p2-stage {
+  grid-area: stage;
+  display: grid;
+  grid-template-columns: minmax(140px, 0.9fr) minmax(0, 1.2fr);
+  gap: 0;
+  overflow: hidden;
+  min-height: 168px;
+}
+
+.cs-p2-stage-art {
+  position: relative;
+  min-height: 168px;
+  overflow: hidden;
+}
+
+.cs-p2-gold .cs-schol-anim,
+.cs-p2-gold .cs-schol-anim-stage {
+  border-radius: 0 !important;
+}
+
+.cs-p2-stage-copy {
+  display: grid;
+  align-content: center;
+  gap: 6px;
+  padding: 18px 20px;
+}
+
+.cs-p2-stage-copy span {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: var(--p2-gold);
+}
+
+.cs-p2-stage-copy p {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: rgba(244, 240, 232, 0.72);
+}
+
+.cs-p2-list {
+  grid-area: list;
+  list-style: none;
+  margin: 0;
+  padding: 10px;
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+
+.cs-p2-list button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 16px;
+  background: transparent;
+  color: var(--p2-ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.cs-p2-list button em {
+  font-style: normal !important;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--p2-gold) !important;
+}
+
+.cs-p2-list button strong {
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.cs-p2-list button:hover {
+  background: rgba(197, 160, 89, 0.08);
+}
+
+.cs-p2-list button.is-on {
+  background: var(--p2-gold);
+  color: #141414;
+  box-shadow: 0 8px 18px rgba(197, 160, 89, 0.28);
+}
+
+.cs-p2-list button.is-on em {
+  color: #141414 !important;
+}
+
+.cs-p2-list button:focus-visible {
+  outline: 2px solid var(--p2-gold);
+  outline-offset: 1px;
+}
+
+@media (max-width: 920px) {
+  .cs-p2-dash {
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+      "head head"
+      "rail rail"
+      "gauge ranks"
+      "rule rule"
+      "stage stage"
+      "list list";
+  }
+
+  .cs-p2-rail {
+    flex-direction: row;
+    justify-content: center;
+    padding: 0 0 4px;
+  }
+
+  .cs-p2-rail-wave {
+    display: none;
+  }
+
+  .cs-p2-stage {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+
+  .cs-p2-stage-art {
+    min-height: 140px;
+  }
+}
+
+@media (max-width: 560px) {
+  .cs-p2-dash {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "head"
+      "rail"
+      "gauge"
+      "ranks"
+      "rule"
+      "stage"
+      "list";
+    padding: 12px;
+  }
+
+  .cs-p2-head {
+    flex-wrap: wrap;
+  }
+
+  .cs-p2-gold h3 {
+    flex-basis: 100%;
+    order: 3;
+  }
+}
+
+/* Path 2 collage — loaded last so orange/light paper beats the B&W lock */
+.cs-theme-nu .cs-gui-panel.is-silver.is-p2-dash.is-p2-story,
+.cs-gui-panel.is-silver.is-p2-dash.is-p2-story {
+  background:
+    radial-gradient(ellipse 50% 40% at 88% 8%, rgba(255, 138, 0, 0.12), transparent 55%),
+    #f3f3f0 !important;
+  color: #161616 !important;
+  border: 1px solid rgba(0, 0, 0, 0.08) !important;
+  border-radius: 28px !important;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.08) !important;
+}
+
+.cs-theme-nu .cs-gui-panel.is-p2-dash.is-p2-story .cs-gui-chrome-title {
+  color: #161616 !important;
+}
+
+.cs-theme-nu .cs-gui-panel.is-p2-dash.is-p2-story .cs-gui-badge {
+  background: #ff8a00 !important;
+  color: #161616 !important;
+  border-radius: 999px !important;
+}
+
+.cs-theme-nu .cs-p2-story-head h3,
+.cs-theme-nu .cs-p2-story-row h4,
+.cs-theme-nu .cs-p2-story-now {
+  color: #161616 !important;
+}
+
+.cs-theme-nu .cs-p2-story-row > li > em,
+.cs-theme-nu .cs-p2-story-row > li > strong,
+.cs-theme-nu .cs-p2-story-foot li.is-win em,
+.cs-theme-nu .cs-p2-story-foot li.is-win span,
+.cs-theme-nu .cs-p2-story-foot li.is-win b {
+  color: #ff8a00 !important;
+}
+
+.cs-theme-nu .cs-p2-story-foot li.is-win em,
+.cs-theme-nu .cs-p2-story-foot li.is-win span,
+.cs-theme-nu .cs-p2-story-foot li.is-win b,
+.cs-theme-nu .cs-p2-story-row figure b,
+.cs-theme-nu .cs-p2-story-now span,
+.cs-theme-nu .cs-p2-story-sun strong,
+.cs-theme-nu .cs-p2-story-sun span {
+  color: #ffffff !important;
+}
+
+.cs-theme-nu .cs-p2-story-sun,
+.cs-theme-nu .cs-p2-story-row figure b,
+.cs-theme-nu .cs-p2-story-now span,
+.cs-theme-nu .cs-p2-story-foot li.is-win,
+.cs-theme-nu .cs-p2-story-axis i {
+  background: #ff8a00 !important;
+}
+
+.cs-theme-nu .cs-p2-story-sun {
+  background:
+    repeating-conic-gradient(from 0deg at 50% 100%, rgba(255, 255, 255, 0.28) 0 8deg, transparent 8deg 16deg),
+    #ff8a00 !important;
+}
+
+.cs-theme-nu .cs-p2-story-row figure,
+.cs-theme-nu .cs-p2-story-extra,
+.cs-theme-nu .cs-p2-story-foot li {
+  border-radius: 4px !important;
+}
+
+.cs-theme-nu .cs-p2-story-row .is-cut figure {
+  border-radius: 8px 8px 40% 8px !important;
+}
+
+.cs-theme-nu .cs-p2-story-row .is-arch figure {
+  border-radius: 120px 120px 8px 8px !important;
+}
+
+.cs-theme-nu .cs-p2-story-row .is-round figure,
+.cs-theme-nu .cs-p2-story-extra.is-student {
+  border-radius: 50% 50% 12px 12px !important;
+}
+
+.cs-theme-nu .cs-p2-story-sun {
+  border-radius: 168px 168px 0 0 !important;
+}
+
+.cs-theme-nu .cs-p2-story-now span,
+.cs-theme-nu .cs-gui-panel.is-p2-dash.is-p2-story .cs-gui-badge {
+  border-radius: 999px !important;
+}
+
+/* Path 1 collage — same paper system as Path 2. Loaded last so it beats glass/B&W. */
+.cs-theme-nu .cs-gui-panel.is-gold.is-p1-glass.is-p1-story,
+.cs-gui-panel.is-gold.is-p1-glass.is-p1-story {
+  background:
+    radial-gradient(ellipse 50% 40% at 88% 8%, rgba(255, 138, 0, 0.12), transparent 55%),
+    #f3f3f0 !important;
+  color: #161616 !important;
+  border: 1px solid rgba(0, 0, 0, 0.08) !important;
+  border-radius: 28px !important;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.08) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.cs-theme-nu .cs-gui-panel.is-p1-glass.is-p1-story .cs-gui-chrome {
+  background: rgba(255, 255, 255, 0.72) !important;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08) !important;
+}
+
+.cs-theme-nu .cs-gui-panel.is-p1-glass.is-p1-story .cs-gui-chrome-title {
+  color: #161616 !important;
+}
+
+.cs-theme-nu .cs-gui-panel.is-p1-glass.is-p1-story .cs-gui-badge.is-live {
+  background: #ff8a00 !important;
+  color: #161616 !important;
+  border-radius: 999px !important;
+}
+
+.cs-theme-nu .cs-gui-panel.is-p1-glass.is-p1-story .cs-gui-dots i:nth-child(1) {
+  background: #ff8a00 !important;
+}
+
+.cs-theme-nu .cs-p1-story {
+  --p2-orange: #ff8a00;
+}

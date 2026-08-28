@@ -351,7 +351,221 @@
   border-radius: 6px !important;
 }
 
-/* Soft gray band sections like Featured Courses */
+.cs-theme-nu .cs-gui-panel.is-gold.is-p1-glass:not(.is-p1-story) {
+  background:
+    linear-gradient(165deg, rgba(210, 228, 255, 0.55), rgba(255, 255, 255, 0.42)),
+    #eef4fb !important;
+  color: #1a2330 !important;
+  border: 1px solid rgba(255, 255, 255, 0.7) !important;
+  border-radius: 0 !important;
+  box-shadow: 0 18px 40px rgba(47, 86, 140, 0.1) !important;
+}
+
+.cs-theme-nu .cs-gui-panel.is-p1-glass .cs-gui-chrome-title {
+  color: #1a2330 !important;
+}
+
+.cs-theme-nu .cs-p1-intro,
+.cs-theme-nu .cs-p1-stepper-wrap,
+.cs-theme-nu .cs-p1-stage {
+  border-radius: 22px !important;
+}
+
+.cs-theme-nu .cs-p1-stage {
+  border-radius: 24px !important;
+}
+
+.cs-theme-nu .cs-p1-stepper button em,
+.cs-theme-nu .cs-p1-win-pill,
+.cs-theme-nu .cs-p1-caption,
+.cs-theme-nu .cs-p1-nav button,
+.cs-theme-nu .cs-p1-dots li,
+.cs-theme-nu .cs-gui-panel.is-p1-glass .cs-gui-badge.is-live {
+  border-radius: 999px !important;
+}
+
+.cs-theme-nu .cs-p1-prize span {
+  border-radius: 10px 10px 5px 5px !important;
+}
+
+.cs-theme-nu .cs-p1-intro h3,
+.cs-theme-nu .cs-p1-copy h4,
+.cs-theme-nu .cs-p1-stepper > li.is-on button strong {
+  color: #2f3e46 !important;
+}
+
+.cs-theme-nu .cs-p1-intro p:last-child,
+.cs-theme-nu .cs-p1-copy > p:last-of-type {
+  color: rgba(47, 62, 70, 0.72) !important;
+}
+
+.cs-theme-nu .cs-p1-dash-hero,
+.cs-theme-nu .cs-p1-dash-stats > div,
+.cs-theme-nu .cs-p1-dash-tiles > div,
+.cs-theme-nu .cs-p1-dash-side > div {
+  border-radius: 0 !important;
+}
+
+.cs-theme-nu .cs-p1-dash-hero,
+.cs-theme-nu .cs-p1-dash-gauge,
+.cs-theme-nu .cs-p1-dash-chart {
+  border-radius: 0 !important;
+}
+
+.cs-theme-nu .cs-p1-dash-nav,
+.cs-theme-nu .cs-p1-dash-nav span,
+.cs-theme-nu .cs-p1-dash-tiles > div span,
+.cs-theme-nu .cs-gui-panel.is-p1-glass:not(.is-p1-story) .cs-gui-badge.is-live {
+  border-radius: 0 !important;
+}
+
+.cs-theme-nu .cs-p1-dash-hero-copy h3,
+.cs-theme-nu .cs-p1-dash-stats em,
+.cs-theme-nu .cs-p1-dash-ring strong {
+  color: #1a2330 !important;
+}
+
+.cs-theme-nu .cs-p1-dash-photo em {
+  color: #ffffff !important;
+  background: #2f7dff !important;
+  border-radius: 0 !important;
+}
+
+.cs-theme-nu .cs-p2-gen-hero,
+.cs-theme-nu .cs-p2-gen-stage,
+.cs-theme-nu .cs-p2-gen-side {
+  border-radius: 24px !important;
+}
+
+.cs-theme-nu .cs-p2-gen-chips button,
+.cs-theme-nu .cs-p2-gen-copy em {
+  border-radius: 16px !important;
+}
+
+.cs-theme-nu .cs-p2-gen-copy em,
+.cs-theme-nu .cs-p2-gen-chips button.is-on {
+  border-radius: 999px !important;
+}
+
+.cs-theme-nu .cs-p2-gen-lead h3,
+.cs-theme-nu .cs-p2-gen-copy h4 {
+  color: #f6ead4 !important;
+}
+
+.cs-theme-nu .cs-p1-visual .cs-schol-anim {
+  border-radius: 0 !important;
+}
+
+.cs-theme-nu .cs-gui-panel.is-silver.is-p2-dash:not(.is-p2-story) {
+  background:
+    radial-gradient(ellipse 70% 50% at 0% 0%, rgba(212, 175, 122, 0.16), transparent 55%),
+    radial-gradient(ellipse 50% 40% at 100% 100%, rgba(184, 137, 74, 0.12), transparent 50%),
+    #101010 !important;
+  color: #f3ead8 !important;
+  border: 1px solid rgba(212, 175, 122, 0.18) !important;
+  border-radius: 28px !important;
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.28) !important;
+}
+
+.cs-theme-nu .cs-gui-panel.is-silver.is-p2-dash.is-p2-story {
+  background:
+    radial-gradient(ellipse 50% 40% at 88% 8%, rgba(255, 138, 0, 0.12), transparent 55%),
+    #f3f3f0 !important;
+  color: #161616 !important;
+  border: 1px solid rgba(0, 0, 0, 0.08) !important;
+  border-radius: 28px !important;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.08) !important;
+}
+
+.cs-theme-nu .cs-gui-panel.is-p2-dash:not(.is-p2-story) .cs-gui-chrome-title,
+.cs-theme-nu .cs-p2-lead h3,
+.cs-theme-nu .cs-p2-copy h4,
+.cs-theme-nu .cs-p2-gauge strong,
+.cs-theme-nu .cs-p2-stepper > li.is-on button strong {
+  color: #f3ead8 !important;
+}
+
+.cs-theme-nu .cs-gui-panel.is-p2-dash:not(.is-p2-story) .cs-gui-chrome-title,
+.cs-theme-nu .cs-p2-gauge strong {
+  color: #f0d7a8 !important;
+}
+
+.cs-theme-nu .cs-p2-lead p,
+.cs-theme-nu .cs-p2-copy > p:last-of-type {
+  color: rgba(243, 234, 216, 0.72) !important;
+}
+
+.cs-theme-nu .cs-p2-intro,
+.cs-theme-nu .cs-p2-stepper-wrap,
+.cs-theme-nu .cs-p2-stage,
+.cs-theme-nu .cs-p2-board {
+  border-radius: 22px !important;
+}
+
+.cs-theme-nu .cs-p2-stepper button em,
+.cs-theme-nu .cs-p2-win-pill,
+.cs-theme-nu .cs-p2-caption,
+.cs-theme-nu .cs-p2-nav button,
+.cs-theme-nu .cs-p2-dots li,
+.cs-theme-nu .cs-gui-panel.is-p2-dash .cs-gui-badge {
+  border-radius: 999px !important;
+}
+
+.cs-theme-nu .cs-p2-board li {
+  border-radius: 14px !important;
+}
+
+.cs-theme-nu .cs-p2-visual .cs-schol-anim {
+  border-radius: 0 !important;
+}
+
+.cs-theme-nu .cs-gui-panel.is-train {
+  background: #000000 !important;
+  color: #ffffff !important;
+  border: 0 !important;
+  border-radius: 28px !important;
+  box-shadow: none !important;
+}
+
+.cs-theme-nu .cs-gui-panel.is-train .cs-gui-chrome-title {
+  color: rgba(255, 255, 255, 0.72) !important;
+}
+
+.cs-theme-nu .cs-p3-cine-card,
+.cs-theme-nu .cs-p3-cine-info {
+  border-radius: 32px !important;
+}
+
+.cs-theme-nu .cs-p3-cine-orb,
+.cs-theme-nu .cs-p3-cine-nav button,
+.cs-theme-nu .cs-p3-cine-pill {
+  border-radius: 999px !important;
+}
+
+.cs-theme-nu .cs-p3-cine-info,
+.cs-theme-nu .cs-p3-cine-info h3,
+.cs-theme-nu .cs-p3-cine-info-foot span {
+  color: #111111 !important;
+}
+
+.cs-theme-nu .cs-p3-cine-info p {
+  color: #555555 !important;
+}
+
+.cs-theme-nu .cs-p3-cine {
+  border-radius: 0;
+  background: #000000 !important;
+}
+
+.cs-theme-nu .cs-p3-cine-copy,
+.cs-theme-nu .cs-p3-cine-copy h4,
+.cs-theme-nu .cs-p3-cine-lead,
+.cs-theme-nu .cs-p3-cine-kicker,
+.cs-theme-nu .cs-p3-cine-foot,
+.cs-theme-nu .cs-p3-cine-foot strong,
+.cs-theme-nu .cs-p3-cine-void span {
+  color: #ffffff !important;
+}
 .cs-theme-nu .cs-section.is-band,
 .cs-theme-nu .cs-home-top6,
 .cs-theme-nu .cs-podium {

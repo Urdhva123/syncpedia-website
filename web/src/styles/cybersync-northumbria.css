@@ -334,6 +334,31 @@
   color: #111111;
 }
 
+.cs-theme-nu .cs-p3-cine-copy h4 {
+  color: #ffffff !important;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+.cs-theme-nu .cs-p1-dash-hero-copy h3 {
+  color: #1a2330 !important;
+  font-weight: 800;
+}
+
+.cs-theme-nu .cs-p2-lead h3,
+.cs-theme-nu .cs-p2-copy h4,
+.cs-theme-nu .cs-p2-gen-lead h3,
+.cs-theme-nu .cs-p2-gen-copy h4 {
+  color: #f3ead8 !important;
+  font-weight: 800;
+}
+
+.cs-theme-nu .cs-p2-story-head h3,
+.cs-theme-nu .cs-p2-story-row h4 {
+  color: #161616 !important;
+  font-weight: 800;
+}
+
 .cs-theme-nu .cs-kicker {
   color: #111111;
   letter-spacing: 0.12em;

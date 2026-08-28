@@ -1,10 +1,28 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 import { applyForJobUrl } from "@/lib/site";
+import { useHomePointerMotion } from "@/components/home/useHomePointerMotion";
+import "@/styles/home-motion.css";
 
 export function HomeHero() {
+  const rootRef = useRef<HTMLElement>(null);
+  const [reduced, setReduced] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const apply = () => setReduced(mq.matches);
+    apply();
+    mq.addEventListener("change", apply);
+    return () => mq.removeEventListener("change", apply);
+  }, []);
+
+  useHomePointerMotion(rootRef, !reduced);
+
   return (
-    <section className="hero cream-section hero-pro">
+    <section className="hero cream-section hero-pro hero-live" ref={rootRef}>
       <div className="hero-copy reveal visible">
         <p className="script-label">
           <Image
@@ -16,10 +34,13 @@ export function HomeHero() {
           />
           We&apos;ve just released a new feature
         </p>
-        <h1>Syncpedia helps you learn skills that get you hired</h1>
+        <h1>
+          Syncpedia helps you{" "}
+          <span className="hex-mark">learn skills that get you hired</span>
+        </h1>
         <p className="lead text-02">
-          Practical learning, real mentors, and career support built so students can grow fast and
-          land roles that matter.
+          Practical learning, real mentors, and career support built so students can grow fast and{" "}
+          <span className="hex-mark">land roles that matter</span>.
         </p>
         <div className="button-row">
           <a className="button button-orange" href={applyForJobUrl()}>

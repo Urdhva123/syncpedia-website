@@ -8,81 +8,11 @@ import {
   CyberLeaderboardPopup,
   type LbPopupStudent,
 } from "@/components/cybersync/CyberLeaderboardPopup";
-import { ScholFlexGallery } from "@/components/cybersync/ScholFlexGallery";
+import { Path1Journey } from "@/components/cybersync/Path1Journey";
+import { Path2Journey } from "@/components/cybersync/Path2Journey";
+import { Path3CineGallery } from "@/components/cybersync/Path3CineGallery";
 import { csFetch } from "@/lib/cybersync/client";
 import { cyberHref } from "@/lib/cybersync/paths";
-
-const PATH1_PANELS = [
-  {
-    id: "p1-exam",
-    kind: "exam" as const,
-    animLabel: "Laptop typing and pen writing the exam",
-    step: "Step 1",
-    title: "Write the exam",
-    desc: "Anyone from TG / AP colleges can write in that month.",
-  },
-  {
-    id: "p1-lb",
-    kind: "leaderboard" as const,
-    animLabel: "Live leaderboard bars and ranks moving",
-    step: "Step 2",
-    title: "Watch the live leaderboard",
-    desc: "Your place can rise or fall until the month closes.",
-  },
-  {
-    id: "p1-lock",
-    kind: "locked-top3" as const,
-    animLabel: "Top 3 podium with lock pulse",
-    step: "Step 3",
-    title: "Month ends — Top 3 locked",
-    desc: "Only the final #1, #2 and #3 on that month’s board are selected.",
-  },
-  {
-    id: "p1-result",
-    kind: "result-100" as const,
-    animLabel: "100 percent scholarship badge with spark motion",
-    step: "Result",
-    title: "Those 3 get 100% scholarship",
-    desc: "Full CyberSync seat paid — you pay ₹0 for the program seat.",
-    result: true,
-  },
-];
-
-const PATH2_PANELS = [
-  {
-    id: "p2-exam",
-    kind: "exam" as const,
-    animLabel: "Laptop typing and pen writing the same exam",
-    step: "Step 1",
-    title: "Write the same monthly exam",
-    desc: "One attempt in the open exam window — same board as everyone.",
-  },
-  {
-    id: "p2-ranks",
-    kind: "ranks-456" as const,
-    animLabel: "Ranks 4 to 6 with live fill motion",
-    step: "Step 2",
-    title: "Aim for ranks 4, 5 or 6",
-    desc: "Different from Top 3 — this band wins half scholarship.",
-  },
-  {
-    id: "p2-lock",
-    kind: "locked-456" as const,
-    animLabel: "Ranks 4 to 6 podium with lock pulse",
-    step: "Step 3",
-    title: "Month ends — #4 #5 #6 locked",
-    desc: "If you finish at 4th, 5th or 6th place, you are selected for half seat.",
-  },
-  {
-    id: "p2-result",
-    kind: "result-50" as const,
-    animLabel: "50 percent scholarship badge with spark motion",
-    step: "Result",
-    title: "Those 3 get 50% scholarship",
-    desc: "Half CyberSync seat fee — you pay only 50%.",
-    result: true,
-  },
-];
 
 type Cycle = {
   id: string;
@@ -311,7 +241,7 @@ export function CyberHome({ base = "/cyber" }: { base?: string }) {
 
           <div className="cs-gui-stack" aria-label="Scholarship and training paths">
             {/* Path 1 — 100% */}
-            <article className="cs-gui-panel is-gold">
+            <article className="cs-gui-panel is-gold is-p1-glass is-p1-story">
               <div className="cs-gui-chrome">
                 <span className="cs-gui-dots" aria-hidden="true">
                   <i />
@@ -322,31 +252,13 @@ export function CyberHome({ base = "/cyber" }: { base?: string }) {
                 <span className="cs-gui-badge is-live">Every month</span>
               </div>
 
-              <div className="cs-gui-body">
-                <div className="cs-gui-prize-bar">
-                  <div className="cs-gui-podium-mini" aria-hidden="true">
-                    <span className="is-2">2</span>
-                    <span className="is-1">1</span>
-                    <span className="is-3">3</span>
-                  </div>
-                  <div>
-                    <h3>100% scholarship</h3>
-                    <p>
-                      Simple rule: finish the month in <b>#1, #2 or #3</b> on the leaderboard → your full seat is free.
-                    </p>
-                  </div>
-                </div>
-
-                <ScholFlexGallery
-                  pathClass="is-path-gold"
-                  ariaLabel="Top 3 scholarship process"
-                  panels={PATH1_PANELS}
-                />
+              <div className="cs-gui-body is-p1">
+                <Path1Journey />
               </div>
             </article>
 
             {/* Path 2 — 50% */}
-            <article className="cs-gui-panel is-silver">
+            <article className="cs-gui-panel is-silver is-p2-dash is-p2-story">
               <div className="cs-gui-chrome">
                 <span className="cs-gui-dots" aria-hidden="true">
                   <i />
@@ -357,26 +269,8 @@ export function CyberHome({ base = "/cyber" }: { base?: string }) {
                 <span className="cs-gui-badge">Every month</span>
               </div>
 
-              <div className="cs-gui-body">
-                <div className="cs-gui-prize-bar">
-                  <div className="cs-gui-podium-mini is-456" aria-hidden="true">
-                    <span className="is-5">5</span>
-                    <span className="is-4">4</span>
-                    <span className="is-6">6</span>
-                  </div>
-                  <div>
-                    <h3>50% scholarship</h3>
-                    <p>
-                      Same exam as Path 1. Finish the month in <b>#4, #5 or #6</b> → you pay only half.
-                    </p>
-                  </div>
-                </div>
-
-                <ScholFlexGallery
-                  pathClass="is-path-silver"
-                  ariaLabel="Ranks 4 to 6 scholarship process"
-                  panels={PATH2_PANELS}
-                />
+              <div className="cs-gui-body is-p2">
+                <Path2Journey />
               </div>
             </article>
 
@@ -392,111 +286,8 @@ export function CyberHome({ base = "/cyber" }: { base?: string }) {
                 <span className="cs-gui-badge is-train">3.5 months</span>
               </div>
 
-              <div className="cs-gui-body">
-                <div className="cs-gui-prize-bar">
-                  <div className="cs-gui-meter" aria-hidden="true">
-                    <span className="cs-gui-meter-fill" />
-                    <em>70%+</em>
-                  </div>
-                  <div>
-                    <h3>Training → internship</h3>
-                    <p>
-                      After you get a scholarship seat: train for 3.5 months, then score <b>70%+</b> in the final test to
-                      unlock internship.
-                    </p>
-                  </div>
-                </div>
-
-                <ol className="cs-bento cs-bento--6" aria-label="Training to internship process">
-                  <li className="cs-bento-tile is-tall-a">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src="/assets/cybersync/scholarship/p3-step1-train.jpg?v=2"
-                      alt="Students in CyberSync training session"
-                      width={720}
-                      height={720}
-                      loading="lazy"
-                      decoding="async"
-                    />
-                    <div className="cs-bento-label">
-                      <strong>3.5 months training</strong>
-                      <p>
-                        Selected students join the CyberSync program and start the full 3.5-month training journey.
-                      </p>
-                    </div>
-                  </li>
-                  <li className="cs-bento-tile is-mid">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src="/assets/cybersync/scholarship/p3-step2-team.jpg?v=2"
-                      alt="Small team collaborating on laptops"
-                      width={720}
-                      height={720}
-                      loading="lazy"
-                      decoding="async"
-                    />
-                    <div className="cs-bento-label">
-                      <strong>Team of 2–3</strong>
-                      <p>We place you in a small team for the whole program so you learn and ship work together.</p>
-                    </div>
-                  </li>
-                  <li className="cs-bento-tile is-tall-c">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src="/assets/cybersync/scholarship/p3-step3-mentor.jpg?v=2"
-                      alt="Mentor leading a whiteboard session with the team"
-                      width={720}
-                      height={720}
-                      loading="lazy"
-                      decoding="async"
-                    />
-                    <div className="cs-bento-label">
-                      <strong>Mentor connection</strong>
-                      <p>Each team is linked with a mentor for guidance, reviews, and real-world feedback.</p>
-                    </div>
-                  </li>
-                  <li className="cs-bento-tile is-wide">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src="/assets/cybersync/scholarship/p3-step4-tasks.jpg?v=2"
-                      alt="Team working through live tasks in the office"
-                      width={720}
-                      height={720}
-                      loading="lazy"
-                      decoding="async"
-                    />
-                    <div className="cs-bento-label">
-                      <strong>Real-time tasks &amp; issue solving</strong>
-                      <p>Live projects, deadlines, and problems you solve with your team — the way real work happens.</p>
-                    </div>
-                  </li>
-                  <li className="cs-bento-tile is-feature">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src="/assets/cybersync/scholarship/p3-step5-exam.jpg?v=2"
-                      alt="Students focused during final assessment"
-                      width={720}
-                      height={720}
-                      loading="lazy"
-                      decoding="async"
-                    />
-                    <div className="cs-bento-label">
-                      <strong>Final assessment</strong>
-                      <p>End-of-program test for everyone in training — this decides your internship unlock.</p>
-                    </div>
-                  </li>
-                  <li className="cs-bento-tile is-dark is-result">
-                    <div className="cs-bento-dark">
-                      <p>Discover more</p>
-                      <strong>Score 70%+ → internship</strong>
-                      <ul>
-                        <li>Pass the end-of-program test</li>
-                        <li>Hit 70% or more</li>
-                        <li>Unlock your internship seat</li>
-                      </ul>
-                    </div>
-                  </li>
-                </ol>
+              <div className="cs-gui-body is-p3">
+                <Path3CineGallery />
               </div>
             </article>
           </div>

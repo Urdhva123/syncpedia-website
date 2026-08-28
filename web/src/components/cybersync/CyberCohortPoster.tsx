@@ -5,7 +5,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import type { CSSProperties, ReactNode, RefObject, TransitionEvent } from "react";
 import { BRAND_LOGOS } from "@/lib/brand-logos";
 import { csFetch, useCyberBase } from "@/lib/cybersync/client";
-import { cyberHref } from "@/lib/cybersync/paths";
+import { cyberHref, CYBER_SITE } from "@/lib/cybersync/paths";
 
 const POSTER_W = 1920;
 /** Compact design height so content fills the frame (no empty middle band). */
@@ -443,10 +443,7 @@ export function CyberCohortPoster({
   const title = cycle?.cohortBannerTitle || cycle?.cohortBannerCode || cohortCodeForMonth(ym.year, ym.month).title;
   const code = cycle?.cohortBannerCode || cohortCodeForMonth(ym.year, ym.month).code;
   const endDate = formatPosterDate(cycle?.registrationEndsAt || cycle?.examEndsAt || cycle?.cohortStartsAt);
-  const applyUrl =
-    typeof window !== "undefined"
-      ? `${window.location.origin}${h("/apply")}`
-      : `https://cyber.syncpedia.in${h("/apply") || "/apply"}`;
+  const applyUrl = `${CYBER_SITE.url}/apply`;
   const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=8&data=${encodeURIComponent(applyUrl)}`;
 
   const openExams = months
